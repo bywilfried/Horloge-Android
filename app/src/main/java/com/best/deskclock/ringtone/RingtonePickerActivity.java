@@ -467,6 +467,14 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         android.widget.TextView note = new android.widget.TextView(this);
         note.setText("The selected local sound is used if Spotify fails.");
         form.addView(note);
+        android.widget.Button access = new android.widget.Button(this);
+        access.setText("Allow Spotify media session access");
+        access.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        form.addView(access);
+        android.widget.Button overlay = new android.widget.Button(this);
+        overlay.setText("Allow background Spotify launch");
+        overlay.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))));
+        form.addView(overlay);
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("Spotify")
             .setView(form).setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create();
