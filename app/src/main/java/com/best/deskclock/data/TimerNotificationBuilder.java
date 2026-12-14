@@ -45,7 +45,6 @@ import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -94,52 +93,11 @@ public final class TimerNotificationBuilder {
     /**
      * @return the metric style notification for running or paused timers.
      */
-    @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public Notification buildMetricNotification(@NonNull Context context, @NonNull NotificationModel nm, @NonNull Timer timer,
                                                 @NonNull String languageCode, boolean isPrimary) {
-
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
-        final long base = getChronometerBase(timer);
-        final boolean running = timer.isRunning();
-
-        final NotificationCompat.Builder builder =
-            createBasePromotedBuilder(context, localizedContext, nm, timer, base, running, isPrimary, false)
-                .setShowWhen(false)
-                .setUsesChronometer(false);
-
-        final NotificationCompat.MetricStyle metricStyle = new NotificationCompat.MetricStyle();
-
-        if (running) {
-            NotificationCompat.Metric.TimeDifference remaining =
-                NotificationCompat.Metric.TimeDifference.forTimer(
-                    base,
-                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-                );
-
-            metricStyle.addMetric(new NotificationCompat.Metric(
-                remaining,
-                localizedContext.getString(R.string.timer_notification_label)
-            ));
-        } else {
-            // Round up to the next second to match the in-app timer display.
-            long pausedMillis =
-                (long) Math.ceil(Math.max(0, timer.getRemainingTime()) / (double) DateUtils.SECOND_IN_MILLIS) * DateUtils.SECOND_IN_MILLIS;
-
-            NotificationCompat.Metric.TimeDifference paused =
-                NotificationCompat.Metric.TimeDifference.forPausedTimer(
-                    Duration.ofMillis(pausedMillis),
-                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-                );
-
-            metricStyle.addMetric(new NotificationCompat.Metric(
-                paused,
-                localizedContext.getString(R.string.timer_paused)
-            ));
-        }
-
-        builder.setStyle(metricStyle);
-
-        return builder.build();
+        // SDK 36 compatibility: use the existing live-update notification.
+        return buildLiveUpdateNotification(context, nm, timer, languageCode, isPrimary);
     }
 
     /**
