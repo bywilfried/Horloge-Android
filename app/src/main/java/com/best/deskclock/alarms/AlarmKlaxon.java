@@ -163,7 +163,7 @@ public final class AlarmKlaxon {
         AlarmKlaxon instance = getInstance();
             // Crescendo duration always in milliseconds
             final int crescendoDuration = (int) (alarmInstance.mCrescendoDuration * DateUtils.SECOND_IN_MILLIS);
-            if (DeviceUtils.isUserUnlocked(appContext) && config.isAdvancedAudio) {
+            if (DeviceUtils.isUserUnlocked(appContext) && config.isAdvancedAudio && !com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
                 LogUtils.v("AlarmKlaxon.start() with ExoPlayer");
 
                 instance.getRingtonePlayer(config.ringtonePlayerConfig()).play(localUri, crescendoDuration);
