@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.bywilfried.clock"
         minSdk = 23
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 2041
         versionName = '2.42'
         ndk {
