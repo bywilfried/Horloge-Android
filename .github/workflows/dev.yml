@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;30.0.16248370"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370"
       - name: Prepare signing
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -eu
           for apk in app/build/outputs/apk/debug/*.apk; do
-            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
           done
       - uses: actions/upload-artifact@v4
         with:
