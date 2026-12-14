@@ -578,7 +578,9 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
         if (mAutoSilenceDuration == TIMEOUT_END_OF_RINGTONE) {
             // Alarm silence has been set to "At the end of the ringtone"
             // or "Dismiss alarm when ringtone ends" has been ticked in the alarm editing panel
-            durationSeconds = (int) (RingtoneUtils.getRingtoneDuration(context, mRingtone) / DateUtils.SECOND_IN_MILLIS);
+            durationSeconds = com.best.deskclock.ringtone.SpotifySound.isSpotify(mRingtone)
+                ? DEFAULT_AUTO_SILENCE_DURATION
+                : (int) (RingtoneUtils.getRingtoneDuration(context, mRingtone) / DateUtils.SECOND_IN_MILLIS);
         } else {
             durationSeconds = mAutoSilenceDuration;
         }
