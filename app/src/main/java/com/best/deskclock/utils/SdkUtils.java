@@ -128,7 +128,7 @@ public class SdkUtils {
      * {@code false} otherwise.
      */
     public static boolean isAtLeastAndroid17() {
-        return isAtLeastVersion(Build.VERSION_CODES.CINNAMON_BUN);
+        return isAtLeastVersion(37);
     }
 
 }
