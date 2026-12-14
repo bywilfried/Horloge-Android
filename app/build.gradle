@@ -6,7 +6,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.best.deskclock"
+        applicationId = "com.bybilfried.clock"
         minSdk = 23
         targetSdk = 37
         versionCode = 2041
@@ -59,9 +59,12 @@ android {
         }
 
         debug {
-            manifestPlaceholders = [appName: "@string/app_label_debug"]
-            versionNameSuffix = "-debug"
-            applicationIdSuffix = ".debug"
+            manifestPlaceholders = [appName: "Clock DEV"]
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
+            }
+            versionNameSuffix = "-dev"
+            applicationIdSuffix = ".dev"
             buildConfigField "boolean", "IS_DEBUG_BUILD", "true"
             buildConfigField "boolean", "IS_NIGHTLY_BUILD", "false"
             buildConfigField "String", "COMMIT_NUMBER", "\"\""
