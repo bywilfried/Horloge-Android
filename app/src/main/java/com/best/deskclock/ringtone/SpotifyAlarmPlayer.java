@@ -94,6 +94,13 @@ public final class SpotifyAlarmPlayer {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
             MediaController c = controller();
             if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
+            if (sessionOnly) {
+                android.util.Log.i(TAG, "TEST 1: transport play()");
+                launched = true;
+                c.getTransportControls().play();
+                handler.postDelayed(poll, 500);
+                return;
+            }
             String current = contextUri(c);
             intermediate = current == null || target.equals(current);
             if (intermediate) launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC");
@@ -109,6 +116,23 @@ public final class SpotifyAlarmPlayer {
                 long now = SystemClock.elapsedRealtime();
                 MediaController c = controller();
                 if (!confirmed && now >= deadline) { fail(); return; }
+                if (sessionOnly) {
+                    PlaybackState state = c == null ? null : c.getPlaybackState();
+                    android.util.Log.i(TAG, "TEST 1 state=" + (state == null ? -1 : state.getState())
+                        + " position=" + (state == null ? -1 : state.getPosition())
+                        + " context=" + contextUri(c));
+                    if (playing(c)) {
+                        if (!confirmed) {
+                            confirmed = true;
+                            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
+                            android.util.Log.i(TAG, "TEST 1: playback resumed");
+                        }
+                        misses = 0;
+                    } else if (confirmed && ++misses >= 5) { fail(); return; }
+                    handler.postDelayed(this, confirmed ? 2000 : 500);
+                    return;
+                }
                 if (intermediate) {
                     if (playing(c) && contextUri(c) != null && !target.equals(contextUri(c)) && now - launchedAt >= 1000 && configure(c)) {
                         intermediate = false;
