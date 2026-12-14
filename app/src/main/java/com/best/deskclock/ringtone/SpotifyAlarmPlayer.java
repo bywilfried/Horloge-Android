@@ -95,9 +95,8 @@ public final class SpotifyAlarmPlayer {
             MediaController c = controller();
             if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
             if (sessionOnly) {
-                android.util.Log.i(TAG, "TEST 1: transport play()");
-                launched = true;
-                c.getTransportControls().play();
+                android.util.Log.i(TAG, "TEST 2: direct playlist playFromUri; previous context=" + contextUri(c));
+                launch(target);
                 handler.postDelayed(poll, 500);
                 return;
             }
@@ -118,15 +117,15 @@ public final class SpotifyAlarmPlayer {
                 if (!confirmed && now >= deadline) { fail(); return; }
                 if (sessionOnly) {
                     PlaybackState state = c == null ? null : c.getPlaybackState();
-                    android.util.Log.i(TAG, "TEST 1 state=" + (state == null ? -1 : state.getState())
+                    android.util.Log.i(TAG, "TEST 2 state=" + (state == null ? -1 : state.getState())
                         + " position=" + (state == null ? -1 : state.getPosition())
                         + " context=" + contextUri(c));
-                    if (playing(c)) {
+                    if (playing(c) && target.equals(contextUri(c))) {
                         if (!confirmed) {
                             confirmed = true;
                             audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
                             audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
-                            android.util.Log.i(TAG, "TEST 1: playback resumed");
+                            android.util.Log.i(TAG, "TEST 2: target playlist confirmed");
                         }
                         misses = 0;
                     } else if (confirmed && ++misses >= 5) { fail(); return; }
