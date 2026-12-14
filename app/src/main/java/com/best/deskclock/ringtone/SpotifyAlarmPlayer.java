@@ -84,7 +84,7 @@ public final class SpotifyAlarmPlayer {
             intermediate = current == null || target.equals(current);
             if (intermediate) launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC");
             else if (configure(c)) launch(target + ":play");
-            else intermediate = true;
+            else { intermediate = true; launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC"); }
             handler.postDelayed(poll, 500);
         } catch (RuntimeException e) { fail(); }
     }
@@ -96,7 +96,7 @@ public final class SpotifyAlarmPlayer {
                 MediaController c = controller();
                 if (!confirmed && now >= deadline) { fail(); return; }
                 if (intermediate) {
-                    if (playing(c) && !target.equals(contextUri(c)) && configure(c)) {
+                    if (playing(c) && contextUri(c) != null && !target.equals(contextUri(c)) && now - launchedAt >= 1000 && configure(c)) {
                         intermediate = false;
                         launch(target + ":play");
                     }
