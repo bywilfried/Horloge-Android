@@ -475,6 +475,10 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         overlay.setText("Allow background Spotify launch");
         overlay.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))));
         form.addView(overlay);
+        android.widget.Button remote = new android.widget.Button(this);
+        remote.setText("Spotify App Remote configuration");
+        remote.setOnClickListener(v -> SpotifyRemoteSettings.show(this));
+        form.addView(remote);
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("Spotify")
             .setView(form).setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create();
