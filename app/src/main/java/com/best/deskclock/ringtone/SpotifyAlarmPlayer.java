@@ -95,9 +95,14 @@ public final class SpotifyAlarmPlayer {
             MediaController c = controller();
             if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
             if (sessionOnly) {
-                String httpsUri = "https://open.spotify.com/playlist/" + target.substring("spotify:playlist:".length());
-                android.util.Log.i(TAG, "TEST 3: HTTPS playFromUri; uri=" + httpsUri + "; previous context=" + contextUri(c));
-                launch(httpsUri);
+                String query = "Réveil relax NS";
+                android.util.Log.i(TAG, "TEST 4: playFromSearch; query=" + query + "; previous context=" + contextUri(c));
+                android.os.Bundle extras = new android.os.Bundle();
+                extras.putString(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist");
+                extras.putString("android.intent.extra.playlist", query);
+                c.getTransportControls().playFromSearch(query, extras);
+                launched = true;
+                launchedAt = SystemClock.elapsedRealtime();
                 handler.postDelayed(poll, 500);
                 return;
             }
@@ -118,7 +123,7 @@ public final class SpotifyAlarmPlayer {
                 if (!confirmed && now >= deadline) { fail(); return; }
                 if (sessionOnly) {
                     PlaybackState state = c == null ? null : c.getPlaybackState();
-                    android.util.Log.i(TAG, "TEST 3 state=" + (state == null ? -1 : state.getState())
+                    android.util.Log.i(TAG, "TEST 4 state=" + (state == null ? -1 : state.getState())
                         + " position=" + (state == null ? -1 : state.getPosition())
                         + " context=" + contextUri(c));
                     if (playing(c) && target.equals(contextUri(c))) {
@@ -126,7 +131,7 @@ public final class SpotifyAlarmPlayer {
                             confirmed = true;
                             audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
                             audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
-                            android.util.Log.i(TAG, "TEST 3: target playlist confirmed");
+                            android.util.Log.i(TAG, "TEST 4: target playlist confirmed");
                         }
                         misses = 0;
                     } else if (confirmed && ++misses >= 5) { fail(); return; }
