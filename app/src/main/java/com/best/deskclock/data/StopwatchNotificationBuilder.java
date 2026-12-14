@@ -31,7 +31,6 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.utils.Utils;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,69 +39,10 @@ import java.util.List;
  */
 public final class StopwatchNotificationBuilder {
 
-    @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public Notification buildMetricNotification(@NonNull Context context, @NonNull Stopwatch stopwatch, @NonNull String languageCode) {
-        final Context localizedContext = Utils.getLocalizedContext(context, languageCode);
-        final boolean running = stopwatch.isRunning();
-        final long totalTime = stopwatch.getTotalTime();
-        final long elapsedRealtime = Utils.elapsedRealtime();
-        final long base = elapsedRealtime - totalTime;
-        final int lapCount = DataModel.getDataModel().getLaps().size();
-
-        final NotificationCompat.Builder builder = createBasePromotedBuilder(context, localizedContext, stopwatch, base, running, false)
-            .setShowWhen(false)
-            .setUsesChronometer(false);
-
-        final NotificationCompat.MetricStyle metricStyle = new NotificationCompat.MetricStyle();
-
-        if (running) {
-            NotificationCompat.Metric.TimeDifference elapsed =
-                NotificationCompat.Metric.TimeDifference.forStopwatch(
-                    base,
-                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-                );
-
-            metricStyle.addMetric(new NotificationCompat.Metric(elapsed, localizedContext.getString(R.string.sw_total_title)));
-        } else {
-            NotificationCompat.Metric.TimeDifference paused =
-                NotificationCompat.Metric.TimeDifference.forPausedStopwatch(
-                    Duration.ofMillis(totalTime),
-                    NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-                );
-
-            metricStyle.addMetric(new NotificationCompat.Metric(paused, localizedContext.getString(R.string.swn_paused)));
-        }
-
-        if (lapCount > 0) {
-            final int lapNumber = lapCount + 1;
-            final long currentLapTime = DataModel.getDataModel().getCurrentLapTime(totalTime);
-
-            // Metric 2 : Lap number
-            metricStyle.addMetric(new NotificationCompat.Metric(
-                new NotificationCompat.Metric.FixedInt(lapNumber),
-                localizedContext.getString(R.string.sw_lap_button)
-            ));
-
-            // Metric 3: Current lap time
-            final NotificationCompat.Metric.TimeDifference lapDifference = running
-                ? NotificationCompat.Metric.TimeDifference.forStopwatch(
-                elapsedRealtime - currentLapTime,
-                NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-            )
-                : NotificationCompat.Metric.TimeDifference.forPausedStopwatch(
-                Duration.ofMillis(currentLapTime),
-                NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
-            );
-
-            metricStyle.addMetric(new NotificationCompat.Metric(
-                lapDifference,
-                localizedContext.getString(R.string.sw_split_title)
-            ));
-        }
-
-        builder.setStyle(metricStyle);
-
-        return builder.build();
+        // SDK 36 compatibility: use the existing live-update notification.
+        return buildLiveUpdateNotification(context, stopwatch, languageCode);
     }
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
