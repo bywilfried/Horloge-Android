@@ -26,6 +26,8 @@ public final class SpotifyAlarmPlayer {
     private int originalVolume = -1;
     private boolean originalMuted, active, confirmed, intermediate, launched;
     private int misses;
+    private boolean sessionOnly;
+    private static final String TAG = "ClockSpotify";
     public SpotifyAlarmPlayer(Context context, Uri config, Runnable fallback) {
         this.context = context;
         this.audio = context.getSystemService(AudioManager.class);
@@ -64,14 +66,25 @@ public final class SpotifyAlarmPlayer {
         return false;
     }
     private void launch(String uri) {
-        context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri))
-            .setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if (sessionOnly) {
+            MediaController c = controller();
+            if (c == null) throw new IllegalStateException("No Spotify media session");
+            String mediaUri = uri.endsWith(":play") ? uri.substring(0, uri.length() - 5) : uri;
+            PlaybackState state = c.getPlaybackState();
+            android.util.Log.i(TAG, "playFromUri; advertised actions=" + (state == null ? 0 : state.getActions()));
+            c.getTransportControls().playFromUri(Uri.parse(mediaUri), null);
+        } else {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                .setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
         launched = true;
         launchedAt = SystemClock.elapsedRealtime();
     }
     public void start() {
         active = true;
         deadline = SystemClock.elapsedRealtime() + 30000;
+        sessionOnly = context.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked();
+        android.util.Log.i(TAG, "Starting alarm; sessionOnly=" + sessionOnly);
         try {
             if (!androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.getPackageName())) {
                 fail(); return;
@@ -80,6 +93,7 @@ public final class SpotifyAlarmPlayer {
             originalMuted = audio.isStreamMute(AudioManager.STREAM_MUSIC);
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
             MediaController c = controller();
+            if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
             String current = contextUri(c);
             intermediate = current == null || target.equals(current);
             if (intermediate) launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC");
@@ -103,6 +117,7 @@ public final class SpotifyAlarmPlayer {
                 } else if (target.equals(contextUri(c)) && playing(c) && configure(c)) {
                     if (!confirmed) {
                         confirmed = true;
+                        android.util.Log.i(TAG, "Target playlist confirmed");
                         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
                         audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
                     }
@@ -114,6 +129,7 @@ public final class SpotifyAlarmPlayer {
     };
     private void fail() {
         if (!active) return;
+        android.util.Log.w(TAG, "Spotify failed; starting local fallback");
         stop();
         fallback.run();
     }
