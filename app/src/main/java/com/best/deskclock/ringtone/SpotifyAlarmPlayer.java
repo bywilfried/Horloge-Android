@@ -95,8 +95,9 @@ public final class SpotifyAlarmPlayer {
             MediaController c = controller();
             if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
             if (sessionOnly) {
-                android.util.Log.i(TAG, "TEST 2: direct playlist playFromUri; previous context=" + contextUri(c));
-                launch(target);
+                String httpsUri = "https://open.spotify.com/playlist/" + target.substring("spotify:playlist:".length());
+                android.util.Log.i(TAG, "TEST 3: HTTPS playFromUri; uri=" + httpsUri + "; previous context=" + contextUri(c));
+                launch(httpsUri);
                 handler.postDelayed(poll, 500);
                 return;
             }
@@ -117,7 +118,7 @@ public final class SpotifyAlarmPlayer {
                 if (!confirmed && now >= deadline) { fail(); return; }
                 if (sessionOnly) {
                     PlaybackState state = c == null ? null : c.getPlaybackState();
-                    android.util.Log.i(TAG, "TEST 2 state=" + (state == null ? -1 : state.getState())
+                    android.util.Log.i(TAG, "TEST 3 state=" + (state == null ? -1 : state.getState())
                         + " position=" + (state == null ? -1 : state.getPosition())
                         + " context=" + contextUri(c));
                     if (playing(c) && target.equals(contextUri(c))) {
@@ -125,7 +126,7 @@ public final class SpotifyAlarmPlayer {
                             confirmed = true;
                             audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
                             audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
-                            android.util.Log.i(TAG, "TEST 2: target playlist confirmed");
+                            android.util.Log.i(TAG, "TEST 3: target playlist confirmed");
                         }
                         misses = 0;
                     } else if (confirmed && ++misses >= 5) { fail(); return; }
