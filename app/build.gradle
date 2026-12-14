@@ -6,7 +6,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.bybilfried.clock"
+        applicationId = "com.bywilfried.clock"
         minSdk = 23
         targetSdk = 37
         versionCode = 2041
