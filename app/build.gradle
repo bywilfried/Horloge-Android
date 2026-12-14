@@ -127,6 +127,8 @@ android {
 }
 
 dependencies {
+    implementation files('libs/spotify-app-remote-release-0.8.0.aar')
+    implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'androidx.core:core:1.17.0'
     implementation 'androidx.documentfile:documentfile:1.1.0'
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
