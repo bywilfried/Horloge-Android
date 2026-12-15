@@ -27,7 +27,7 @@ public final class SpotifyAlarmPlayer {
     private final boolean shuffle;
     private final Runnable fallback;
     private SpotifyAppRemote remote;
-    private boolean active, requested, accepted, confirmed;
+    private boolean active, requested, accepted, confirmed, contextDecisionStarted;
     private String currentContext, lastTrack;
     private long lastPosition = -1;
     private int misses;
@@ -80,25 +80,29 @@ public final class SpotifyAlarmPlayer {
             Log.i(TAG, "SDK connected");
             PlayerApi player = remote.getPlayerApi();
             player.subscribeToPlayerContext().setEventCallback(value -> handler.post(() -> {
-                if (active) { currentContext = value.uri; Log.i(TAG, "SDK context=" + currentContext); }
-            }));
-            player.getPlayerContext().setResultCallback(value -> handler.post(() -> {
                 if (!active) return;
                 currentContext = value.uri;
-                boolean samePlaylist = target.equals(currentContext);
-                player.setShuffle(shuffle).setResultCallback(result -> handler.post(() -> {
-                    if (samePlaylist && target.equals(currentContext)) advanceQueue();
-                    else play();
-                })).setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
-            })).setErrorCallback(error -> handler.post(this::configureAndPlay));
+                Log.i(TAG, "SDK context=" + currentContext);
+                if (!contextDecisionStarted) choosePlayback();
+            }));
+            handler.postDelayed(() -> {
+                if (active && !contextDecisionStarted) choosePlayback();
+            }, 1500);
 
         } catch (RuntimeException e) { fail("Setup: " + e); }
     }
-    private void configureAndPlay() {
-        if (!active || remote == null) return;
-        remote.getPlayerApi().setShuffle(shuffle)
-            .setResultCallback(value -> handler.post(this::play))
-            .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
+    private void choosePlayback() {
+        if (!active || remote == null || contextDecisionStarted) return;
+        contextDecisionStarted = true;
+        try {
+            remote.getPlayerApi().setShuffle(shuffle)
+                .setResultCallback(value -> handler.post(() -> {
+                    if (!active) return;
+                    if (target.equals(currentContext)) advanceQueue();
+                    else play();
+                }))
+                .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
+        } catch (RuntimeException error) { fail("Shuffle: " + error); }
     }
 
     private void advanceQueue() {
