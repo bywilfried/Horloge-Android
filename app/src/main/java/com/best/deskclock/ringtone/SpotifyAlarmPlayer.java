@@ -22,7 +22,9 @@ public final class SpotifyAlarmPlayer {
     private final Runnable fallback;
     private SpotifyAppRemote remote;
     private boolean active, requested, accepted, confirmed;
-    private String currentContext, lastTrack;
+    private String currentContext, lastTrack, previousTrack;
+    private int shuffleSkips;
+    private boolean skipping;
     private long lastPosition = -1;
     private int misses;
     public SpotifyAlarmPlayer(Context context, Uri config, Runnable fallback) {
@@ -60,8 +62,13 @@ public final class SpotifyAlarmPlayer {
             player.subscribeToPlayerContext().setEventCallback(value -> handler.post(() -> {
                 if (active) { currentContext = value.uri; Log.i(TAG, "SDK context=" + currentContext); }
             }));
-            player.setShuffle(shuffle).setResultCallback(value -> handler.post(this::play))
-                .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
+            player.getPlayerState().setResultCallback(state -> handler.post(() -> {
+                if (!active) return;
+                previousTrack = state.track == null ? null : state.track.uri;
+                Log.i(TAG, "SDK previous track=" + previousTrack);
+                player.setShuffle(shuffle).setResultCallback(value -> handler.post(this::play))
+                    .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
+            })).setErrorCallback(error -> handler.post(() -> fail("Initial state: " + error)));
         } catch (RuntimeException e) { fail("Setup: " + e); }
     }
     private void play() {
@@ -91,12 +98,35 @@ public final class SpotifyAlarmPlayer {
         String track = state.track == null ? null : state.track.uri;
         boolean matching = target.equals(currentContext);
         boolean progressing = track != null && track.equals(lastTrack) && state.playbackPosition > lastPosition;
-        Log.i(TAG, "SDK state paused=" + state.isPaused + " position=" + state.playbackPosition + " context=" + currentContext);
+        Log.i(TAG, "SDK state paused=" + state.isPaused + " position=" + state.playbackPosition
+            + " context=" + currentContext + " track=" + track
+            + " shuffle=" + (state.playbackOptions == null ? "unknown" : state.playbackOptions.isShuffling));
+        if (!confirmed && accepted && matching && !state.isPaused && progressing
+                && shuffle && track.equals(previousTrack) && shuffleSkips < 2) {
+            if (skipping) return;
+            skipping = true;
+            shuffleSkips++;
+            lastTrack = null;
+            lastPosition = -1;
+            Log.i(TAG, "SDK same track; advancing shuffled queue, attempt=" + shuffleSkips);
+            remote.getPlayerApi().skipNext().setResultCallback(value -> handler.post(() -> {
+                if (!active) return;
+                skipping = false;
+                handler.postDelayed(poll, 750);
+            })).setErrorCallback(error -> handler.post(() -> {
+                if (!active) return;
+                skipping = false;
+                shuffleSkips = 2;
+                Log.w(TAG, "SDK skip unavailable; retaining playable alarm: " + error);
+                handler.postDelayed(poll, 500);
+            }));
+            return;
+        }
         if (accepted && matching && !state.isPaused && progressing) {
             if (!confirmed) {
                 confirmed = true;
                 handler.removeCallbacks(timeout);
-                Log.i(TAG, "SDK target playlist confirmed");
+                Log.i(TAG, "SDK target playlist confirmed; previous=" + previousTrack + "; selected=" + track + "; skips=" + shuffleSkips);
             }
             misses = 0;
         } else if (confirmed && ++misses >= 5) { fail("Playback no longer confirmed"); return; }
