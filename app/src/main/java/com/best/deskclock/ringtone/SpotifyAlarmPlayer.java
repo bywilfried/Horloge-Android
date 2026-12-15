@@ -1,181 +1,133 @@
 package com.best.deskclock.ringtone;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.media.AudioManager;
-import android.media.MediaMetadata;
-import android.media.session.MediaController;
-import android.media.session.MediaSessionManager;
-import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.service.notification.NotificationListenerService;
+import android.util.Log;
+import com.spotify.android.appremote.api.Connector;
+import com.spotify.android.appremote.api.PlayerApi;
+import com.spotify.android.appremote.api.SpotifyAppRemote;
+import com.spotify.protocol.types.PlayerState;
 
 public final class SpotifyAlarmPlayer {
+    // Retained for compatibility with the existing manifest.
     public static final class SessionAccess extends NotificationListenerService {}
+    private static final String TAG = "ClockSpotify";
     private final Context context;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final AudioManager audio;
     private final String target;
     private final boolean shuffle;
     private final Runnable fallback;
-    private long deadline, launchedAt;
-    private int originalVolume = -1;
-    private boolean originalMuted, active, confirmed, intermediate, launched;
+    private SpotifyAppRemote remote;
+    private boolean active, requested, accepted, confirmed;
+    private String currentContext, lastTrack;
+    private long lastPosition = -1;
     private int misses;
-    private boolean sessionOnly;
-    private static final String TAG = "ClockSpotify";
     public SpotifyAlarmPlayer(Context context, Uri config, Runnable fallback) {
-        this.context = context;
-        this.audio = context.getSystemService(AudioManager.class);
+        this.context = context.getApplicationContext();
         this.target = "spotify:playlist:" + config.getLastPathSegment();
         this.shuffle = SpotifySound.shuffle(config);
         this.fallback = fallback;
     }
-    private MediaController controller() {
-        try {
-            for (MediaController c : context.getSystemService(MediaSessionManager.class)
-                    .getActiveSessions(new ComponentName(context, SessionAccess.class))) {
-                if ("com.spotify.music".equals(c.getPackageName())) return c;
-            }
-        } catch (RuntimeException ignored) {}
-        return null;
-    }
-    private String contextUri(MediaController c) {
-        MediaMetadata m = c == null ? null : c.getMetadata();
-        return m == null ? null : m.getString("com.spotify.music.extra.CONTEXT_URI");
-    }
-    private boolean playing(MediaController c) {
-        PlaybackState s = c == null ? null : c.getPlaybackState();
-        return s != null && s.getState() == PlaybackState.STATE_PLAYING;
-    }
-    private boolean configure(MediaController c) {
-        if (c == null || c.getPlaybackState() == null) return false;
-        String action = shuffle ? "TURN_SHUFFLE_ON" : "TURN_SHUFFLE_OFF";
-        String opposite = shuffle ? "TURN_SHUFFLE_OFF" : "TURN_SHUFFLE_ON";
-        for (PlaybackState.CustomAction a : c.getPlaybackState().getCustomActions()) {
-            if (action.equals(a.getAction())) {
-                c.getTransportControls().sendCustomAction(action, null);
-                return false;
-            }
-            if (opposite.equals(a.getAction())) return true;
-        }
-        return false;
-    }
-    private void launch(String uri) {
-        if (sessionOnly) {
-            MediaController c = controller();
-            if (c == null) throw new IllegalStateException("No Spotify media session");
-            String mediaUri = uri.endsWith(":play") ? uri.substring(0, uri.length() - 5) : uri;
-            PlaybackState state = c.getPlaybackState();
-            android.util.Log.i(TAG, "playFromUri; advertised actions=" + (state == null ? 0 : state.getActions()));
-            c.getTransportControls().playFromUri(Uri.parse(mediaUri), null);
-        } else {
-            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri))
-                .setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        }
-        launched = true;
-        launchedAt = SystemClock.elapsedRealtime();
-    }
+    private final Runnable timeout = () -> fail("Startup timeout");
+    private final Runnable poll = this::pollState;
     public void start() {
-        active = true;
-        deadline = SystemClock.elapsedRealtime() + 30000;
-        sessionOnly = context.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked();
-        android.util.Log.i(TAG, "Starting alarm; sessionOnly=" + sessionOnly);
-        try {
-            if (!androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.getPackageName())) {
-                fail(); return;
-            }
-            originalVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-            originalMuted = audio.isStreamMute(AudioManager.STREAM_MUSIC);
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
-            MediaController c = controller();
-            if (sessionOnly && c == null) { android.util.Log.w(TAG, "No Spotify session while locked"); fail(); return; }
-            if (sessionOnly) {
-                String query = "Réveil relax NS";
-                android.util.Log.i(TAG, "TEST 4: playFromSearch; query=" + query + "; previous context=" + contextUri(c));
-                android.os.Bundle extras = new android.os.Bundle();
-                extras.putString(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist");
-                extras.putString("android.intent.extra.playlist", query);
-                c.getTransportControls().playFromSearch(query, extras);
-                launched = true;
-                launchedAt = SystemClock.elapsedRealtime();
-                handler.postDelayed(poll, 500);
-                return;
-            }
-            String current = contextUri(c);
-            intermediate = current == null || target.equals(current);
-            if (intermediate) launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC");
-            else if (configure(c)) launch(target + ":play");
-            else { intermediate = true; launch("spotify:track:4uLU6hMCjMI75M1A2tKUQC"); }
-            handler.postDelayed(poll, 500);
-        } catch (RuntimeException e) { fail(); }
-    }
-    private final Runnable poll = new Runnable() {
-        @Override public void run() {
-            if (!active) return;
+        handler.post(() -> {
+            active = true;
+            handler.postDelayed(timeout, 30000);
             try {
-                long now = SystemClock.elapsedRealtime();
-                MediaController c = controller();
-                if (!confirmed && now >= deadline) { fail(); return; }
-                if (sessionOnly) {
-                    PlaybackState state = c == null ? null : c.getPlaybackState();
-                    android.util.Log.i(TAG, "TEST 4 state=" + (state == null ? -1 : state.getState())
-                        + " position=" + (state == null ? -1 : state.getPosition())
-                        + " context=" + contextUri(c));
-                    if (playing(c) && target.equals(contextUri(c))) {
-                        if (!confirmed) {
-                            confirmed = true;
-                            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
-                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
-                            android.util.Log.i(TAG, "TEST 4: target playlist confirmed");
-                        }
-                        misses = 0;
-                    } else if (confirmed && ++misses >= 5) { fail(); return; }
-                    handler.postDelayed(this, confirmed ? 2000 : 500);
-                    return;
-                }
-                if (intermediate) {
-                    if (playing(c) && contextUri(c) != null && !target.equals(contextUri(c)) && now - launchedAt >= 1000 && configure(c)) {
-                        intermediate = false;
-                        launch(target + ":play");
+                if (SpotifyRemoteSettings.clientId(context).isEmpty()) { fail("Missing Client ID"); return; }
+                Log.i(TAG, "SDK connecting; target=" + target + "; shuffle=" + shuffle);
+                SpotifyAppRemote.connect(context, SpotifyRemoteSettings.params(context, false), new Connector.ConnectionListener() {
+                    @Override public void onConnected(SpotifyAppRemote connection) {
+                        handler.post(() -> connected(connection));
                     }
-                } else if (target.equals(contextUri(c)) && playing(c) && configure(c)) {
-                    if (!confirmed) {
-                        confirmed = true;
-                        android.util.Log.i(TAG, "Target playlist confirmed");
-                        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
-                        audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, originalVolume), 0);
+                    @Override public void onFailure(Throwable error) {
+                        handler.post(() -> fail("Connection: " + error));
                     }
-                    misses = 0;
-                } else if (confirmed && ++misses >= 5) { fail(); return; }
-                handler.postDelayed(this, confirmed ? 2000 : 500);
-            } catch (RuntimeException e) { fail(); }
-        }
-    };
-    private void fail() {
+                });
+            } catch (RuntimeException e) { fail("Connection: " + e); }
+        });
+    }
+    private void connected(SpotifyAppRemote connection) {
+        if (!active) { SpotifyAppRemote.disconnect(connection); return; }
+        remote = connection;
+        try {
+            Log.i(TAG, "SDK connected");
+            PlayerApi player = remote.getPlayerApi();
+            player.subscribeToPlayerContext().setEventCallback(value -> handler.post(() -> {
+                if (active) { currentContext = value.uri; Log.i(TAG, "SDK context=" + currentContext); }
+            }));
+            player.setShuffle(shuffle).setResultCallback(value -> handler.post(this::play))
+                .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
+        } catch (RuntimeException e) { fail("Setup: " + e); }
+    }
+    private void play() {
+        if (!active || remote == null) return;
+        try {
+            requested = true;
+            Log.i(TAG, "SDK play ALARM " + target);
+            remote.getPlayerApi().play(target, PlayerApi.StreamType.ALARM)
+                .setResultCallback(value -> handler.post(() -> {
+                    if (!active) return;
+                    accepted = true;
+                    Log.i(TAG, "SDK play accepted");
+                    pollState();
+                })).setErrorCallback(error -> handler.post(() -> fail("Play: " + error)));
+        } catch (RuntimeException e) { fail("Play: " + e); }
+    }
+    private void pollState() {
+        if (!active || remote == null) return;
+        try {
+            remote.getPlayerApi().getPlayerState()
+                .setResultCallback(state -> handler.post(() -> inspect(state)))
+                .setErrorCallback(error -> handler.post(() -> fail("State: " + error)));
+        } catch (RuntimeException e) { fail("State: " + e); }
+    }
+    private void inspect(PlayerState state) {
         if (!active) return;
-        android.util.Log.w(TAG, "Spotify failed; starting local fallback");
-        stop();
+        String track = state.track == null ? null : state.track.uri;
+        boolean matching = target.equals(currentContext);
+        boolean progressing = track != null && track.equals(lastTrack) && state.playbackPosition > lastPosition;
+        Log.i(TAG, "SDK state paused=" + state.isPaused + " position=" + state.playbackPosition + " context=" + currentContext);
+        if (accepted && matching && !state.isPaused && progressing) {
+            if (!confirmed) {
+                confirmed = true;
+                handler.removeCallbacks(timeout);
+                Log.i(TAG, "SDK target playlist confirmed");
+            }
+            misses = 0;
+        } else if (confirmed && ++misses >= 5) { fail("Playback no longer confirmed"); return; }
+        lastTrack = track;
+        lastPosition = state.playbackPosition;
+        handler.postDelayed(poll, confirmed ? 2000 : 500);
+    }
+    private void fail(String reason) {
+        if (!active) return;
+        Log.w(TAG, "SDK fallback: " + reason);
+        stopInternal();
         fallback.run();
     }
     public void stop() {
+        if (Looper.myLooper() == Looper.getMainLooper()) stopInternal();
+        else handler.post(this::stopInternal);
+    }
+    private void stopInternal() {
         active = false;
+        handler.removeCallbacks(timeout);
         handler.removeCallbacks(poll);
+        SpotifyAppRemote connection = remote;
+        remote = null;
+        if (connection == null) return;
         try {
-            MediaController c = controller();
-            if (launched && c != null) c.getTransportControls().pause();
-        } catch (RuntimeException ignored) {}
-        try {
-            if (originalVolume >= 0) {
-                audio.setStreamVolume(AudioManager.STREAM_MUSIC, originalVolume, 0);
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
-                    originalMuted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
-                originalVolume = -1;
-            }
-        } catch (RuntimeException ignored) {}
+            if (requested) {
+                connection.getPlayerApi().pause()
+                    .setResultCallback(value -> SpotifyAppRemote.disconnect(connection))
+                    .setErrorCallback(error -> SpotifyAppRemote.disconnect(connection));
+                handler.postDelayed(() -> SpotifyAppRemote.disconnect(connection), 2000);
+            } else SpotifyAppRemote.disconnect(connection);
+        } catch (RuntimeException e) { SpotifyAppRemote.disconnect(connection); }
     }
 }
