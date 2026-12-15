@@ -46,6 +46,16 @@ public final class AlarmKlaxon {
             pendingResume.requestContinuation();
         }
     }
+    public static boolean canContinuePreviewSpotify(Object owner) {
+        AlarmKlaxon k = getInstance();
+        return owner != null && k.mPreviewOwner == owner && k.mSpotify != null && k.mSpotify.canContinue();
+    }
+    public static void requestPreviewSpotifyContinuation(Object owner) {
+        if (canContinuePreviewSpotify(owner)) {
+            pendingResume = getInstance().mSpotify;
+            pendingResume.requestContinuation();
+        }
+    }
     private Object mPreviewOwner;
     private long mPlayingInstanceId;
 
