@@ -2,6 +2,12 @@ package com.best.deskclock.ringtone;
 
 import android.content.Context;
 import android.net.Uri;
+import android.media.AudioManager;
+import android.media.AudioAttributes;
+import android.media.AudioPlaybackConfiguration;
+import android.media.AudioDeviceInfo;
+import android.os.Build;
+import android.os.SystemClock;
 import android.os.Handler;
 import android.os.Looper;
 import android.service.notification.NotificationListenerService;
@@ -27,16 +33,29 @@ public final class SpotifyAlarmPlayer {
     private boolean skipping;
     private long lastPosition = -1;
     private int misses;
-    public SpotifyAlarmPlayer(Context context, Uri config, Runnable fallback) {
+    private final AudioManager audio;
+    private final int configuredVolume, crescendoSeconds;
+    private int originalAlarm = -1, originalMusic = -1, targetAlarm, targetMusic;
+    private boolean originalAlarmMute, originalMusicMute;
+    private long rampStart, lastHealthy, lastState;
+    private boolean stateHealthy;
+    private boolean stopped;
+    private final Runnable watchdog = this::checkAudio;
+    private int audioFailures;
+    public SpotifyAlarmPlayer(Context context, Uri config, int configuredVolume, int crescendoSeconds, Runnable fallback) {
         this.context = context.getApplicationContext();
         this.target = "spotify:playlist:" + config.getLastPathSegment();
         this.shuffle = SpotifySound.shuffle(config);
         this.fallback = fallback;
+        this.audio = this.context.getSystemService(AudioManager.class);
+        this.configuredVolume = configuredVolume;
+        this.crescendoSeconds = Math.max(0, crescendoSeconds);
     }
     private final Runnable timeout = () -> fail("Startup timeout");
     private final Runnable poll = this::pollState;
     public void start() {
         handler.post(() -> {
+            if (stopped) return;
             active = true;
             handler.postDelayed(timeout, 30000);
             try {
@@ -74,7 +93,10 @@ public final class SpotifyAlarmPlayer {
     private void play() {
         if (!active || remote == null) return;
         try {
+            prepareVolume();
             requested = true;
+            lastState = SystemClock.elapsedRealtime();
+            handler.post(watchdog);
             Log.i(TAG, "SDK play ALARM " + target);
             remote.getPlayerApi().play(target, PlayerApi.StreamType.ALARM)
                 .setResultCallback(value -> handler.post(() -> {
@@ -95,6 +117,7 @@ public final class SpotifyAlarmPlayer {
     }
     private void inspect(PlayerState state) {
         if (!active) return;
+        lastState = SystemClock.elapsedRealtime();
         String track = state.track == null ? null : state.track.uri;
         boolean matching = target.equals(currentContext);
         boolean progressing = track != null && track.equals(lastTrack) && state.playbackPosition > lastPosition;
@@ -122,18 +145,105 @@ public final class SpotifyAlarmPlayer {
             }));
             return;
         }
-        if (accepted && matching && !state.isPaused && progressing) {
+        stateHealthy = accepted && matching && !state.isPaused && progressing;
+        if (stateHealthy && audioHealthy()) {
             if (!confirmed) {
                 confirmed = true;
+                lastHealthy = SystemClock.elapsedRealtime();
                 handler.removeCallbacks(timeout);
                 Log.i(TAG, "SDK target playlist confirmed; previous=" + previousTrack + "; selected=" + track + "; skips=" + shuffleSkips);
             }
             misses = 0;
+            lastHealthy = SystemClock.elapsedRealtime();
         } else if (confirmed && ++misses >= 5) { fail("Playback no longer confirmed"); return; }
         lastTrack = track;
         lastPosition = state.playbackPosition;
         handler.postDelayed(poll, confirmed ? 2000 : 500);
     }
+
+    private void prepareVolume() {
+        originalAlarm = audio.getStreamVolume(AudioManager.STREAM_ALARM);
+        originalMusic = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        originalAlarmMute = audio.isStreamMute(AudioManager.STREAM_ALARM);
+        originalMusicMute = audio.isStreamMute(AudioManager.STREAM_MUSIC);
+        int maxAlarm = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+        int maxMusic = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        targetAlarm = Math.max(1, Math.min(maxAlarm, configuredVolume >= 0 ? configuredVolume : originalAlarm));
+        targetMusic = Math.max(1, Math.min(maxMusic, Math.round((float) targetAlarm * maxMusic / Math.max(1, maxAlarm))));
+        rampStart = SystemClock.elapsedRealtime();
+        applyVolume();
+    }
+
+    private void applyVolume() {
+        float fraction = crescendoSeconds == 0 ? 1f : Math.min(1f,
+            (SystemClock.elapsedRealtime() - rampStart) / (crescendoSeconds * 1000f));
+        setAudible(AudioManager.STREAM_ALARM, Math.max(1, Math.round(targetAlarm * fraction)));
+        setAudible(AudioManager.STREAM_MUSIC, Math.max(1, Math.round(targetMusic * fraction)));
+    }
+
+    private void setAudible(int stream, int volume) {
+        if (audio.isStreamMute(stream)) audio.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, 0);
+        if (audio.getStreamVolume(stream) != volume) audio.setStreamVolume(stream, volume, 0);
+    }
+
+    private boolean audioHealthy() {
+        try {
+            int alarm = audio.getStreamVolume(AudioManager.STREAM_ALARM);
+            int music = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+            boolean alarmOk = alarm > 0 && !audio.isStreamMute(AudioManager.STREAM_ALARM);
+            boolean musicOk = music > 0 && !audio.isStreamMute(AudioManager.STREAM_MUSIC);
+            boolean playback = audio.isMusicActive();
+            if (Build.VERSION.SDK_INT >= 26) {
+                for (AudioPlaybackConfiguration player : audio.getActivePlaybackConfigurations()) {
+                    int usage = player.getAudioAttributes().getUsage();
+                    if (usage == AudioAttributes.USAGE_ALARM || usage == AudioAttributes.USAGE_MEDIA
+                        || usage == AudioAttributes.USAGE_UNKNOWN) playback = true;
+                }
+            }
+            StringBuilder outputs = new StringBuilder();
+            for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                outputs.append(device.getType()).append(',');
+            }
+            Log.i(TAG, "Audio check alarm=" + alarm + " music=" + music + " alarmOk=" + alarmOk
+                + " musicOk=" + musicOk + " activePlayback=" + playback + " availableOutputs=" + outputs);
+            return alarmOk && musicOk && playback;
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Audio check failed", error);
+            return false;
+        }
+    }
+
+    private void checkAudio() {
+        if (!active) return;
+        try {
+            applyVolume();
+            boolean healthy = audioHealthy();
+            if (confirmed) {
+                audioFailures = healthy ? 0 : audioFailures + 1;
+                long now = SystemClock.elapsedRealtime();
+                if (audioFailures >= 3 || now - lastState > 5000 || now - lastHealthy > 10000) {
+                    fail("Audio or playback watchdog"); return;
+                }
+            }
+            handler.postDelayed(watchdog, 1000);
+        } catch (RuntimeException error) { fail("Audio volume: " + error); }
+    }
+
+    private void restoreVolume() {
+        restoreStream(AudioManager.STREAM_ALARM, originalAlarm, originalAlarmMute);
+        restoreStream(AudioManager.STREAM_MUSIC, originalMusic, originalMusicMute);
+        originalAlarm = originalMusic = -1;
+    }
+
+    private void restoreStream(int stream, int volume, boolean muted) {
+        if (volume < 0) return;
+        try {
+            audio.setStreamVolume(stream, volume, 0);
+            if (audio.isStreamMute(stream) != muted)
+                audio.adjustStreamVolume(stream, muted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
+        } catch (RuntimeException error) { Log.w(TAG, "Volume restoration failed", error); }
+    }
+
     private void fail(String reason) {
         if (!active) return;
         Log.w(TAG, "SDK fallback: " + reason);
@@ -146,6 +256,9 @@ public final class SpotifyAlarmPlayer {
     }
     private void stopInternal() {
         active = false;
+        stopped = true;
+        handler.removeCallbacks(watchdog);
+        restoreVolume();
         handler.removeCallbacks(timeout);
         handler.removeCallbacks(poll);
         SpotifyAppRemote connection = remote;

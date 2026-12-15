@@ -132,6 +132,7 @@ public final class AlarmKlaxon {
             final android.net.Uri fallback = local == null ? RingtoneUtils.getFallbackRingtoneUri(appContext) : local;
             if (DeviceUtils.isUserUnlocked(appContext)) {
                 instance.mSpotify = new com.best.deskclock.ringtone.SpotifyAlarmPlayer(appContext, sound,
+                    config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : -1, alarmInstance.mCrescendoDuration,
                     () -> playLocal(config, alarmInstance, fallback));
                 instance.mSpotify.start();
             } else playLocal(config, alarmInstance, fallback);
@@ -184,7 +185,7 @@ public final class AlarmKlaxon {
             } else {
                 LogUtils.v("AlarmKlaxon.start() with MediaPlayer");
 
-                if (config.isPerAlarmVolume) {
+                if (config.isPerAlarmVolume || com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
                     AudioManager audioManager = appContext.getSystemService(AudioManager.class);
 
                     if (instance.mPreviousAlarmVolume == -1) {
@@ -192,8 +193,13 @@ public final class AlarmKlaxon {
                     }
 
                     int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
-                    if (currentVolume != alarmInstance.mAlarmVolume) {
-                        audioManager.setStreamVolume(AudioManager.STREAM_ALARM, alarmInstance.mAlarmVolume, 0);
+                    int desiredVolume = config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : currentVolume;
+                    if (com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
+                        desiredVolume = Math.max(1, desiredVolume);
+                        if (audioManager.isStreamMute(AudioManager.STREAM_ALARM)) audioManager.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_UNMUTE, 0);
+                    }
+                    if (currentVolume != desiredVolume) {
+                        audioManager.setStreamVolume(AudioManager.STREAM_ALARM, desiredVolume, 0);
                     }
                 }
 
