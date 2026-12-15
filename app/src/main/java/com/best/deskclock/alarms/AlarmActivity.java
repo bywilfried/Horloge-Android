@@ -1690,11 +1690,11 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             if (mode == 1) {
                 spotifyChoiceShowing = true;
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle("Continue listening to Spotify?")
-                    .setNegativeButton("Stop music", (dialog, which) -> {
+                    .setTitle(R.string.spotify_continue_question)
+                    .setNegativeButton(R.string.spotify_stop_music, (dialog, which) -> {
                         spotifyChoiceShowing = false; spotifyChoiceMade = true; dismiss();
                     })
-                    .setPositiveButton("Continue listening", (dialog, which) -> {
+                    .setPositiveButton(R.string.spotify_continue_music, (dialog, which) -> {
                         spotifyChoiceShowing = false; spotifyChoiceMade = true;
                         AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
                         dismiss();

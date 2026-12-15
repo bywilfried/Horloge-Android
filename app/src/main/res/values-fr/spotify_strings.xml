@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spotify_local_sound">Son local</string>
+    <string name="spotify_settings">Paramètres Spotify · Playlist / Lecture aléatoire</string>
+    <string name="spotify_shuffle">Lecture aléatoire</string>
+    <string name="spotify_fallback">Le son local sélectionné est utilisé si Spotify ne fonctionne pas.</string>
+    <string name="spotify_session_access">Autoriser l’accès à la session multimédia Spotify</string>
+    <string name="spotify_background_launch">Autoriser le lancement de Spotify en arrière-plan</string>
+    <string name="spotify_remote_config">Configuration de Spotify App Remote</string>
+    <string name="spotify_invalid_playlist">Lien de playlist Spotify invalide</string>
+    <string name="spotify_copied">Copié</string>
+    <string name="spotify_package">Nom du package</string>
+    <string name="spotify_redirect">URI de redirection</string>
+    <string name="spotify_dashboard">Tableau de bord développeur Spotify</string>
+    <string name="spotify_after_alarm">Après l’arrêt du réveil</string>
+    <string name="spotify_always_stop">Toujours arrêter Spotify</string>
+    <string name="spotify_ask">Demander à chaque fois</string>
+    <string name="spotify_always_continue">Toujours continuer l’écoute</string>
+    <string name="spotify_keep_volume">Conserver le volume du réveil</string>
+    <string name="spotify_connect">Enregistrer et se connecter à Spotify</string>
+    <string name="spotify_invalid_id">Identifiant client invalide</string>
+    <string name="spotify_connecting">Connexion en cours…</string>
+    <string name="spotify_connected">Connexion réussie</string>
+    <string name="spotify_failed">Échec de la connexion : %1$s</string>
+    <string name="spotify_continue_question">Continuer l’écoute sur Spotify ?</string>
+    <string name="spotify_stop_music">Arrêter la musique</string>
+    <string name="spotify_continue_music">Continuer l’écoute</string>
+    <string name="spotify_unavailable">Indisponible</string>
+    <string name="spotify_client_id">Identifiant client Spotify</string>
+    <string name="spotify_copy_value">%1$s : %2$s</string>
+</resources>

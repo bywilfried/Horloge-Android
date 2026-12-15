@@ -1269,9 +1269,9 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             if (mode == 1) {
                 mSpotifyChoiceShowing = true;
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle("Continue listening to Spotify?")
-                    .setNegativeButton("Stop music", (dialog, which) -> completeDismiss(false))
-                    .setPositiveButton("Continue listening", (dialog, which) -> completeDismiss(true))
+                    .setTitle(R.string.spotify_continue_question)
+                    .setNegativeButton(R.string.spotify_stop_music, (dialog, which) -> completeDismiss(false))
+                    .setPositiveButton(R.string.spotify_continue_music, (dialog, which) -> completeDismiss(true))
                     .setOnCancelListener(dialog -> completeDismiss(false))
                     .show();
                 return;

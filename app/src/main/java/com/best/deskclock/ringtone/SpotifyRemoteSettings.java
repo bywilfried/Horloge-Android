@@ -1,5 +1,7 @@
 package com.best.deskclock.ringtone;
 
+import com.best.deskclock.R;
+
 import android.content.Context;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -33,15 +35,15 @@ public final class SpotifyRemoteSettings {
                 result.append(String.format(java.util.Locale.US, "%02X", b & 255));
             }
             return result.toString();
-        } catch (Exception e) { return "Unavailable"; }
+        } catch (Exception e) { return c.getString(R.string.spotify_unavailable); }
     }
     static void copyField(Context c, LinearLayout layout, String label, String value) {
         Button b = new Button(c);
-        b.setText(label + ": " + value);
+        b.setText(c.getString(R.string.spotify_copy_value, label, value));
         b.setAllCaps(false);
         b.setOnClickListener(v -> {
             c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(label, value));
-            Toast.makeText(c, "Copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, c.getString(R.string.spotify_copied), Toast.LENGTH_SHORT).show();
         });
         layout.addView(b);
     }
@@ -52,21 +54,21 @@ public final class SpotifyRemoteSettings {
         form.setPadding(padding,padding,padding,padding);
         EditText id = new EditText(activity);
         id.setSingleLine(true);
-        id.setHint("Spotify Client ID");
+        id.setHint(activity.getString(R.string.spotify_client_id));
         id.setText(clientId(activity));
         form.addView(id);
-        copyField(activity, form, "Package", activity.getPackageName());
-        copyField(activity, form, "Redirect URI", redirect(activity));
+        copyField(activity, form, activity.getString(R.string.spotify_package), activity.getPackageName());
+        copyField(activity, form, activity.getString(R.string.spotify_redirect), redirect(activity));
         copyField(activity, form, "SHA-1", fingerprint(activity));
         Button help = new Button(activity);
-        help.setText("Spotify Developer Dashboard");
+        help.setText(activity.getString(R.string.spotify_dashboard));
         help.setOnClickListener(v -> activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://developer.spotify.com/dashboard"))));
         form.addView(help);
         TextView afterLabel = new TextView(activity);
-        afterLabel.setText("After stopping the alarm");
+        afterLabel.setText(activity.getString(R.string.spotify_after_alarm));
         form.addView(afterLabel);
         RadioGroup modes = new RadioGroup(activity);
-        String[] labels = {"Always stop Spotify", "Ask every time", "Always continue listening"};
+        String[] labels = {activity.getString(R.string.spotify_always_stop), activity.getString(R.string.spotify_ask), activity.getString(R.string.spotify_always_continue)};
         for (int i = 0; i < labels.length; i++) {
             RadioButton option = new RadioButton(activity);
             option.setId(i + 100);
@@ -77,14 +79,14 @@ public final class SpotifyRemoteSettings {
         modes.setOnCheckedChangeListener((group, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putInt("after_alarm", checked - 100).apply());
         form.addView(modes);
         CheckBox keep = new CheckBox(activity);
-        keep.setText("Keep alarm volume");
+        keep.setText(activity.getString(R.string.spotify_keep_volume));
         keep.setChecked(keepVolume(activity));
         keep.setOnCheckedChangeListener((button, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putBoolean("keep_volume", checked).apply());
         form.addView(keep);
         TextView status = new TextView(activity);
         form.addView(status);
         Button connect = new Button(activity);
-        connect.setText("Save and connect to Spotify");
+        connect.setText(activity.getString(R.string.spotify_connect));
         form.addView(connect);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(form);
@@ -92,17 +94,17 @@ public final class SpotifyRemoteSettings {
             .setTitle("Spotify App Remote").setView(scroll).setNegativeButton(android.R.string.cancel,null).create();
         connect.setOnClickListener(v -> {
             String value = id.getText().toString().trim();
-            if (!value.matches("[0-9a-fA-F]{32}")) { id.setError("Invalid Client ID"); return; }
+            if (!value.matches("[0-9a-fA-F]{32}")) { id.setError(activity.getString(R.string.spotify_invalid_id)); return; }
             activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putString("client_id",value).apply();
             connect.setEnabled(false);
-            status.setText("Connecting...");
+            status.setText(activity.getString(R.string.spotify_connecting));
             SpotifyAppRemote.connect(activity, params(activity,true), new Connector.ConnectionListener() {
                 @Override public void onConnected(SpotifyAppRemote remote) {
                     SpotifyAppRemote.disconnect(remote);
-                    activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText("Connection successful"); connect.setEnabled(true); } });
+                    activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText(activity.getString(R.string.spotify_connected)); connect.setEnabled(true); } });
                 }
                 @Override public void onFailure(Throwable error) {
-                    activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText("Connection failed: " + error.getClass().getSimpleName()); connect.setEnabled(true); } });
+                    activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText(activity.getString(R.string.spotify_failed, error.getClass().getSimpleName())); connect.setEnabled(true); } });
                 }
             });
         });

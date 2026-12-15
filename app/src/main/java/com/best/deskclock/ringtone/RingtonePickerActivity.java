@@ -315,7 +315,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             android.widget.RadioGroup sources = new android.widget.RadioGroup(this);
             android.widget.RadioButton local = new android.widget.RadioButton(this);
             local.setId(android.view.View.generateViewId());
-            local.setText("Local sound");
+            local.setText(R.string.spotify_local_sound);
             android.widget.RadioButton streaming = new android.widget.RadioButton(this);
             streaming.setId(android.view.View.generateViewId());
             streaming.setText("Spotify");
@@ -324,7 +324,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             sources.check(mSpotifySelected ? streaming.getId() : local.getId());
             panel.addView(sources);
             mSpotifyButton = new android.widget.Button(this);
-            mSpotifyButton.setText("Spotify settings · Playlist / Shuffle");
+            mSpotifyButton.setText(R.string.spotify_settings);
             panel.addView(mSpotifyButton);
             mSpotifyButton.setOnClickListener(v -> showSpotifySettings());
             sources.setOnCheckedChangeListener((group, checked) -> {
@@ -461,22 +461,22 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         if (mSpotifyId != null) url.setText("spotify:playlist:" + mSpotifyId);
         form.addView(url);
         android.widget.CheckBox shuffle = new android.widget.CheckBox(this);
-        shuffle.setText("Shuffle");
+        shuffle.setText(R.string.spotify_shuffle);
         shuffle.setChecked(mSpotifyShuffle);
         form.addView(shuffle);
         android.widget.TextView note = new android.widget.TextView(this);
-        note.setText("The selected local sound is used if Spotify fails.");
+        note.setText(R.string.spotify_fallback);
         form.addView(note);
         android.widget.Button access = new android.widget.Button(this);
-        access.setText("Allow Spotify media session access");
+        access.setText(R.string.spotify_session_access);
         access.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         form.addView(access);
         android.widget.Button overlay = new android.widget.Button(this);
-        overlay.setText("Allow background Spotify launch");
+        overlay.setText(R.string.spotify_background_launch);
         overlay.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))));
         form.addView(overlay);
         android.widget.Button remote = new android.widget.Button(this);
-        remote.setText("Spotify App Remote configuration");
+        remote.setText(R.string.spotify_remote_config);
         remote.setOnClickListener(v -> SpotifyRemoteSettings.show(this));
         form.addView(remote);
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("Spotify")
@@ -484,7 +484,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             .setPositiveButton(android.R.string.ok, null).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String id = SpotifySound.playlistId(url.getText().toString());
-            if (id == null) { url.setError("Invalid Spotify playlist link"); return; }
+            if (id == null) { url.setError(getString(R.string.spotify_invalid_playlist)); return; }
             mSpotifyId = id;
             mSpotifyShuffle = shuffle.isChecked();
             dialog.dismiss();
