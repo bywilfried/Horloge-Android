@@ -155,6 +155,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     private boolean mSpotifyKeepVolume = true;
     private boolean mSpotifySelected;
     private android.widget.Button mSpotifyButton;
+    private Runnable mSpotifyRefresh;
 
     private RingtonePickerBinding mRingtonePickerBinding;
     private RingtoneAddButtonBinding mAddButtonBinding;
@@ -343,8 +344,9 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                 mSpotifyButton.setEnabled(ready);
                 status.setVisibility(ready ? android.view.View.GONE : android.view.View.VISIBLE);
             };
+            mSpotifyRefresh = refresh;
             refresh.run();
-            setup.setOnClickListener(v -> SpotifyRemoteSettings.show(this, refresh));
+            setup.setOnClickListener(v -> startActivity(new Intent(this, com.best.deskclock.settings.SettingsActivity.class).putExtra("open_spotify", true)));
             sources.setOnCheckedChangeListener((group, checked) -> {
                 mSpotifySelected = checked == streaming.getId();
                 if (mSpotifySelected && mSpotifyId == null) showSpotifySettings();
@@ -1244,4 +1246,5 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         }
     }
 
+    @Override protected void onResume() { super.onResume(); if (mSpotifyRefresh != null) mSpotifyRefresh.run(); }
 }

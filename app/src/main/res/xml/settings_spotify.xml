@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory android:title="@string/spotify_remote_config" app:iconSpaceReserved="false" app:allowDividerAbove="false">
+        <EditTextPreference android:key="spotify_client" android:title="@string/spotify_client_id" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false" android:persistent="false" />
+        <Preference android:key="spotify_connect" android:title="@string/spotify_connect" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/spotify_dashboard" app:iconSpaceReserved="false">
+        <Preference android:key="spotify_package" android:title="@string/spotify_package" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+        <Preference android:key="spotify_redirect" android:title="@string/spotify_redirect" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+        <Preference android:key="spotify_sha" android:title="SHA-1" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+        <Preference android:key="spotify_dashboard" android:title="@string/spotify_dashboard" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+    </PreferenceCategory>
+    <PreferenceCategory app:iconSpaceReserved="false">
+        <Preference android:key="spotify_diagnostics" android:title="@string/spotify_diagnostics" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
+    </PreferenceCategory>
+</PreferenceScreen>

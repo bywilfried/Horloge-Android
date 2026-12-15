@@ -102,8 +102,10 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/spotify_integrations" app:iconSpaceReserved="false">
+    <PreferenceCategory android:title="@string/spotify_integrations" app:allowDividerAbove="false" app:iconSpaceReserved="false">
         <Preference android:key="key_spotify_integration" android:title="Spotify"
-            android:summary="@string/spotify_remote_config" app:iconSpaceReserved="false" />
+            android:layout="@layout/settings_preference_layout"
+            android:icon="@drawable/ic_spotify"
+            android:summary="@string/spotify_remote_config" app:singleLineTitle="false" />
     </PreferenceCategory>
 </PreferenceScreen>

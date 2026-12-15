@@ -90,7 +90,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                .replace(R.id.content_frame, new SettingsFragment())
+                .replace(R.id.content_frame, getIntent().getBooleanExtra("open_spotify", false) ? new SpotifySettingsFragment() : new SettingsFragment())
                 .disallowAddToBackStack()
                 .commit();
         }
@@ -243,7 +243,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
             Preference spotify = findPreference("key_spotify_integration");
             spotify.setOnPreferenceClickListener(pref -> {
-                com.best.deskclock.ringtone.SpotifyRemoteSettings.show(requireActivity());
+                animateAndShowFragment(new SpotifySettingsFragment());
                 return true;
             });
             setupPreferences();
