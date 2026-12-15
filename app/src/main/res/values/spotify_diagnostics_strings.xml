@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spotify_diagnostics">Spotify diagnostics</string>
+    <string name="spotify_diagnostics_empty">No diagnostic events yet.</string>
+    <string name="spotify_diagnostics_copy">Copy log</string>
+    <string name="spotify_diagnostics_clear">Clear log</string>
+</resources>

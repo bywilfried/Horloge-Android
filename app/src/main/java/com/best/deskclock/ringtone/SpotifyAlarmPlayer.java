@@ -52,16 +52,21 @@ public final class SpotifyAlarmPlayer {
         this.configuredVolume = configuredVolume;
         this.crescendoSeconds = Math.max(0, crescendoSeconds);
     }
+    private void diagnostic(String message) {
+        Log.i(TAG, message);
+        SpotifyDiagnostics.record(context, message);
+    }
     private final Runnable timeout = () -> fail("Startup timeout");
     private final Runnable poll = this::pollState;
     public void start() {
         handler.post(() -> {
             if (stopped) return;
             active = true;
+            diagnostic("Alarm playback started; Android API " + Build.VERSION.SDK_INT);
             handler.postDelayed(timeout, 30000);
             try {
                 if (SpotifyRemoteSettings.clientId(context).isEmpty()) { fail("Missing Client ID"); return; }
-                Log.i(TAG, "SDK connecting; target=" + target + "; shuffle=" + shuffle);
+                diagnostic("SDK connecting; target=" + target + "; shuffle=" + shuffle);
                 SpotifyAppRemote.connect(context, SpotifyRemoteSettings.params(context, false), new Connector.ConnectionListener() {
                     @Override public void onConnected(SpotifyAppRemote connection) {
                         handler.post(() -> connected(connection));
@@ -77,12 +82,12 @@ public final class SpotifyAlarmPlayer {
         if (!active) { SpotifyAppRemote.disconnect(connection); return; }
         remote = connection;
         try {
-            Log.i(TAG, "SDK connected");
+            diagnostic("SDK connected");
             PlayerApi player = remote.getPlayerApi();
             player.subscribeToPlayerContext().setEventCallback(value -> handler.post(() -> {
                 if (!active) return;
                 currentContext = value.uri;
-                Log.i(TAG, "SDK context=" + currentContext);
+                diagnostic("SDK context=" + currentContext);
                 if (!contextDecisionStarted) choosePlayback();
             }));
             handler.postDelayed(() -> {
@@ -95,6 +100,7 @@ public final class SpotifyAlarmPlayer {
         if (!active || remote == null || contextDecisionStarted) return;
         contextDecisionStarted = true;
         try {
+            diagnostic("SDK setShuffle=" + shuffle);
             remote.getPlayerApi().setShuffle(shuffle)
                 .setResultCallback(value -> handler.post(() -> {
                     if (!active) return;
@@ -112,7 +118,7 @@ public final class SpotifyAlarmPlayer {
             requested = true;
             lastState = SystemClock.elapsedRealtime();
             handler.post(watchdog);
-            Log.i(TAG, "SDK same playlist; advancing queue");
+            diagnostic("SDK same playlist; advancing queue");
             PlayerApi player = remote.getPlayerApi();
             player.skipNext().setResultCallback(value -> handler.post(() -> {
                 if (!active) return;
@@ -140,12 +146,12 @@ public final class SpotifyAlarmPlayer {
             requested = true;
             lastState = SystemClock.elapsedRealtime();
             handler.post(watchdog);
-            Log.i(TAG, "SDK play ALARM " + target);
+            diagnostic("SDK play ALARM " + target);
             remote.getPlayerApi().play(target, PlayerApi.StreamType.ALARM)
                 .setResultCallback(value -> handler.post(() -> {
                     if (!active) return;
                     accepted = true;
-                    Log.i(TAG, "SDK play accepted");
+                    diagnostic("SDK play accepted");
                     pollState();
                 })).setErrorCallback(error -> handler.post(() -> fail("Play: " + error)));
         } catch (RuntimeException e) { fail("Play: " + e); }
@@ -164,7 +170,7 @@ public final class SpotifyAlarmPlayer {
         String track = state.track == null ? null : state.track.uri;
         boolean matching = target.equals(currentContext);
         boolean progressing = track != null && track.equals(lastTrack) && state.playbackPosition > lastPosition;
-        Log.i(TAG, "SDK state paused=" + state.isPaused + " position=" + state.playbackPosition
+        diagnostic("SDK state paused=" + state.isPaused + " position=" + state.playbackPosition
             + " context=" + currentContext + " track=" + track
             + " shuffle=" + (state.playbackOptions == null ? "unknown" : state.playbackOptions.isShuffling));
         if (accepted && matching && !state.isPaused && state.track != null) {
@@ -180,7 +186,7 @@ public final class SpotifyAlarmPlayer {
                 confirmed = true;
                 lastHealthy = SystemClock.elapsedRealtime();
                 handler.removeCallbacks(timeout);
-                Log.i(TAG, "SDK target playlist confirmed; selected=" + track);
+                diagnostic("SDK target playlist confirmed; selected=" + track);
             }
             misses = 0;
             lastHealthy = SystemClock.elapsedRealtime();
@@ -233,11 +239,12 @@ public final class SpotifyAlarmPlayer {
             for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
                 outputs.append(device.getType()).append(',');
             }
-            Log.i(TAG, "Audio check alarm=" + alarm + " music=" + music + " alarmOk=" + alarmOk
+            diagnostic("Audio check alarm=" + alarm + " music=" + music + " alarmOk=" + alarmOk
                 + " musicOk=" + musicOk + " activePlayback=" + playback + " availableOutputs=" + outputs);
             return alarmOk && musicOk && playback;
         } catch (RuntimeException error) {
             Log.w(TAG, "Audio check failed", error);
+            diagnostic("Audio check failed: " + error);
             return false;
         }
     }
@@ -270,12 +277,13 @@ public final class SpotifyAlarmPlayer {
             audio.setStreamVolume(stream, volume, 0);
             if (audio.isStreamMute(stream) != muted)
                 audio.adjustStreamVolume(stream, muted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
-        } catch (RuntimeException error) { Log.w(TAG, "Volume restoration failed", error); }
+        } catch (RuntimeException error) { Log.w(TAG, "Volume restoration failed", error);
+            diagnostic("Volume restoration failed: " + error); }
     }
 
     private void fail(String reason) {
         if (!active) return;
-        Log.w(TAG, "SDK fallback: " + reason);
+        diagnostic("SDK fallback: " + reason);
         stopInternal();
         fallback.run();
     }
@@ -289,6 +297,7 @@ public final class SpotifyAlarmPlayer {
     }
     private void stopInternal() {
         final boolean resume = continueAfterStop && canContinue();
+        if (active) diagnostic("Stopping alarm; resume requested=" + resume);
         continueAfterStop = false;
         final int musicVolume = resume && SpotifyRemoteSettings.keepVolume(context)
             ? audio.getStreamVolume(AudioManager.STREAM_MUSIC) : -1;
@@ -316,9 +325,10 @@ public final class SpotifyAlarmPlayer {
                         }
                         try {
                             if (musicVolume >= 0) setAudible(AudioManager.STREAM_MUSIC, musicVolume);
+                            diagnostic("SDK resume after alarm");
                             connection.getPlayerApi().resume()
-                                .setResultCallback(result -> handler.post(disconnect))
-                                .setErrorCallback(error -> handler.post(disconnect));
+                                .setResultCallback(result -> handler.post(() -> { diagnostic("SDK resume accepted"); disconnect.run(); }))
+                                .setErrorCallback(error -> handler.post(() -> { diagnostic("SDK resume failed: " + error); disconnect.run(); }));
                         } catch (RuntimeException error) { disconnect.run(); }
                     }))
                     .setErrorCallback(error -> handler.post(disconnect));

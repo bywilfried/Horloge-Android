@@ -159,6 +159,7 @@ public final class AlarmKlaxon {
         android.net.Uri sound = alarmInstance.mRingtone;
         boolean spotify = com.best.deskclock.ringtone.SpotifySound.isSpotify(sound);
         if (spotify) {
+            com.best.deskclock.ringtone.SpotifyDiagnostics.record(appContext, "Spotify alarm selected; user unlocked=" + DeviceUtils.isUserUnlocked(appContext));
             android.net.Uri local = com.best.deskclock.ringtone.SpotifySound.local(sound);
             if (local == null || RingtoneUtils.RINGTONE_SILENT.equals(local)) local = RingtoneUtils.getFallbackRingtoneUri(appContext);
             if (RingtoneUtils.isRandomRingtone(local)) local = RingtoneUtils.getRandomRingtoneUri();
@@ -169,7 +170,10 @@ public final class AlarmKlaxon {
                     config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : -1, alarmInstance.mCrescendoDuration,
                     () -> playLocal(config, alarmInstance, fallback));
                 instance.mSpotify.start();
-            } else playLocal(config, alarmInstance, fallback);
+            } else {
+                com.best.deskclock.ringtone.SpotifyDiagnostics.record(appContext, "Fallback: credential storage locked");
+                playLocal(config, alarmInstance, fallback);
+            }
         } else if (!isRingtoneSilent) {
             playLocal(config, alarmInstance, sound);
         }

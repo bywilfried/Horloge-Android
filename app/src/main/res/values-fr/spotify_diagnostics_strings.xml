@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spotify_diagnostics">Diagnostic Spotify</string>
+    <string name="spotify_diagnostics_empty">Aucun événement de diagnostic pour le moment.</string>
+    <string name="spotify_diagnostics_copy">Copier le journal</string>
+    <string name="spotify_diagnostics_clear">Effacer le journal</string>
+</resources>

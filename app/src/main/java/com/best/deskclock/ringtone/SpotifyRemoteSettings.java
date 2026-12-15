@@ -88,6 +88,10 @@ public final class SpotifyRemoteSettings {
         Button connect = new Button(activity);
         connect.setText(activity.getString(R.string.spotify_connect));
         form.addView(connect);
+        Button diagnostics = new Button(activity);
+        diagnostics.setText(R.string.spotify_diagnostics);
+        diagnostics.setOnClickListener(v -> SpotifyDiagnostics.show(activity));
+        form.addView(diagnostics);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(form);
         androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
@@ -98,12 +102,15 @@ public final class SpotifyRemoteSettings {
             activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putString("client_id",value).apply();
             connect.setEnabled(false);
             status.setText(activity.getString(R.string.spotify_connecting));
+            SpotifyDiagnostics.record(activity, "Configuration connection requested");
             SpotifyAppRemote.connect(activity, params(activity,true), new Connector.ConnectionListener() {
                 @Override public void onConnected(SpotifyAppRemote remote) {
+                    SpotifyDiagnostics.record(activity, "Configuration connection successful");
                     SpotifyAppRemote.disconnect(remote);
                     activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText(activity.getString(R.string.spotify_connected)); connect.setEnabled(true); } });
                 }
                 @Override public void onFailure(Throwable error) {
+                    SpotifyDiagnostics.record(activity, "Configuration connection failed: " + error);
                     activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText(activity.getString(R.string.spotify_failed, error.getClass().getSimpleName())); connect.setEnabled(true); } });
                 }
             });
