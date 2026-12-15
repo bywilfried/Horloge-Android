@@ -279,11 +279,19 @@ public final class SpotifyAlarmPlayer {
         stopInternal();
         fallback.run();
     }
+    private boolean continueAfterStop;
+    public boolean canContinue() { return active && confirmed && target.equals(currentContext); }
+    public void requestContinuation() { if (canContinue()) continueAfterStop = true; }
+
     public void stop() {
         if (Looper.myLooper() == Looper.getMainLooper()) stopInternal();
         else handler.post(this::stopInternal);
     }
     private void stopInternal() {
+        final boolean resume = continueAfterStop && canContinue();
+        continueAfterStop = false;
+        final int musicVolume = resume && SpotifyRemoteSettings.keepVolume(context)
+            ? audio.getStreamVolume(AudioManager.STREAM_MUSIC) : -1;
         active = false;
         nowPlaying = null;
         stopped = true;
@@ -296,10 +304,25 @@ public final class SpotifyAlarmPlayer {
         if (connection == null) return;
         try {
             if (requested) {
+                final boolean[] done = {false};
+                Runnable disconnect = () -> {
+                    if (!done[0]) { done[0] = true; SpotifyAppRemote.disconnect(connection); }
+                };
                 connection.getPlayerApi().pause()
-                    .setResultCallback(value -> SpotifyAppRemote.disconnect(connection))
-                    .setErrorCallback(error -> SpotifyAppRemote.disconnect(connection));
-                handler.postDelayed(() -> SpotifyAppRemote.disconnect(connection), 2000);
+                    .setResultCallback(value -> handler.post(() -> {
+                        if (done[0]) return;
+                        if (!resume || !com.best.deskclock.alarms.AlarmKlaxon.canResumeSpotify(this)) {
+                            disconnect.run(); return;
+                        }
+                        try {
+                            if (musicVolume >= 0) setAudible(AudioManager.STREAM_MUSIC, musicVolume);
+                            connection.getPlayerApi().resume()
+                                .setResultCallback(result -> handler.post(disconnect))
+                                .setErrorCallback(error -> handler.post(disconnect));
+                        } catch (RuntimeException error) { disconnect.run(); }
+                    }))
+                    .setErrorCallback(error -> handler.post(disconnect));
+                handler.postDelayed(disconnect, 3000);
             } else SpotifyAppRemote.disconnect(connection);
         } catch (RuntimeException e) { SpotifyAppRemote.disconnect(connection); }
     }

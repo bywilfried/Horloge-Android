@@ -1680,7 +1680,33 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     /**
      * Perform dismiss animation and send dismiss intent.
      */
+    private boolean spotifyChoiceMade;
+    private boolean spotifyChoiceShowing;
     private void dismiss() {
+        if (mAlarmHandled || closeIfHandledElsewhere()) return;
+        if (spotifyChoiceShowing) return;
+        if (!spotifyChoiceMade && AlarmKlaxon.canContinueSpotify(mAlarmInstance.mId)) {
+            int mode = com.best.deskclock.ringtone.SpotifyRemoteSettings.afterAlarm(this);
+            if (mode == 1) {
+                spotifyChoiceShowing = true;
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Continue listening to Spotify?")
+                    .setNegativeButton("Stop music", (dialog, which) -> {
+                        spotifyChoiceShowing = false; spotifyChoiceMade = true; dismiss();
+                    })
+                    .setPositiveButton("Continue listening", (dialog, which) -> {
+                        spotifyChoiceShowing = false; spotifyChoiceMade = true;
+                        AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
+                        dismiss();
+                    })
+                    .setOnCancelListener(dialog -> {
+                        spotifyChoiceShowing = false; spotifyChoiceMade = true; dismiss();
+                    }).show();
+                return;
+            }
+            if (mode == 2) AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
+        }
+        spotifyChoiceMade = false;
         if (closeIfHandledElsewhere()) {
             return;
         }

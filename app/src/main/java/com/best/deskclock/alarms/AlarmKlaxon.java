@@ -32,6 +32,20 @@ public final class AlarmKlaxon {
 
     private com.best.deskclock.ringtone.SpotifyAlarmPlayer mSpotify;
     private boolean mStarted = false;
+    private static com.best.deskclock.ringtone.SpotifyAlarmPlayer pendingResume;
+    public static boolean canResumeSpotify(com.best.deskclock.ringtone.SpotifyAlarmPlayer player) {
+        return pendingResume == player && !getInstance().mStarted;
+    }
+    public static boolean canContinueSpotify(long id) {
+        AlarmKlaxon k = getInstance();
+        return k.mPreviewOwner == null && k.mPlayingInstanceId == id && k.mSpotify != null && k.mSpotify.canContinue();
+    }
+    public static void requestSpotifyContinuation(long id) {
+        if (canContinueSpotify(id)) {
+            pendingResume = getInstance().mSpotify;
+            pendingResume.requestContinuation();
+        }
+    }
     private Object mPreviewOwner;
     private long mPlayingInstanceId;
 
@@ -124,6 +138,7 @@ public final class AlarmKlaxon {
 
     public static void start(@NonNull Config config, @NonNull AlarmInstance alarmInstance) {
         // Make sure we are stopped before starting
+        pendingResume = null;
         stop();
 
         Context appContext = DeskClockApplication.getAppContext();

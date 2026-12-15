@@ -11,7 +11,10 @@ import com.spotify.android.appremote.api.ConnectionParams;
 import com.spotify.android.appremote.api.Connector;
 import com.spotify.android.appremote.api.SpotifyAppRemote;
 
-final class SpotifyRemoteSettings {
+public final class SpotifyRemoteSettings {
+    public static int afterAlarm(Context c) { return c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).getInt("after_alarm", 0); }
+    public static boolean keepVolume(Context c) { return c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).getBoolean("keep_volume", true); }
+
     static String clientId(Context c) {
         return c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).getString("client_id", "");
     }
@@ -59,6 +62,25 @@ final class SpotifyRemoteSettings {
         help.setText("Spotify Developer Dashboard");
         help.setOnClickListener(v -> activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://developer.spotify.com/dashboard"))));
         form.addView(help);
+        TextView afterLabel = new TextView(activity);
+        afterLabel.setText("After stopping the alarm");
+        form.addView(afterLabel);
+        RadioGroup modes = new RadioGroup(activity);
+        String[] labels = {"Always stop Spotify", "Ask every time", "Always continue listening"};
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton option = new RadioButton(activity);
+            option.setId(i + 100);
+            option.setText(labels[i]);
+            modes.addView(option);
+        }
+        modes.check(100 + afterAlarm(activity));
+        modes.setOnCheckedChangeListener((group, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putInt("after_alarm", checked - 100).apply());
+        form.addView(modes);
+        CheckBox keep = new CheckBox(activity);
+        keep.setText("Keep alarm volume");
+        keep.setChecked(keepVolume(activity));
+        keep.setOnCheckedChangeListener((button, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putBoolean("keep_volume", checked).apply());
+        form.addView(keep);
         TextView status = new TextView(activity);
         form.addView(status);
         Button connect = new Button(activity);
