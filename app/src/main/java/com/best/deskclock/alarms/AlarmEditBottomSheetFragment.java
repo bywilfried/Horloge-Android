@@ -1842,6 +1842,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             Intent previewIntent = new Intent(requireContext(), AlarmDisplayPreviewActivity.class);
+            previewIntent.putExtra("simulate_alarm_audio", true);
+            previewIntent.putExtra("simulate_alarm_volume", mAlarm.alarmVolume);
+            previewIntent.putExtra("simulate_alarm_crescendo", mAlarm.crescendoDuration);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_HOUR, mAlarm.hour);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_MINUTE, mAlarm.minutes);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_LABEL, mAlarm.label);

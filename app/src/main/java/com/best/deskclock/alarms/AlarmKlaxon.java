@@ -32,6 +32,19 @@ public final class AlarmKlaxon {
 
     private com.best.deskclock.ringtone.SpotifyAlarmPlayer mSpotify;
     private boolean mStarted = false;
+    private Object mPreviewOwner;
+
+    public static boolean startPreview(Object owner, Config config, AlarmInstance alarm) {
+        AlarmKlaxon instance = getInstance();
+        if (instance.mStarted && instance.mPreviewOwner == null) return false;
+        start(config, alarm);
+        instance.mPreviewOwner = owner;
+        return true;
+    }
+
+    public static void stopPreview(Object owner) {
+        if (getInstance().mPreviewOwner == owner) stop();
+    }
     private AsyncRingtonePlayer mAsyncRingtonePlayer;
     private RingtonePlayer mRingtonePlayer;
     private Runnable mVibrationRunnable;
@@ -60,6 +73,7 @@ public final class AlarmKlaxon {
     public static void stop() {
         AlarmKlaxon instance = getInstance();
         Context appContext = DeskClockApplication.getAppContext();
+        instance.mPreviewOwner = null;
 
         if (instance.mSpotify != null) {
             instance.mSpotify.stop();

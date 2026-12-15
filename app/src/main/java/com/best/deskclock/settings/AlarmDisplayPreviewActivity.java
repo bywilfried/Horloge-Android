@@ -89,6 +89,28 @@ import java.util.Random;
 public class AlarmDisplayPreviewActivity extends BaseActivity implements View.OnClickListener, View.OnTouchListener {
 
     private AlarmActivityBinding mBinding;
+    private boolean mSimulateAudio;
+
+    private void startSimulationAudio() {
+        String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
+        com.best.deskclock.provider.AlarmInstance alarm = new com.best.deskclock.provider.AlarmInstance(java.util.Calendar.getInstance());
+        alarm.mRingtone = sound == null ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            : sound.isEmpty() ? com.best.deskclock.utils.RingtoneUtils.RINGTONE_SILENT : Uri.parse(sound);
+        if (com.best.deskclock.utils.RingtoneUtils.isRandomRingtone(alarm.mRingtone)) alarm.mRingtone = com.best.deskclock.utils.RingtoneUtils.getRandomRingtoneUri();
+        else if (com.best.deskclock.utils.RingtoneUtils.isRandomCustomRingtone(alarm.mRingtone)) alarm.mRingtone = com.best.deskclock.utils.RingtoneUtils.getRandomCustomRingtoneUri();
+        alarm.mAlarmVolume = getIntent().getIntExtra("simulate_alarm_volume", alarm.mAlarmVolume);
+        alarm.mCrescendoDuration = getIntent().getIntExtra("simulate_alarm_crescendo", alarm.mCrescendoDuration);
+        alarm.mVibrate = false; // Existing preview manages vibration and flash.
+        var playerConfig = new com.best.deskclock.ringtone.RingtonePlayer.Config(
+            SettingsDAO.isAutoRoutingToExternalAudioDevice(getPrefs()), SettingsDAO.shouldUseCustomMediaVolume(getPrefs()), SettingsDAO.getExternalAudioDeviceVolumeValue(getPrefs()));
+        var config = new com.best.deskclock.alarms.AlarmKlaxon.Config(SettingsDAO.isAdvancedAudioPlaybackEnabled(getPrefs()),
+            SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(PreferencesDefaultValues.VISIBLE_VOLUME),
+            SettingsDAO.getVibrationStartDelay(getPrefs()), false, SettingsDAO.getVibrationPattern(getPrefs()), playerConfig);
+        if (!com.best.deskclock.alarms.AlarmKlaxon.startPreview(this, config, alarm)) finish();
+    }
+    private void stopSimulationAudio() {
+        if (mSimulateAudio) com.best.deskclock.alarms.AlarmKlaxon.stopPreview(this);
+    }
 
     private String mAlarmFontPath;
     private Typeface mAlarmTypeface;
@@ -140,6 +162,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mSimulateAudio = getIntent().getBooleanExtra("simulate_alarm_audio", false);
 
         mBinding = AlarmActivityBinding.inflate(getLayoutInflater());
 
@@ -293,6 +316,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         super.onResume();
 
         resetAnimations();
+        if (mSimulateAudio && !mIsActionPerformed) startSimulationAudio();
 
         if (mAreVibrationsEnabled && !mIsActionPerformed && mVibrator != null) {
             Utils.executeVibrations(mVibrator, Utils.getVibrationPatternForKey(mVibrationPattern), 0);
@@ -305,6 +329,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
     @Override
     protected void onStop() {
+        stopSimulationAudio();
         super.onStop();
 
         if (!mIsActionPerformed && mVibrator != null) {
@@ -316,6 +341,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
     @Override
     protected void onDestroy() {
+        stopSimulationAudio();
         stopFlash();
 
         if (mCameraManager != null && mTorchCallback != null) {
@@ -1173,6 +1199,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      */
     private void performSnooze() {
         mIsActionPerformed = true;
+        stopSimulationAudio();
 
         stopFlash();
 
