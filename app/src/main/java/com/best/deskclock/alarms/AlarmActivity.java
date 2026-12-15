@@ -426,10 +426,16 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         }
 
         resetAnimations();
+        Uri sound = mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert;
+        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) && com.best.deskclock.ringtone.SpotifySound.isSpotify(sound)) {
+            mHandler.removeCallbacks(mSpotifyTitleRefresh);
+            mSpotifyTitleRefresh.run();
+        }
     }
 
     @Override
     protected void onPause() {
+        mHandler.removeCallbacks(mSpotifyTitleRefresh);
         super.onPause();
 
         if (mSensorManager != null && mProximitySensor != null) {
@@ -1375,6 +1381,19 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     /**
      * Initializes the ringtone title.
      */
+
+    private final Runnable mSpotifyTitleRefresh = new Runnable() {
+        @Override public void run() {
+            if (mBinding == null || isFinishing()) return;
+            String title = com.best.deskclock.alarms.AlarmKlaxon.getSpotifyNowPlaying(mAlarmInstance.mId, null);
+            if (title == null) title = getDataModel().getRingtoneTitle(mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert);
+            if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title)) {
+                mBinding.ringtoneTitle.setText(title);
+            }
+            mHandler.postDelayed(this, 1000);
+        }
+    };
+
     private void initRingtoneTitle() {
         if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs())) {
             mBinding.ringtoneLayout.setVisibility(VISIBLE);

@@ -33,6 +33,9 @@ public final class SpotifyAlarmPlayer {
     private boolean skipping;
     private long lastPosition = -1;
     private int misses;
+    private String nowPlaying;
+
+    public String getNowPlaying() { return active ? nowPlaying : null; }
     private final AudioManager audio;
     private final int configuredVolume, crescendoSeconds;
     private int originalAlarm = -1, originalMusic = -1, targetAlarm, targetMusic;
@@ -145,6 +148,13 @@ public final class SpotifyAlarmPlayer {
             }));
             return;
         }
+        if (accepted && matching && !state.isPaused && state.track != null) {
+            String title = state.track.name;
+            String artist = state.track.artist == null ? null : state.track.artist.name;
+            nowPlaying = title == null ? null : artist == null || artist.isEmpty() ? title : title + " — " + artist;
+        } else {
+            nowPlaying = null;
+        }
         stateHealthy = accepted && matching && !state.isPaused && progressing;
         if (stateHealthy && audioHealthy()) {
             if (!confirmed) {
@@ -256,6 +266,7 @@ public final class SpotifyAlarmPlayer {
     }
     private void stopInternal() {
         active = false;
+        nowPlaying = null;
         stopped = true;
         handler.removeCallbacks(watchdog);
         restoreVolume();

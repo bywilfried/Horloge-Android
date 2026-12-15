@@ -33,6 +33,14 @@ public final class AlarmKlaxon {
     private com.best.deskclock.ringtone.SpotifyAlarmPlayer mSpotify;
     private boolean mStarted = false;
     private Object mPreviewOwner;
+    private long mPlayingInstanceId;
+
+    public static String getSpotifyNowPlaying(long instanceId, Object previewOwner) {
+        AlarmKlaxon instance = getInstance();
+        if (instance.mSpotify == null || instance.mPreviewOwner != previewOwner) return null;
+        if (previewOwner == null && instance.mPlayingInstanceId != instanceId) return null;
+        return instance.mSpotify.getNowPlaying();
+    }
 
     public static boolean startPreview(Object owner, Config config, AlarmInstance alarm) {
         AlarmKlaxon instance = getInstance();
@@ -120,6 +128,7 @@ public final class AlarmKlaxon {
 
         Context appContext = DeskClockApplication.getAppContext();
         AlarmKlaxon instance = getInstance();
+        instance.mPlayingInstanceId = alarmInstance.mId;
         boolean isRingtoneSilent = RingtoneUtils.RINGTONE_SILENT.equals(alarmInstance.mRingtone);
 
         android.net.Uri sound = alarmInstance.mRingtone;

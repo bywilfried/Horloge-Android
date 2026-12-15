@@ -109,6 +109,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (!com.best.deskclock.alarms.AlarmKlaxon.startPreview(this, config, alarm)) finish();
     }
     private void stopSimulationAudio() {
+        mHandler.removeCallbacks(mSpotifyTitleRefresh);
         if (mSimulateAudio) com.best.deskclock.alarms.AlarmKlaxon.stopPreview(this);
     }
 
@@ -316,7 +317,15 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         super.onResume();
 
         resetAnimations();
-        if (mSimulateAudio && !mIsActionPerformed) startSimulationAudio();
+        if (mSimulateAudio && !mIsActionPerformed) {
+            startSimulationAudio();
+            String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
+            if (sound != null && SettingsDAO.isRingtoneTitleDisplayed(getPrefs())
+                    && com.best.deskclock.ringtone.SpotifySound.isSpotify(Uri.parse(sound))) {
+                mHandler.removeCallbacks(mSpotifyTitleRefresh);
+                mSpotifyTitleRefresh.run();
+            }
+        }
 
         if (mAreVibrationsEnabled && !mIsActionPerformed && mVibrator != null) {
             Utils.executeVibrations(mVibrator, Utils.getVibrationPatternForKey(mVibrationPattern), 0);
@@ -987,6 +996,19 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     /**
      * Initializes the ringtone title.
      */
+
+    private final Runnable mSpotifyTitleRefresh = new Runnable() {
+        @Override public void run() {
+            if (mBinding == null || isFinishing()) return;
+            String title = com.best.deskclock.alarms.AlarmKlaxon.getSpotifyNowPlaying(-1, AlarmDisplayPreviewActivity.this);
+            if (title == null) title = getDataModel().getRingtoneTitle(Uri.parse(getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE)));
+            if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title)) {
+                mBinding.ringtoneTitle.setText(title);
+            }
+            mHandler.postDelayed(this, 1000);
+        }
+    };
+
     private void initRingtoneTitle() {
         if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs())) {
             mBinding.ringtoneLayout.setVisibility(VISIBLE);
