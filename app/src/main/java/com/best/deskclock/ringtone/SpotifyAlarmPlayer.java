@@ -151,7 +151,7 @@ public final class SpotifyAlarmPlayer {
         if (accepted && matching && !state.isPaused && state.track != null) {
             String title = state.track.name;
             String artist = state.track.artist == null ? null : state.track.artist.name;
-            nowPlaying = title == null ? null : artist == null || artist.isEmpty() ? title : title + " — " + artist;
+            nowPlaying = title == null ? null : artist == null || artist.isEmpty() ? title : title + "\n" + artist;
         } else {
             nowPlaying = null;
         }

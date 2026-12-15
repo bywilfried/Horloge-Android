@@ -320,7 +320,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (mSimulateAudio && !mIsActionPerformed) {
             startSimulationAudio();
             String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
-            if (sound != null && SettingsDAO.isRingtoneTitleDisplayed(getPrefs())
+            if (sound != null
                     && com.best.deskclock.ringtone.SpotifySound.isSpotify(Uri.parse(sound))) {
                 mHandler.removeCallbacks(mSpotifyTitleRefresh);
                 mSpotifyTitleRefresh.run();
@@ -1002,6 +1002,10 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             if (mBinding == null || isFinishing()) return;
             String title = com.best.deskclock.alarms.AlarmKlaxon.getSpotifyNowPlaying(-1, AlarmDisplayPreviewActivity.this);
             if (title == null) title = getDataModel().getRingtoneTitle(Uri.parse(getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE)));
+            mBinding.ringtoneLayout.setVisibility(VISIBLE);
+            mBinding.ringtoneTitle.setSingleLine(false);
+            mBinding.ringtoneTitle.setMaxLines(4);
+            mBinding.ringtoneTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title)) {
                 mBinding.ringtoneTitle.setText(title);
             }
@@ -1010,7 +1014,8 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     };
 
     private void initRingtoneTitle() {
-        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs())) {
+        String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
+        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) || (sound != null && com.best.deskclock.ringtone.SpotifySound.isSpotify(Uri.parse(sound)))) {
             mBinding.ringtoneLayout.setVisibility(VISIBLE);
 
             displayRingtoneTitle();

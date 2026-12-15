@@ -427,7 +427,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
         resetAnimations();
         Uri sound = mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert;
-        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) && com.best.deskclock.ringtone.SpotifySound.isSpotify(sound)) {
+        if (com.best.deskclock.ringtone.SpotifySound.isSpotify(sound)) {
             mHandler.removeCallbacks(mSpotifyTitleRefresh);
             mSpotifyTitleRefresh.run();
         }
@@ -1387,6 +1387,10 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             if (mBinding == null || isFinishing()) return;
             String title = com.best.deskclock.alarms.AlarmKlaxon.getSpotifyNowPlaying(mAlarmInstance.mId, null);
             if (title == null) title = getDataModel().getRingtoneTitle(mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert);
+            mBinding.ringtoneLayout.setVisibility(VISIBLE);
+            mBinding.ringtoneTitle.setSingleLine(false);
+            mBinding.ringtoneTitle.setMaxLines(4);
+            mBinding.ringtoneTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title)) {
                 mBinding.ringtoneTitle.setText(title);
             }
@@ -1395,7 +1399,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     };
 
     private void initRingtoneTitle() {
-        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs())) {
+        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) || com.best.deskclock.ringtone.SpotifySound.isSpotify(mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert)) {
             mBinding.ringtoneLayout.setVisibility(VISIBLE);
 
             displayRingtoneTitle();
