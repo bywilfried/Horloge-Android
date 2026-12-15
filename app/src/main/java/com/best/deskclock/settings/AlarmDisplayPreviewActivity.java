@@ -110,7 +110,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
     private void stopSimulationAudio() {
         mHandler.removeCallbacks(mSpotifyTitleRefresh);
-        if (mSimulateAudio) com.best.deskclock.alarms.AlarmKlaxon.stopPreview(this);
+        if (mSimulateAudio) {
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            com.best.deskclock.ringtone.SpotifyDiagnostics.record(this, "Simulation audio stopped; handled=" + mIsActionPerformed);
+            com.best.deskclock.alarms.AlarmKlaxon.stopPreview(this);
+        }
     }
 
     private String mAlarmFontPath;
@@ -164,6 +168,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mSimulateAudio = getIntent().getBooleanExtra("simulate_alarm_audio", false);
+        if (mSimulateAudio) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         mBinding = AlarmActivityBinding.inflate(getLayoutInflater());
 
@@ -318,6 +323,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         resetAnimations();
         if (mSimulateAudio && !mIsActionPerformed) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             startSimulationAudio();
             String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
             if (sound != null

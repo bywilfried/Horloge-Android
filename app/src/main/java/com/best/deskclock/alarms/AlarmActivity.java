@@ -222,23 +222,10 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             LOGGER.v("Received broadcast: %s", action);
 
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
-                // Ignore immediate screen-off events to prevent the proximity sensor from instantly dismissing
-                // the alarm if the device wakes up in a pocket or face down.
-                if (Utils.elapsedRealtime() - mActivityStartTime < DeviceUtils.POWER_BUTTON_ACTIVATION_DELAY) {
-                    LOGGER.v("Ignored ACTION_SCREEN_OFF due to grace period.");
-                    return;
-                }
-
-                // Power keys dismiss the alarm.
-                if (!mAlarmHandled && !isFinishing()) {
-                    if (mPowerBehavior == PowerButtonBehavior.SNOOZE) {
-                        requestAlarmAction(MISSION_ACTION_SNOOZE);
-                    } else if (mPowerBehavior == PowerButtonBehavior.DISMISS) {
-                        requestAlarmAction(MISSION_ACTION_DISMISS);
-                    } else if (mPowerBehavior == PowerButtonBehavior.MUTE) {
-                        mute();
-                    }
-                }
+                // SCREEN_OFF is not proof of a deliberate power button press.
+                com.best.deskclock.ringtone.SpotifyDiagnostics.record(AlarmActivity.this,
+                    "Alarm screen off; handled=" + mAlarmHandled + "; power setting=" + mPowerBehavior
+                    + "; no automatic alarm action");
             }
         }
     };
@@ -320,7 +307,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         });
 
         // Register Power button (screen off) intent receiver
-        if (mPowerBehavior != PowerButtonBehavior.NOTHING) {
+        {
             IntentFilter powerFilter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             if (SdkUtils.isAtLeastAndroid13()) {
                 registerReceiver(mPowerBtnReceiver, powerFilter, Context.RECEIVER_NOT_EXPORTED);
@@ -375,6 +362,13 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     @Override
     protected void onResume() {
         super.onResume();
+        if (!mAlarmHandled) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (SdkUtils.isAtLeastAndroid81()) {
+                setTurnScreenOn(true);
+                setShowWhenLocked(true);
+            }
+        }
 
         final Uri dataUri = getIntent().getData();
 
@@ -436,6 +430,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     @Override
     protected void onPause() {
         mHandler.removeCallbacks(mSpotifyTitleRefresh);
+        com.best.deskclock.ringtone.SpotifyDiagnostics.record(this, "Alarm activity paused; handled=" + mAlarmHandled);
         super.onPause();
 
         if (mSensorManager != null && mProximitySensor != null) {
@@ -851,6 +846,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         LOGGER.i("Instance %d was already snoozed or dismissed by another copy, closing this one",
             mAlarmInstance.mId);
         mAlarmHandled = true;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         unbindAlarmService();
         finish();
         return true;
@@ -1630,6 +1626,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         sHandledInstanceIds.add(mAlarmInstance.mId);
 
         mAlarmHandled = true;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         // A copy showing the confirmation must not block the next firing of this instance.
         releaseShownInstance();
@@ -1714,6 +1711,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         sHandledInstanceIds.add(mAlarmInstance.mId);
 
         mAlarmHandled = true;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         // A copy showing the confirmation must not block the next firing of this instance.
         releaseShownInstance();

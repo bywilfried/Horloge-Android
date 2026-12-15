@@ -96,19 +96,42 @@ public final class SpotifyAlarmPlayer {
 
         } catch (RuntimeException e) { fail("Setup: " + e); }
     }
+    private boolean playbackDecisionMade;
+    private boolean shuffleRetryNeeded;
+    private boolean shuffleRetried;
+
     private void choosePlayback() {
         if (!active || remote == null || contextDecisionStarted) return;
         contextDecisionStarted = true;
+        handler.postDelayed(() -> beginPlayback(true, "Shuffle command timeout"), 1500);
         try {
             diagnostic("SDK setShuffle=" + shuffle);
             remote.getPlayerApi().setShuffle(shuffle)
-                .setResultCallback(value -> handler.post(() -> {
-                    if (!active) return;
-                    if (target.equals(currentContext)) advanceQueue();
-                    else play();
-                }))
-                .setErrorCallback(error -> handler.post(() -> fail("Shuffle: " + error)));
-        } catch (RuntimeException error) { fail("Shuffle: " + error); }
+                .setResultCallback(value -> handler.post(() -> beginPlayback(false, "Shuffle accepted")))
+                .setErrorCallback(error -> handler.post(() -> beginPlayback(true, "Shuffle: " + error)));
+        } catch (RuntimeException error) { beginPlayback(true, "Shuffle: " + error); }
+    }
+
+    private void beginPlayback(boolean retry, String message) {
+        if (!active || remote == null || playbackDecisionMade) return;
+        playbackDecisionMade = true;
+        shuffleRetryNeeded = retry;
+        diagnostic(message + "; proceeding with playback");
+        if (target.equals(currentContext)) advanceQueue();
+        else play();
+    }
+
+    private void retryShuffle() {
+        if (!active || remote == null || shuffleRetried) return;
+        shuffleRetried = true;
+        try {
+            diagnostic("SDK retry setShuffle=" + shuffle);
+            remote.getPlayerApi().setShuffle(shuffle)
+                .setResultCallback(value -> handler.post(() -> diagnostic("Shuffle retry accepted")))
+                .setErrorCallback(error -> handler.post(() -> diagnostic("Shuffle retry failed; keeping playback: " + error)));
+        } catch (RuntimeException error) {
+            diagnostic("Shuffle retry failed; keeping playback: " + error);
+        }
     }
 
     private void advanceQueue() {
@@ -181,6 +204,10 @@ public final class SpotifyAlarmPlayer {
             nowPlaying = null;
         }
         stateHealthy = accepted && matching && !state.isPaused && progressing;
+        if (stateHealthy && !shuffleRetried && (shuffleRetryNeeded ||
+                (state.playbackOptions != null && state.playbackOptions.isShuffling != shuffle))) {
+            retryShuffle();
+        }
         if (stateHealthy && audioHealthy()) {
             if (!confirmed) {
                 confirmed = true;
