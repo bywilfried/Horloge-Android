@@ -25,6 +25,7 @@ public final class SpotifyAlarmPlayer {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final String target;
     private final boolean shuffle;
+    private final boolean keepVolume;
     private final Runnable fallback;
     private SpotifyAppRemote remote;
     private boolean active, requested, accepted, confirmed, contextDecisionStarted;
@@ -47,6 +48,7 @@ public final class SpotifyAlarmPlayer {
         this.context = context.getApplicationContext();
         this.target = "spotify:playlist:" + config.getLastPathSegment();
         this.shuffle = SpotifySound.shuffle(config);
+        this.keepVolume = SpotifySound.keepVolume(context, config);
         this.fallback = fallback;
         this.audio = this.context.getSystemService(AudioManager.class);
         this.configuredVolume = configuredVolume;
@@ -80,6 +82,7 @@ public final class SpotifyAlarmPlayer {
     }
     private void connected(SpotifyAppRemote connection) {
         if (!active) { SpotifyAppRemote.disconnect(connection); return; }
+        SpotifyRemoteSettings.markValidated(context, SpotifyRemoteSettings.clientId(context));
         remote = connection;
         try {
             diagnostic("SDK connected");
@@ -326,7 +329,7 @@ public final class SpotifyAlarmPlayer {
         final boolean resume = continueAfterStop && canContinue();
         if (active) diagnostic("Stopping alarm; resume requested=" + resume);
         continueAfterStop = false;
-        final int musicVolume = resume && SpotifyRemoteSettings.keepVolume(context)
+        final int musicVolume = resume && keepVolume
             ? audio.getStreamVolume(AudioManager.STREAM_MUSIC) : -1;
         active = false;
         nowPlaying = null;

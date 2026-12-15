@@ -241,6 +241,11 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 mShowBackupRestoreDialog = savedInstanceState.getBoolean(KEY_SHOW_BACKUP_RESTORE_DIALOG, false);
             }
 
+            Preference spotify = findPreference("key_spotify_integration");
+            spotify.setOnPreferenceClickListener(pref -> {
+                com.best.deskclock.ringtone.SpotifyRemoteSettings.show(requireActivity());
+                return true;
+            });
             setupPreferences();
 
             onRefreshPreferencesState();

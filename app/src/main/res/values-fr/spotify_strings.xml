@@ -16,7 +16,7 @@
     <string name="spotify_always_stop">Toujours arrêter Spotify</string>
     <string name="spotify_ask">Demander à chaque fois</string>
     <string name="spotify_always_continue">Toujours continuer l’écoute</string>
-    <string name="spotify_keep_volume">Conserver le volume du réveil</string>
+    <string name="spotify_keep_volume">Conserver le volume atteint</string>
     <string name="spotify_connect">Enregistrer et se connecter à Spotify</string>
     <string name="spotify_invalid_id">Identifiant client invalide</string>
     <string name="spotify_connecting">Connexion en cours…</string>
@@ -28,4 +28,6 @@
     <string name="spotify_unavailable">Indisponible</string>
     <string name="spotify_client_id">Identifiant client Spotify</string>
     <string name="spotify_copy_value">%1$s : %2$s</string>
+    <string name="spotify_integrations">Intégrations</string>
+    <string name="spotify_setup_required">Configurez Spotify et validez la connexion dans les paramètres.</string>
 </resources>

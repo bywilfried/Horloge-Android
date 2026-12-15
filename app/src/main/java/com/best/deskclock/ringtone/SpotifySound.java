@@ -19,6 +19,21 @@ public final class SpotifySound {
             .appendQueryParameter("shuffle", shuffle ? "1" : "0")
             .appendQueryParameter("local", local.toString()).appendQueryParameter("title", "Spotify").build();
     }
+    public static Uri encode(String id, boolean shuffle, Uri local, int mode, boolean keep) {
+        return encode(id, shuffle, local).buildUpon().appendQueryParameter("after_alarm", String.valueOf(mode))
+            .appendQueryParameter("keep_volume", keep ? "1" : "0").build();
+    }
+    public static int afterAlarm(android.content.Context c, Uri uri) {
+        String mode = isSpotify(uri) ? uri.getQueryParameter("after_alarm") : null;
+        if ("0".equals(mode)) return 0;
+        if ("1".equals(mode)) return 1;
+        if ("2".equals(mode)) return 2;
+        return SpotifyRemoteSettings.afterAlarm(c);
+    }
+    public static boolean keepVolume(android.content.Context c, Uri uri) {
+        String keep = isSpotify(uri) ? uri.getQueryParameter("keep_volume") : null;
+        return keep == null ? SpotifyRemoteSettings.keepVolume(c) : "1".equals(keep);
+    }
     public static Uri local(Uri uri) {
         if (!isSpotify(uri)) return uri;
         String value = uri.getQueryParameter("local");

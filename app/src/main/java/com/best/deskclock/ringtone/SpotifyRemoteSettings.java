@@ -47,7 +47,15 @@ public final class SpotifyRemoteSettings {
         });
         layout.addView(b);
     }
-    static void show(android.app.Activity activity) {
+    public static boolean isValidated(Context c) {
+        String id = clientId(c);
+        return id.matches("[0-9a-fA-F]{32}") && id.equals(c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).getString("validated_client_id", ""));
+    }
+    static void markValidated(Context c, String id) {
+        if (id.equals(clientId(c))) c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putString("validated_client_id", id).apply();
+    }
+    public static void show(android.app.Activity activity) { show(activity, () -> {}); }
+    public static void show(android.app.Activity activity, Runnable onDismiss) {
         LinearLayout form = new LinearLayout(activity);
         form.setOrientation(LinearLayout.VERTICAL);
         int padding = (int)(20 * activity.getResources().getDisplayMetrics().density);
@@ -64,26 +72,8 @@ public final class SpotifyRemoteSettings {
         help.setText(activity.getString(R.string.spotify_dashboard));
         help.setOnClickListener(v -> activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://developer.spotify.com/dashboard"))));
         form.addView(help);
-        TextView afterLabel = new TextView(activity);
-        afterLabel.setText(activity.getString(R.string.spotify_after_alarm));
-        form.addView(afterLabel);
-        RadioGroup modes = new RadioGroup(activity);
-        String[] labels = {activity.getString(R.string.spotify_always_stop), activity.getString(R.string.spotify_ask), activity.getString(R.string.spotify_always_continue)};
-        for (int i = 0; i < labels.length; i++) {
-            RadioButton option = new RadioButton(activity);
-            option.setId(i + 100);
-            option.setText(labels[i]);
-            modes.addView(option);
-        }
-        modes.check(100 + afterAlarm(activity));
-        modes.setOnCheckedChangeListener((group, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putInt("after_alarm", checked - 100).apply());
-        form.addView(modes);
-        CheckBox keep = new CheckBox(activity);
-        keep.setText(activity.getString(R.string.spotify_keep_volume));
-        keep.setChecked(keepVolume(activity));
-        keep.setOnCheckedChangeListener((button, checked) -> activity.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit().putBoolean("keep_volume", checked).apply());
-        form.addView(keep);
         TextView status = new TextView(activity);
+        status.setText(isValidated(activity) ? R.string.spotify_connected : R.string.spotify_setup_required);
         form.addView(status);
         Button connect = new Button(activity);
         connect.setText(activity.getString(R.string.spotify_connect));
@@ -106,6 +96,7 @@ public final class SpotifyRemoteSettings {
             SpotifyAppRemote.connect(activity, params(activity,true), new Connector.ConnectionListener() {
                 @Override public void onConnected(SpotifyAppRemote remote) {
                     SpotifyDiagnostics.record(activity, "Configuration connection successful");
+                    markValidated(activity, value);
                     SpotifyAppRemote.disconnect(remote);
                     activity.runOnUiThread(() -> { if(dialog.isShowing()) { status.setText(activity.getString(R.string.spotify_connected)); connect.setEnabled(true); } });
                 }
@@ -115,6 +106,7 @@ public final class SpotifyRemoteSettings {
                 }
             });
         });
+        dialog.setOnDismissListener(d -> onDismiss.run());
         dialog.show();
     }
 }

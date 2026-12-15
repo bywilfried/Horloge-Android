@@ -1683,7 +1683,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         if (mAlarmHandled || closeIfHandledElsewhere()) return;
         if (spotifyChoiceShowing) return;
         if (!spotifyChoiceMade && AlarmKlaxon.canContinueSpotify(mAlarmInstance.mId)) {
-            int mode = com.best.deskclock.ringtone.SpotifyRemoteSettings.afterAlarm(this);
+            int mode = com.best.deskclock.ringtone.SpotifySound.afterAlarm(this, mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert);
             if (mode == 1) {
                 spotifyChoiceShowing = true;
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
