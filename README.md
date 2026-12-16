@@ -1,132 +1,228 @@
-<!--suppress CheckImageSize -->
-# <img width="24" height="24" alt="image" src="/fastlane/metadata/android/en-US/images/icon.png" /> Clock
-**Clock** is a customizable, privacy‑first, open-source clock app inspired by AOSP Clock.  
-It combines modern design, powerful features, and transparency — giving you full control over your time.
+# <img width="24" height="24" alt="" src="fastlane/metadata/android/en-US/images/icon.png" /> Horloge – Clock for Android
 
-# 📑 Table of Contents
+[Français](#français) | [English](#english) | [Screenshots / Captures d’écran](#screenshots--captures-décran)
 
-- [Download](#-download)
-- [Features](#-features)
-- [Common Issues](#-common-issues)
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Screenshots](#-screenshots)
-- [Credits](#-credits)
+## Français
 
-# 📥 Download
+Horloge est une application Android de réveil et d'horloge personnalisable, basée sur le projet open source [Clock de BlackyHawky](https://github.com/BlackyHawky/Clock), lui-même issu d'AOSP Clock.
 
-[<img src="/images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/BlackyHawky/Clock/releases)
-[<img src="/images/badge_f-droid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.best.deskclock/)
-[<img src="/images/badge_izzy_on_droid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.best.deskclock/)
-[<img src="/images/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/BlackyHawky/Clock/releases)
+Ce fork indépendant ajoute notamment une intégration expérimentale de Spotify pour les réveils. Les alarmes classiques restent utilisables sans Spotify ni compte Spotify.
 
-> [!NOTE]  
-> **Build variants:**
-> - **Release:** Stable versions recommended for everyday use (available on all platforms above).
-> - **Nightly:** Experimental builds with the latest changes, may be unstable (available on GitHub, and also on Obtainium if you enable _"Include prereleases"_).
-> - **Debug:** Developer-oriented builds with extra logging and diagnostics (available only on GitHub).
->
-> All variants (Release, Nightly, Debug) can be installed side by side without conflict.
+### Téléchargement
 
-# ✨ Features
+[<img src="images/badge_github.png" alt="GitHub Releases" height="70">](https://github.com/bywilfried/Horloge-Android/releases)
+[<img src="images/badge_obtainium.png" alt="Ajouter à Obtainium" height="70">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bywilfried/Horloge-Android/releases)
 
-### • ⏰ **Advanced alarms**
+- **[GitHub Releases](https://github.com/bywilfried/Horloge-Android/releases)** : télécharger les APK lorsqu'une version est publiée.
+- **Obtainium** : ajouter la source `https://github.com/bywilfried/Horloge-Android` pour suivre les versions publiées avec un APK. Les artefacts GitHub Actions ne sont pas des releases.
+- **[GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions)** : retrouver les APK des builds DEV et RELEASE dans les artefacts des exécutions réussies, tant qu'ils sont disponibles. Une connexion à GitHub peut être nécessaire.
 
-* Set alarms to a specific date
-* To dismiss/snooze alarms:
-  * Flip or shake your device
-  * Use power or volume buttons to snooze/stop
-  * Solve math problems
-* Swipe to delete, duplicate, or customize alarms
-* Custom titles, backgrounds, and ringtones (including random playback)
+Les distributions F-Droid et IzzyOnDroid du projet d'origine ne distribuent pas ce fork.
 
-### • 🎨 **Customization**
-  * Light, dark, or system theme
-  * AMOLED mode for deep blacks
-  * Digital or analog clock styles
-  * Customizable interface, screensaver, and widgets
-  * Dynamic colors for Android 12+
+Android 6.0 (API 23) ou supérieur. La compatibilité de Spotify dépend également de l'application Spotify installée.
 
-### • 🌍 **World clock**
-  * Display home time when abroad
-  * View time in multiple cities worldwide
+| Variante | Identifiant Android | Usage |
+| --- | --- | --- |
+| RELEASE | `com.bywilfried.clock` | Version destinée à la diffusion |
+| DEV | `com.bywilfried.clock.dev` | Tests et diagnostics, fonctionnalités en développement |
 
-### • ⏱️ **Timer & stopwatch**
-  * Built-in timer and stopwatch
-  * Share stopwatch results with contacts
+Les deux variantes peuvent être installées côte à côte. Pour mettre à jour une variante, utiliser un APK portant le même identifiant et signé avec la même clé. Les données de l'application d'origine ne sont pas automatiquement transférées.
 
-### • ⚙️ **Extra features**
-  * Quick settings tiles (Android 7+)
-  * Backup & restore (except custom ringtones)
-  * Material Design UI
-  * Support for [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
-  * Alarm support on some Snapdragon devices when powered off
-  * [Reproducible Builds](https://reproducible-builds.org/) for transparency
+### Fonctionnalités
 
-> [!NOTE]  
-> Some extra features may not work on certain devices:
-> - **Direct Boot support**: see the discussion [here](https://github.com/BlackyHawky/Clock/issues/396).
-> - **Power‑off alarm on Snapdragon devices**: may fail even if the _"com.qualcomm.qti.poweroffalarm"_ system app is present. See the discussion [here](https://github.com/BlackyHawky/Clock/issues/88).
+- Réveils : dates précises, répétition, sonneries personnalisées ou aléatoires, volume et méthodes de report ou d'arrêt (boutons, gestes, calculs).
+- Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
+- Horloge mondiale, minuteur et chronomètre.
+- Tuiles de paramètres rapides, sauvegarde et restauration (hors fichiers de sonneries personnalisés).
+- Gestion centralisée des autorisations nécessaires aux réveils.
+- Spotify : playlists par réveil, lecture aléatoire, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
+- Diagnostics et export des journaux, y compris les événements Spotify.
 
-# 🐞 Common Issues
+### Configurer Spotify
 
-* Device-specific issues may occur due to limited testing.
-* On Android 14+ with HyperOS, the _"Full screen notification"_ permission may be revoked. Possible solution [here](https://github.com/BlackyHawky/Clock/discussions/303#discussioncomment-13407709).
-* MIUI users may face problems due to aggressive battery optimizations.
-  * Please make sure that battery optimizations are disabled for the app before opening an issue.
-* For ZTE devices, go to: _Settings_ → _Battery_ → _Apps AI-control_ → _Clock_ → Set _Auto-start_, _Secondary Launch_, and _Background running_ to _**"Allowed"**_ from _**"Automatic"**_ to ensure alarms trigger correctly.
+Spotify est facultatif. Horloge utilise le [SDK Spotify App Remote](https://developer.spotify.com/documentation/android) pour piloter l'application Spotify installée sur le téléphone. Elle ne diffuse pas elle-même les morceaux.
 
-> [!NOTE]  
-> I’m not an expert developer, so some problems may require community help to solve.
+#### Obtenir son propre Client ID
 
-# 🤝 Contributing
+1. Installer Spotify sur le téléphone, ouvrir l'application et se connecter à son compte. Prévoir un compte Premium pour l'utilisation de cette intégration ; l'accès est soumis aux conditions et limitations de Spotify.
+2. Dans Horloge, ouvrir **Paramètres → Spotify**. Repérer le nom du package Android, l'empreinte SHA-1 et l'URI de redirection affichés.
+3. Se connecter au [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) avec son compte Spotify, puis choisir **Create app**.
+4. Choisir un nom et une description pour son application (par exemple « Horloge personnelle »), renseigner l'URI de redirection indiquée par Horloge, sélectionner **Android** si le choix du SDK est proposé et accepter les conditions de Spotify.
+5. Ouvrir les paramètres de l'application créée dans le Dashboard. Dans la section des packages Android, ajouter le nom du package et l'empreinte SHA-1 affichés dans Horloge, puis enregistrer. Si Spotify impose une liste d'utilisateurs autorisés, y ajouter le compte utilisé sur le téléphone.
+6. Copier le **Client ID** de cette application (32 caractères hexadécimaux), puis le coller dans les paramètres Spotify de Horloge.
+7. Appuyer sur le bouton de connexion à Spotify et accepter l'autorisation demandée. Vérifier que la connexion a bien été validée.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on reporting issues, translations, and code contributions.
+| Variante | URI de redirection |
+| --- | --- |
+| RELEASE | `com.bywilfried.clock://spotify-callback` |
+| DEV | `com.bywilfried.clock.dev://spotify-callback` |
+
+Toujours utiliser les valeurs de l'application installée, en particulier le SHA-1 de sa signature réelle. Pour utiliser les deux variantes, enregistrer les deux packages, leurs empreintes respectives et leurs URI.
+
+Aucun Client ID personnel n'est fourni dans cette documentation. Aucun **Client Secret** n'est nécessaire dans Horloge : ne pas le saisir ni le publier.
+
+Documentation officielle : [configuration du SDK Android](https://developer.spotify.com/documentation/android/tutorials/getting-started) · [empreintes Android](https://developer.spotify.com/documentation/android/tutorials/application-fingerprints).
+
+#### Utiliser Spotify pour un réveil
+
+1. Dans Spotify, partager une playlist et copier son lien.
+2. Dans Horloge, modifier la sonnerie du réveil et choisir Spotify, puis renseigner la playlist.
+3. Configurer la lecture aléatoire si souhaité et conserver une sonnerie locale de secours.
+4. Tester un réveil quelques minutes à l'avance, téléphone verrouillé, avec le volume et les périphériques audio habituels.
+
+La page de gestion des autorisations donne également accès à la configuration et indique si une connexion Spotify a déjà été validée. Ce statut ne garantit pas que Spotify sera joignable au déclenchement du réveil.
+
+> [!IMPORTANT]
+> Spotify est une fonctionnalité expérimentale. Le démarrage de la lecture dépend notamment de Spotify, de la connexion, de l'état du téléphone, des restrictions Android et du routage audio. Horloge prévoit une sonnerie locale de secours lorsque la lecture Spotify échoue. Certaines configurations audio peuvent privilégier directement cette sonnerie. Vérifier son fonctionnement avant de compter sur un réveil important, et prévoir un réveil indépendant si nécessaire.
+
+### Autorisations et dépannage
+
+- Vérifier les autorisations dans **Paramètres → Gestion des autorisations** : alarmes exactes, notifications, affichage plein écran et restrictions de batterie, selon la version d'Android.
+- Sur certains appareils (MIUI, HyperOS, ZTE…), autoriser le fonctionnement en arrière-plan et le démarrage automatique si nécessaire.
+- Après un redémarrage, certaines fonctions peuvent attendre le premier déverrouillage. La prise en charge du Direct Boot et des alarmes téléphone éteint dépend du matériel et du système. Ne pas supposer que Spotify fonctionne avant le déverrouillage ou sans réseau.
+- En cas d'échec Spotify, vérifier le Client ID, le package, le SHA-1, l'URI de redirection et le compte Spotify, puis relancer la connexion dans Horloge.
+- Signaler les bugs et proposer des améliorations sur les [issues de ce fork](https://github.com/bywilfried/Horloge-Android/issues).
+
+#### Exporter les journaux
+
+Dans **À propos**, utiliser l'icône de diagnostic (insecte) pour exporter le fichier ZIP. Sur une version RELEASE, toucher cinq fois le numéro de version pour accéder au mode de diagnostic ; reproduire ensuite le problème avant l'export. Le ZIP peut contenir les événements Spotify.
+
+Indiquer la version et le numéro de build (pour DEV), le modèle du téléphone, la version Android, l'heure du réveil et le comportement observé. Vérifier le contenu du ZIP et retirer les données personnelles avant de le joindre à un ticket public.
+
+### Contribuer
+
+Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Pour les modifications liées à Spotify, la branche de développement est [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+
+---
+
+## English
+
+Horloge is a customizable Android alarm clock based on the open-source [Clock by BlackyHawky](https://github.com/BlackyHawky/Clock), itself derived from AOSP Clock.
+
+This independent fork adds experimental Spotify alarm integration. Conventional alarms remain usable without Spotify or a Spotify account.
+
+### Download
+
+- [GitHub Releases](https://github.com/bywilfried/Horloge-Android/releases): download APKs when releases are published.
+- [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bywilfried/Horloge-Android/releases): use `https://github.com/bywilfried/Horloge-Android` as the source for releases containing APKs. GitHub Actions artifacts are not releases.
+- [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions): download available APK artifacts from successful DEV or RELEASE workflow runs. GitHub sign-in may be necessary.
+
+The upstream F-Droid and IzzyOnDroid listings do not distribute this fork.
+
+Requires Android 6.0 (API 23) or later. Spotify compatibility also depends on the installed Spotify app.
+
+| Variant | Android application ID | Purpose |
+| --- | --- | --- |
+| RELEASE | `com.bywilfried.clock` | Distribution build |
+| DEV | `com.bywilfried.clock.dev` | Development, testing and diagnostics |
+
+Both variants can coexist. Updating requires the same application ID and signing key. Data from the upstream app is not automatically transferred.
+
+### Features
+
+- Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
+- Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
+- World clock, timer, stopwatch, quick settings tiles and backup/restore (excluding custom ringtone files).
+- Centralized permission management.
+- Spotify playlists per alarm, shuffle, local fallback ringtone and options for continued playback and volume after dismissal.
+- Diagnostic logs, including Spotify events.
+
+### Spotify setup
+
+Spotify is optional. Horloge uses the [Spotify App Remote SDK](https://developer.spotify.com/documentation/android) to control the installed Spotify app, rather than streaming music itself.
+
+#### Get your own Client ID
+
+1. Install Spotify, open it and sign in. Plan to use a Premium account; access is subject to Spotify's requirements and limitations.
+2. In Horloge, open **Settings → Spotify** and locate the Android package name, SHA-1 fingerprint and redirect URI.
+3. Sign into the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), then choose **Create app**.
+4. Choose an app name and description (for example, “Personal alarm clock”), enter the redirect URI shown in Horloge, select **Android** if the SDK selection is shown, and accept Spotify's terms.
+5. In your new app's Dashboard settings, register the Android package and SHA-1 fingerprint displayed in Horloge. Save the settings. Add the account used on your phone to the allowed-users list if required by Spotify.
+6. Copy your app's **Client ID** (32 hexadecimal characters) and enter it in Horloge's Spotify settings.
+7. Use the Spotify connection button, accept the authorization request and verify that the connection was validated.
+
+| Variant | Redirect URI |
+| --- | --- |
+| RELEASE | `com.bywilfried.clock://spotify-callback` |
+| DEV | `com.bywilfried.clock.dev://spotify-callback` |
+
+Use the values displayed by the installed app, especially the fingerprint of its actual signing certificate. To use both variants, register both packages, their respective fingerprints and both redirect URIs.
+
+No personal Client ID is provided here. Horloge does not require a **Client Secret**; never enter or publish it.
+
+Official documentation: [Android SDK setup](https://developer.spotify.com/documentation/android/tutorials/getting-started) · [Android fingerprints](https://developer.spotify.com/documentation/android/tutorials/application-fingerprints).
+
+#### Set a Spotify alarm
+
+1. Copy a playlist's share link in Spotify.
+2. Edit an alarm's ringtone in Horloge, select Spotify and enter the playlist.
+3. Set shuffle if desired and retain a local fallback ringtone.
+4. Test an alarm a few minutes ahead with your phone locked, using your usual volume and audio devices.
+
+The permissions management page also provides access to Spotify setup and shows whether a connection was previously validated. It does not guarantee that Spotify is currently reachable.
+
+> [!IMPORTANT]
+> Spotify support is experimental. Playback depends on Spotify, connectivity, phone state, Android restrictions and audio routing. Horloge is designed to use a local fallback ringtone if Spotify playback fails; some audio configurations may use the fallback immediately. Test it before relying on an important alarm and use an independent backup alarm when necessary.
+
+### Permissions and troubleshooting
+
+- Check exact alarms, notifications, full-screen alerts and battery restrictions in Horloge's permission management page, as applicable to your Android version.
+- On devices with aggressive battery management, including MIUI, HyperOS and ZTE devices, allow background operation and auto-start if necessary.
+- Some features may require the first unlock after a reboot. Direct Boot and powered-off alarms depend on the device and OS. Do not assume Spotify can work before unlocking or without connectivity.
+- For Spotify connection failures, verify the Client ID, package, SHA-1, redirect URI and account, then retry the connection.
+- Report bugs and feature requests to [this fork's issues](https://github.com/bywilfried/Horloge-Android/issues).
+
+#### Export logs
+
+In **About**, use the bug icon to export a diagnostic ZIP. On RELEASE builds, tap the version number five times to access diagnostics, then reproduce the issue before exporting. The ZIP can include Spotify events.
+
+Include the app version and build number (for DEV), phone model, Android version, affected alarm time and observed behavior. Review logs and remove personal information before attaching them to a public issue.
+
+### Contributing
+
+Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). Spotify development takes place on [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+
+---
+
+## Screenshots / Captures d’écran
+
+These existing screenshots illustrate the inherited Clock interface; they do not yet show the new Spotify integration.
+
+Ces captures existantes illustrent l'interface héritée de Clock ; elles ne présentent pas encore la nouvelle intégration Spotify.
 
 <details>
-<summary><b>Click here to see the translation status</b></summary>
+<summary><b>Screenshots / Captures d’écran</b></summary>
 <br>
-
-[![Translation status](https://translate.codeberg.org/widget/clock/clock/multi-auto.svg)](https://translate.codeberg.org/engage/clock/)
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg" alt="Screenshot 01" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg" alt="Screenshot 02" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" alt="Screenshot 03" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg" alt="Screenshot 04" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" alt="Screenshot 05" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" alt="Screenshot 06" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" alt="Screenshot 07" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" alt="Screenshot 08" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" alt="Screenshot 09" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" alt="Screenshot 10" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" alt="Screenshot 11" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" alt="Screenshot 12" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
+ <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
 </details>
 
-# 📜 License
+## License / Licence
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Clock is licensed under **GNU General Public License v3.0 (GPLv3)**.
-This strong copyleft license requires that any modifications or larger works using Clock must also be distributed under the same license, with complete source code available.
+Horloge is distributed under the [GNU General Public License v3.0](LICENSE). The original AOSP code is covered by the [Apache License 2.0](LICENSE-Apache-2.0). The Spotify SDK is subject to its own terms; see [Spotify for Developers](https://developer.spotify.com/documentation/android).
 
-See the [LICENSE](LICENSE) file for full details.
+Horloge est distribuée sous [licence GNU GPL v3.0](LICENSE). Le code AOSP d'origine est couvert par la [licence Apache 2.0](LICENSE-Apache-2.0). Le SDK Spotify est soumis à ses propres conditions.
 
-> [!NOTE]  
-> Since Clock is based on **AOSP Clock**, which is licensed under **Apache License 2.0**, an additional [Apache 2.0](LICENSE-Apache-2.0) license file is provided in this repository.
+## Credits / Remerciements
 
-# 📷 Screenshots
+- [BlackyHawky/Clock](https://github.com/BlackyHawky/Clock) and its [contributors](https://github.com/BlackyHawky/Clock/graphs/contributors) — upstream project / projet d'origine.
+- AOSP Clock, [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock) and [crDroid](https://github.com/crdroidandroid/android_packages_apps_DeskClock) — code and inspiration.
+- App icon adapted by BlackyHawky from LineageOS DeskClock.
+- Original translations from the community via [Weblate](https://translate.codeberg.org/projects/clock/).
+- [Spotify Android SDK](https://github.com/spotify/android-sdk) — App Remote integration.
 
-<details>
-<summary><b>Click here to see screenshots</b></summary>
-<br>
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg" alt="Screenshot 01" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg" alt="Screenshot 02" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" alt="Screenshot 03" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg" alt="Screenshot 04" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" alt="Screenshot 05" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" alt="Screenshot 06" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" alt="Screenshot 07" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" alt="Screenshot 08" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" alt="Screenshot 09" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" alt="Screenshot 10" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" alt="Screenshot 11" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" alt="Screenshot 12" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
-</details>
-
-# 🏅 Credits
-* 🖼️ **App icon** inspired by [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock), modified by [BlackyHawky](https://github.com/BlackyHawky)
-* 💻 Code references and inspiration from:
-    * [LineageOS](https://github.com/LineageOS/android_packages_apps_DeskClock)
-    * [crDroid Android](https://github.com/crdroidandroid/android_packages_apps_DeskClock)
-* 🌍 Translations provided by the community via [Weblate](https://translate.codeberg.org/projects/clock/)
-* 🤝 Thanks to all [contributors](https://github.com/BlackyHawky/Clock/graphs/contributors) who help improve Clock
+Horloge is an independent fork, not an official Spotify application. / Horloge est un fork indépendant, non affilié à Spotify.
