@@ -139,6 +139,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         @Override
         public void onResume() {
             super.onResume();
+            refreshSpotifyAuthorization();
 
             if (mShowForegroundServiceDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
                 showForegroundServiceDialog();
@@ -214,7 +215,19 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             return false;
         }
 
+        private void refreshSpotifyAuthorization() {
+            Preference spotify = findPreference("key_spotify_authorization");
+            spotify.setSummary(com.best.deskclock.ringtone.SpotifyRemoteSettings.isValidated(requireContext())
+                ? R.string.spotify_connected : R.string.spotify_setup_required);
+        }
+
         private void setupPreferences() {
+            Preference spotify = findPreference("key_spotify_authorization");
+            spotify.setOnPreferenceClickListener(pref -> {
+                startActivity(new Intent(requireContext(), SettingsActivity.class).putExtra("open_spotify", true));
+                return true;
+            });
+            refreshSpotifyAuthorization();
             mIgnoreBatteryOptimizationsPref.setOnPreferenceClickListener(this);
 
             mNotificationPermissionPref.setOnPreferenceClickListener(this);
