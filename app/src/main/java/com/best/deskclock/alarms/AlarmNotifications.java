@@ -14,7 +14,9 @@ import static com.best.deskclock.utils.NotificationUtils.FIRING_NOTIFICATION_CHA
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.KeyguardManager;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -22,6 +24,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
 import android.service.notification.StatusBarNotification;
 
 import androidx.annotation.NonNull;
@@ -510,6 +516,7 @@ public final class AlarmNotifications {
         clearNotification(context, instance);
 
         final Notification builtNotification = notification.build();
+        logAlarmScreenState(context, instance.mId, builtNotification, "before post", false);
 
         if (context instanceof Service) {
             int foregroundServiceType = 0;
@@ -528,6 +535,65 @@ public final class AlarmNotifications {
             }
 
             nm.notify(ALARM_FIRING_NOTIFICATION_ID, builtNotification);
+        }
+
+        // Notification posting is asynchronous. Inspect the actual posted notification shortly
+        // afterwards, without delaying playback or changing the alarm's display behavior.
+        final Context appContext = context.getApplicationContext();
+        final long instanceId = instance.mId;
+        new Handler(Looper.getMainLooper()).postDelayed(() ->
+            logAlarmScreenState(appContext, instanceId, builtNotification, "after post", true), 1000L);
+    }
+
+    private static void logAlarmScreenState(@NonNull Context context, long instanceId,
+                                            @NonNull Notification notification, @NonNull String stage,
+                                            boolean inspectActiveNotification) {
+        try {
+            PowerManager power = context.getSystemService(PowerManager.class);
+            KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+
+            String fullScreenAllowed = "not applicable";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && manager != null) {
+                fullScreenAllowed = String.valueOf(manager.canUseFullScreenIntent());
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                fullScreenAllowed = String.valueOf(ContextCompat.checkSelfPermission(context,
+                    Manifest.permission.USE_FULL_SCREEN_INTENT) == PackageManager.PERMISSION_GRANTED);
+            }
+
+            String channelState = "not applicable";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager != null) {
+                NotificationChannel channel = manager.getNotificationChannel(FIRING_NOTIFICATION_CHANNEL_ID);
+                channelState = channel == null ? "missing" : "importance=" + channel.getImportance()
+                    + ", lockscreenVisibility=" + channel.getLockscreenVisibility();
+            }
+
+            String activeState = "not checked";
+            if (inspectActiveNotification && manager != null) {
+                activeState = "not found (may already have been dismissed)";
+                for (StatusBarNotification active : manager.getActiveNotifications()) {
+                    if (active.getId() == ALARM_FIRING_NOTIFICATION_ID) {
+                        activeState = "present, fullScreenIntent="
+                            + (active.getNotification().fullScreenIntent != null);
+                        break;
+                    }
+                }
+            }
+
+            LogUtils.i("Alarm screen diagnostic [%s] instance=%d sdk=%d interactive=%s "
+                    + "keyguardLocked=%s deviceLocked=%s notificationsEnabled=%s fullScreenAllowed=%s "
+                    + "channel={%s} interruptionFilter=%s requestedFullScreenIntent=%s activeNotification={%s}",
+                stage, instanceId, Build.VERSION.SDK_INT,
+                power == null ? "unknown" : String.valueOf(power.isInteractive()),
+                keyguard == null ? "unknown" : String.valueOf(keyguard.isKeyguardLocked()),
+                keyguard == null ? "unknown" : String.valueOf(keyguard.isDeviceLocked()),
+                manager == null ? "unknown" : String.valueOf(manager.areNotificationsEnabled()),
+                fullScreenAllowed, channelState,
+                manager == null ? "unknown" : String.valueOf(manager.getCurrentInterruptionFilter()),
+                notification.fullScreenIntent != null, activeState);
+        } catch (RuntimeException e) {
+            // Diagnostics must never interrupt a ringing alarm.
+            LogUtils.e("Unable to collect alarm screen diagnostics", e);
         }
     }
 
