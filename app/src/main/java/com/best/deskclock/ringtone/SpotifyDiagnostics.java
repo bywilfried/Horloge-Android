@@ -39,7 +39,7 @@ public final class SpotifyDiagnostics {
             // Diagnostics must never interfere with the alarm.
         }
     }
-    private static synchronized String read(Context context) {
+    public static synchronized String read(Context context) {
         try { return prefs(context).getString("log", ""); }
         catch (RuntimeException ignored) { return ""; }
     }

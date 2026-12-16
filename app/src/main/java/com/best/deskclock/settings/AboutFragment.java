@@ -112,7 +112,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
             AppExecutors.getBackgroundPool().execute(() -> {
                 exportLogsAsZip(appContext, uri);
 
-                boolean hasLogs = !LogUtils.getSavedLocalLogs(appContext).isEmpty();
+                boolean hasLogs = !LogUtils.getSavedLocalLogs(appContext).isEmpty()
+                    || !com.best.deskclock.ringtone.SpotifyDiagnostics.read(appContext).isEmpty();
 
                 AppExecutors.getMainThread().post(() -> {
                     if (hasLogs) {
@@ -346,31 +347,33 @@ public class AboutFragment extends BaseSettingsScreenFragment
                 } else if (BuildConfig.IS_NIGHTLY_BUILD) {
                     version = version.replace(BuildConfig.VERSION_NAME, "nightly" + "-" + BuildConfig.COMMIT_NUMBER);
                 }
-                link = "https://github.com/BlackyHawky/Clock/releases/tag/" + version;
+                link = BuildConfig.IS_DEBUG_BUILD
+                    ? "https://github.com/bywilfried/Horloge-Android/actions/workflows/dev.yml"
+                    : "https://github.com/bywilfried/Horloge-Android/releases";
                 iconId = R.drawable.ic_about_update;
                 titleId = R.string.whats_new_title;
                 messageId = R.string.whats_new_dialog_message;
             }
             case KEY_ABOUT_FEATURES -> {
-                link = "https://github.com/BlackyHawky/Clock?tab=readme-ov-file#-features";
+                link = "https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote#-features";
                 iconId = R.drawable.ic_about_features;
                 titleId = R.string.features_title;
                 messageId = R.string.features_dialog_message;
             }
             case KEY_ABOUT_VIEW_ON_GITHUB -> {
-                link = "https://github.com/BlackyHawky/Clock";
+                link = "https://github.com/bywilfried/Horloge-Android";
                 iconId = R.drawable.ic_about_github;
                 titleId = R.string.about_github_link;
                 messageId = R.string.github_dialog_message;
             }
             case KEY_ABOUT_TRANSLATE -> {
-                link = "https://translate.codeberg.org/projects/clock";
+                link = "https://github.com/bywilfried/Horloge-Android/issues";
                 iconId = R.drawable.ic_about_translate;
                 titleId = R.string.about_translate_link;
                 messageId = R.string.translate_dialog_message;
             }
             case KEY_ABOUT_READ_LICENCE -> {
-                link = "https://github.com/BlackyHawky/Clock/blob/main/LICENSE";
+                link = "https://github.com/bywilfried/Horloge-Android/blob/dev/spotify-app-remote/LICENSE";
                 iconId = R.drawable.ic_about_license;
                 titleId = R.string.license;
                 messageId = R.string.license_dialog_message;
@@ -429,7 +432,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
             mVersionPref.setSelectable(true);
             mVersionPref.setOnPreferenceClickListener(this);
         }
-        mVersionPref.setSummary(BuildConfig.VERSION_NAME);
+        mVersionPref.setSummary(BuildConfig.VERSION_NAME + (BuildConfig.IS_DEBUG_BUILD && !BuildConfig.GITHUB_BUILD_NUMBER.isEmpty()
+            ? " #" + BuildConfig.GITHUB_BUILD_NUMBER : ""));
         mWhatsNewPref.setOnPreferenceClickListener(this);
         mAboutFeaturesPref.setOnPreferenceClickListener(this);
         mViewOnGitHubPref.setOnPreferenceClickListener(this);
@@ -586,7 +590,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
     }
 
     /**
-     * Export the application logs to a ZIP archive containing two files:
+     * Export the application logs to a ZIP archive containing three files:
+     * - spotify_logs.txt: retained Spotify diagnostics
      * - logcat_logs.txt: system logs retrieved via logcat
      * - local_logs.txt: custom logs saved via LogUtils
      */
@@ -623,6 +628,10 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
             addFileToZip(logcatFile, "logcat_logs.txt", zipOut);
             addFileToZip(localLogFile, "local_logs.txt", zipOut);
+            zipOut.putNextEntry(new ZipEntry("spotify_logs.txt"));
+            zipOut.write(com.best.deskclock.ringtone.SpotifyDiagnostics.read(context)
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zipOut.closeEntry();
 
             zipOut.close();
 
