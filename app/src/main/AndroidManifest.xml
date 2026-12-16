@@ -67,13 +67,6 @@
         tools:targetApi="33"
         tools:ignore="DataExtractionRules, UnusedTranslation">
 
-        <service android:name=".ringtone.SpotifyAlarmPlayer$SessionAccess"
-            android:label="Clock Spotify session access"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
-            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
-        </service>
-
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

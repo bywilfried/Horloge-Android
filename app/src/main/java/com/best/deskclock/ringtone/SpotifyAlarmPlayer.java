@@ -10,7 +10,6 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.os.Handler;
 import android.os.Looper;
-import android.service.notification.NotificationListenerService;
 import android.util.Log;
 import com.spotify.android.appremote.api.Connector;
 import com.spotify.android.appremote.api.PlayerApi;
@@ -18,8 +17,6 @@ import com.spotify.android.appremote.api.SpotifyAppRemote;
 import com.spotify.protocol.types.PlayerState;
 
 public final class SpotifyAlarmPlayer {
-    // Retained for compatibility with the existing manifest.
-    public static final class SessionAccess extends NotificationListenerService {}
     private static final String TAG = "ClockSpotify";
     private final Context context;
     private final Handler handler = new Handler(Looper.getMainLooper());
