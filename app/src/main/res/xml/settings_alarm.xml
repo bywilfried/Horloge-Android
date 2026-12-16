@@ -120,6 +120,7 @@
             android:key="key_auto_routing_to_external_audio_device"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/auto_routing_to_external_audio_device_title"
+            android:summary="@string/spotify_speaker_safety"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />

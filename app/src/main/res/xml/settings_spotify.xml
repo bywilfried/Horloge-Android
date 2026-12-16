@@ -4,6 +4,9 @@
         <EditTextPreference android:key="spotify_client" android:title="@string/spotify_client_id" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false" android:persistent="false" />
         <Preference android:key="spotify_connect" android:title="@string/spotify_connect" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/advanced_audio_playback_category_title" app:iconSpaceReserved="false">
+        <Preference android:title="@string/auto_routing_to_external_audio_device_title" android:summary="@string/spotify_speaker_safety" android:selectable="false" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/spotify_dashboard" app:iconSpaceReserved="false">
         <Preference android:key="spotify_package" android:title="@string/spotify_package" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />
         <Preference android:key="spotify_redirect" android:title="@string/spotify_redirect" android:layout="@layout/settings_preference_layout" app:iconSpaceReserved="false" app:singleLineTitle="false"  />

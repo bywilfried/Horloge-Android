@@ -30,4 +30,5 @@
     <string name="spotify_copy_value">%1$s: %2$s</string>
     <string name="spotify_integrations">Integrations</string>
     <string name="spotify_setup_required">Configure Spotify and validate the connection in settings first.</string>
+    <string name="spotify_speaker_safety">When advanced audio playback is enabled and automatic routing is disabled, Spotify alarms use the local fallback ringtone if an external audio device is connected, so the alarm can play through the phone speaker.</string>
 </resources>

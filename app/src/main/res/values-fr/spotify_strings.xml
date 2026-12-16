@@ -30,4 +30,5 @@
     <string name="spotify_copy_value">%1$s : %2$s</string>
     <string name="spotify_integrations">Intégrations</string>
     <string name="spotify_setup_required">Configurez Spotify et validez la connexion dans les paramètres.</string>
+    <string name="spotify_speaker_safety">Lorsque la lecture audio avancée est activée et le routage automatique désactivé, les alarmes Spotify utilisent la sonnerie locale de secours si un périphérique audio externe est connecté, afin de sonner sur le haut-parleur du téléphone.</string>
 </resources>

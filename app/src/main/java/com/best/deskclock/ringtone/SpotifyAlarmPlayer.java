@@ -27,6 +27,17 @@ public final class SpotifyAlarmPlayer {
     private final boolean shuffle;
     private final boolean keepVolume;
     private final Runnable fallback;
+    private final boolean speakerRequired;
+    private final Runnable routeCheck = new Runnable() {
+        @Override public void run() {
+            if (!active) return;
+            if (routeConflict()) { fail("Speaker required; external audio output connected"); return; }
+            handler.postDelayed(this, 500);
+        }
+    };
+    private boolean routeConflict() {
+        return speakerRequired && com.best.deskclock.utils.RingtoneUtils.hasExternalAudioDeviceConnected(context, true);
+    }
     private SpotifyAppRemote remote;
     private boolean active, requested, accepted, confirmed, contextDecisionStarted;
     private String currentContext, lastTrack;
@@ -44,12 +55,13 @@ public final class SpotifyAlarmPlayer {
     private boolean stopped;
     private final Runnable watchdog = this::checkAudio;
     private int audioFailures;
-    public SpotifyAlarmPlayer(Context context, Uri config, int configuredVolume, int crescendoSeconds, Runnable fallback) {
+    public SpotifyAlarmPlayer(Context context, Uri config, int configuredVolume, int crescendoSeconds, boolean speakerRequired, Runnable fallback) {
         this.context = context.getApplicationContext();
         this.target = "spotify:playlist:" + config.getLastPathSegment();
         this.shuffle = SpotifySound.shuffle(config);
         this.keepVolume = SpotifySound.keepVolume(context, config);
         this.fallback = fallback;
+        this.speakerRequired = speakerRequired;
         this.audio = this.context.getSystemService(AudioManager.class);
         this.configuredVolume = configuredVolume;
         this.crescendoSeconds = Math.max(0, crescendoSeconds);
@@ -65,6 +77,8 @@ public final class SpotifyAlarmPlayer {
             if (stopped) return;
             active = true;
             diagnostic("Alarm playback started; Android API " + Build.VERSION.SDK_INT);
+            if (routeConflict()) { fail("Speaker required; external audio output connected"); return; }
+            if (speakerRequired) handler.postDelayed(routeCheck, 500);
             handler.postDelayed(timeout, 30000);
             try {
                 if (SpotifyRemoteSettings.clientId(context).isEmpty()) { fail("Missing Client ID"); return; }
@@ -117,6 +131,7 @@ public final class SpotifyAlarmPlayer {
 
     private void beginPlayback(boolean retry, String message) {
         if (!active || remote == null || playbackDecisionMade) return;
+        if (routeConflict()) { fail("Speaker required; external audio output connected"); return; }
         playbackDecisionMade = true;
         shuffleRetryNeeded = retry;
         diagnostic(message + "; proceeding with playback");
@@ -335,6 +350,7 @@ public final class SpotifyAlarmPlayer {
         nowPlaying = null;
         stopped = true;
         handler.removeCallbacks(watchdog);
+        handler.removeCallbacks(routeCheck);
         restoreVolume();
         handler.removeCallbacks(timeout);
         handler.removeCallbacks(poll);
