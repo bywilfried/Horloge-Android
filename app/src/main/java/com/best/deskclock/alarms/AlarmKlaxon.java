@@ -24,6 +24,7 @@ import com.best.deskclock.ringtone.EmergencyTonePlayer;
 import com.best.deskclock.ringtone.RingtonePlayer;
 import com.best.deskclock.ringtone.StreamAlarmPlayer;
 import com.best.deskclock.ringtone.StreamSound;
+import com.best.deskclock.ringtone.StreamPlaybackService;
 import com.best.deskclock.ringtone.SpotifySound;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.LogUtils;
@@ -59,6 +60,25 @@ public final class AlarmKlaxon {
             pendingResume.requestContinuation();
         }
     }
+    public static boolean canContinueStream(long id) {
+        AlarmKlaxon k = getInstance();
+        return k.mStarted && k.mPreviewOwner == null && k.mPlayingInstanceId == id
+            && k.mStream != null && k.mStream.canContinue();
+    }
+
+    public static void requestStreamContinuation(long id) {
+        if (!canContinueStream(id)) return;
+        AlarmKlaxon k = getInstance();
+        StreamAlarmPlayer source = k.mStream;
+        k.mStream = null; // The media service owns the player; alarm cleanup must not release it.
+        StreamPlaybackService.handoff(DeskClockApplication.getAppContext(), source);
+    }
+
+    public static void continueStreamIfConfigured(AlarmInstance alarm) {
+        if (alarm != null && StreamSound.afterAlarm(alarm.mRingtone) == StreamSound.CONTINUE)
+            requestStreamContinuation(alarm.mId);
+    }
+
     public static boolean canContinuePreviewSpotify(Object owner) {
         AlarmKlaxon k = getInstance();
         return owner != null && k.mPreviewOwner == owner && k.mSpotify != null && k.mSpotify.canContinue();
@@ -174,6 +194,8 @@ public final class AlarmKlaxon {
     }
 
     public static void start(@NonNull Config config, @NonNull AlarmInstance alarmInstance) {
+        // An alarm takes priority over previously continued radio playback.
+        StreamPlaybackService.stopPlayback();
         // Make sure we are stopped before starting
         pendingResume = null;
         stop();

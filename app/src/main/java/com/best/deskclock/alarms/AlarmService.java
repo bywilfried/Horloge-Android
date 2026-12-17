@@ -251,6 +251,7 @@ public class AlarmService extends Service {
 
                     case ALARM_DISMISS_ACTION -> {
                         // Set the alarm state to dismissed.
+                        AlarmKlaxon.continueStreamIfConfigured(mCurrentAlarm);
                         AlarmStateManager.deleteInstanceAndUpdateParent(context, mPrefs, mCurrentAlarm, true);
                         Events.sendAlarmEvent(R.string.action_dismiss, R.string.label_intent);
 
@@ -982,6 +983,7 @@ public class AlarmService extends Service {
             }
 
             case ALARM_DISMISS -> {
+                AlarmKlaxon.continueStreamIfConfigured(mCurrentAlarm);
                 Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
                     this,
                     mCurrentAlarm,

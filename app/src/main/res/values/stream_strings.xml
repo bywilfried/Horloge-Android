@@ -5,4 +5,9 @@
     <string name="stream_url_hint">https://example.org/radio.mp3</string>
     <string name="stream_invalid_url">Enter a valid direct HTTPS audio URL</string>
     <string name="stream_fallback_note">Select a local sound as a fallback. If the stream fails or remains silent, the local sound will take over.</string>
+    <string name="stream_always_stop">Always stop playback</string>
+    <string name="stream_continue_question">Continue listening to Internet audio?</string>
+    <string name="stream_media_channel">Internet audio playback</string>
+    <string name="stream_media_title">Internet audio / radio</string>
+    <string name="stream_stop_playback">Stop playback</string>
 </resources>

@@ -56,10 +56,11 @@ public final class StreamAlarmPlayer {
     private final SignalMonitor signal = new SignalMonitor();
     private ExoPlayer player;
     private AudioFocusRequest focusRequest;
-    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
-            handler.post(() -> fail("Audio focus lost"));
-    };
+    private AudioManager.OnAudioFocusChangeListener focusListener;
+    private int focusGeneration;
+    private boolean mediaMode;
+    private Runnable mediaEnded;
+    private final boolean keepMediaVolume;
     private boolean active, stopped, confirmed, positionAdvancing, external;
     private int routeId = -1, streamType = AudioManager.STREAM_ALARM;
     private int originalVolume = -1;
@@ -71,6 +72,7 @@ public final class StreamAlarmPlayer {
                              int alarmVolume, int crescendoSeconds, Fallback fallback) {
         this.context = context.getApplicationContext();
         this.url = StreamSound.target(uri);
+        this.keepMediaVolume = StreamSound.keepVolume(uri);
         this.config = config;
         this.allowExternal = allowExternal;
         this.alarmVolume = alarmVolume;
@@ -132,6 +134,9 @@ public final class StreamAlarmPlayer {
                 player.setRepeatMode(Player.REPEAT_MODE_ONE);
                 player.setVolume(crescendoSeconds > 0 ? 0.05f : 1f);
                 player.addListener(new Player.Listener() {
+                    @Override public void onPlaybackStateChanged(int state) {
+                        if (mediaMode && state == Player.STATE_ENDED) fail("Stream ended");
+                    }
                     @Override public void onPlayerError(PlaybackException error) {
                         fail("Player error " + error.errorCode);
                     }
@@ -176,16 +181,82 @@ public final class StreamAlarmPlayer {
     }
 
     private boolean requestFocus() {
+        final int generation = ++focusGeneration;
+        final int gain = mediaMode ? AudioManager.AUDIOFOCUS_GAIN : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT;
+        focusListener = change -> {
+            if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+                handler.post(() -> {
+                    if (generation == focusGeneration) fail("Audio focus lost");
+                });
+        };
         if (Build.VERSION.SDK_INT >= 26) {
-            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            focusRequest = new AudioFocusRequest.Builder(gain)
                 .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                    .setUsage(external ? android.media.AudioAttributes.USAGE_MEDIA : android.media.AudioAttributes.USAGE_ALARM)
+                    .setUsage(streamType == AudioManager.STREAM_MUSIC
+                        ? android.media.AudioAttributes.USAGE_MEDIA : android.media.AudioAttributes.USAGE_ALARM)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .setOnAudioFocusChangeListener(focusListener, handler).build();
             return audio.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
         }
-        return audio.requestAudioFocus(focusListener, streamType, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        return audio.requestAudioFocus(focusListener, streamType, gain)
             == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    private void abandonFocus() {
+        ++focusGeneration;
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) audio.abandonAudioFocusRequest(focusRequest);
+            else if (focusListener != null) audio.abandonAudioFocus(focusListener);
+        } catch (RuntimeException ignored) {}
+        focusRequest = null;
+        focusListener = null;
+    }
+
+    private void restoreAlarmVolume() {
+        if (originalVolume < 0) return;
+        try {
+            audio.setStreamVolume(streamType, originalVolume, 0);
+            if (audio.isStreamMute(streamType) != originalMuted)
+                audio.adjustStreamVolume(streamType, originalMuted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
+        } catch (RuntimeException error) { diagnostic("Volume restoration failed"); }
+        originalVolume = -1;
+    }
+
+    public boolean canContinue() {
+        return active && confirmed && !mediaMode && player != null && player.isPlaying();
+    }
+
+    /** Transfer the existing player to ordinary media playback, without reopening its URL. */
+    public boolean continueAsMedia(Runnable ended) {
+        if (!canContinue()) return false;
+        // Set the mode before changing anything: a failure after dismissal must never ring again.
+        mediaMode = true;
+        mediaEnded = ended;
+        handler.removeCallbacks(watchdog);
+        try {
+            float reached = audio.getStreamVolume(streamType)
+                / (float) Math.max(1, audio.getStreamMaxVolume(streamType)) * player.getVolume();
+            restoreAlarmVolume();
+            abandonFocus();
+            streamType = AudioManager.STREAM_MUSIC;
+            if (!requestFocus()) { fail("Media focus denied"); return false; }
+            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), false);
+            player.setPreferredAudioDevice(null);
+            player.setWakeMode(C.WAKE_MODE_LOCAL);
+            // Once dismissed, the system's normal media routing and volume controls take over.
+            if (keepMediaVolume) {
+                int maximum = audio.getStreamMaxVolume(streamType);
+                audio.setStreamVolume(streamType, Math.max(1, Math.min(maximum, Math.round(maximum * reached))), 0);
+                if (audio.isStreamMute(streamType)) audio.adjustStreamVolume(streamType, AudioManager.ADJUST_UNMUTE, 0);
+            }
+            player.setVolume(1f);
+            diagnostic("Continued as media");
+            return active;
+        } catch (RuntimeException error) {
+            fail("Media handoff failed: " + error.getClass().getSimpleName());
+            return false;
+        }
     }
 
     private void checkPlayback() {
@@ -242,9 +313,14 @@ public final class StreamAlarmPlayer {
 
     private void fail(String reason) {
         if (!active) return;
-        diagnostic("Fallback: " + reason);
+        diagnostic((mediaMode ? "Media stopped: " : "Fallback: ") + reason);
+        Runnable ended = mediaEnded;
         stopInternal();
-        fallback.onFailure(this);
+        if (mediaMode) {
+            if (ended != null) ended.run();
+        } else {
+            fallback.onFailure(this);
+        }
     }
 
     public void stop() {
@@ -263,18 +339,10 @@ public final class StreamAlarmPlayer {
             try { previous.release(); } catch (RuntimeException ignored) {}
         }
         if (audio != null) {
-            try {
-                if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) audio.abandonAudioFocusRequest(focusRequest);
-                else audio.abandonAudioFocus(focusListener);
-            } catch (RuntimeException ignored) {}
-            if (originalVolume >= 0) {
-                try {
-                    audio.setStreamVolume(streamType, originalVolume, 0);
-                    if (audio.isStreamMute(streamType) != originalMuted)
-                        audio.adjustStreamVolume(streamType, originalMuted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
-                } catch (RuntimeException error) { diagnostic("Volume restoration failed"); }
-            }
+            abandonFocus();
+            restoreAlarmVolume();
         }
+        mediaEnded = null;
         diagnostic("Network player stopped");
     }
 

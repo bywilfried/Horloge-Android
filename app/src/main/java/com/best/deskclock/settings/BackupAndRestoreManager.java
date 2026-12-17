@@ -732,7 +732,7 @@ public class BackupAndRestoreManager {
             Uri storedLocal = StreamSound.local(original);
             Uri local = (StreamSound.isStream(storedLocal) || SpotifySound.isSpotify(storedLocal)) ? fallback
                 : restoreSound(context, storedLocal, restoredRingtones, fallback, false, report, description);
-            return StreamSound.encode(target, local);
+            return StreamSound.encode(target, local, StreamSound.afterAlarm(original), StreamSound.keepVolume(original));
         }
         if (SpotifySound.isSpotify(original)) {
             String target = SpotifySound.target(original);

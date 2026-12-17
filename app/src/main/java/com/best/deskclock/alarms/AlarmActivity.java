@@ -425,6 +425,12 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
             mHandler.removeCallbacks(mSpotifyTitleRefresh);
             mSpotifyTitleRefresh.run();
         }
+        if (getIntent().getBooleanExtra(EXTRA_DISMISS_STREAM, false)) {
+            getIntent().removeExtra(EXTRA_DISMISS_STREAM);
+            mHandler.post(() -> {
+                if (!isFinishing() && !mAlarmHandled) requestAlarmAction(MISSION_ACTION_DISMISS);
+            });
+        }
     }
 
     @Override
@@ -1677,23 +1683,28 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
     /**
      * Perform dismiss animation and send dismiss intent.
      */
+    static final String EXTRA_DISMISS_STREAM = "dismiss_stream_from_notification";
     private boolean spotifyChoiceMade;
     private boolean spotifyChoiceShowing;
     private void dismiss() {
         if (mAlarmHandled || closeIfHandledElsewhere()) return;
         if (spotifyChoiceShowing) return;
-        if (!spotifyChoiceMade && AlarmKlaxon.canContinueSpotify(mAlarmInstance.mId)) {
-            int mode = com.best.deskclock.ringtone.SpotifySound.afterAlarm(this, mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert);
+        boolean stream = AlarmKlaxon.canContinueStream(mAlarmInstance.mId);
+        if (!spotifyChoiceMade && (stream || AlarmKlaxon.canContinueSpotify(mAlarmInstance.mId))) {
+            android.net.Uri sound = mAlarmInstance.mRingtone != null ? mAlarmInstance.mRingtone : mAlarm.alert;
+            int mode = stream ? com.best.deskclock.ringtone.StreamSound.afterAlarm(sound)
+                : com.best.deskclock.ringtone.SpotifySound.afterAlarm(this, sound);
             if (mode == 1) {
                 spotifyChoiceShowing = true;
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.spotify_continue_question)
+                    .setTitle(stream ? R.string.stream_continue_question : R.string.spotify_continue_question)
                     .setNegativeButton(R.string.spotify_stop_music, (dialog, which) -> {
                         spotifyChoiceShowing = false; spotifyChoiceMade = true; dismiss();
                     })
                     .setPositiveButton(R.string.spotify_continue_music, (dialog, which) -> {
                         spotifyChoiceShowing = false; spotifyChoiceMade = true;
-                        AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
+                        if (stream) AlarmKlaxon.requestStreamContinuation(mAlarmInstance.mId);
+                        else AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
                         dismiss();
                     })
                     .setOnCancelListener(dialog -> {
@@ -1701,7 +1712,10 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
                     }).show();
                 return;
             }
-            if (mode == 2) AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
+            if (mode == 2) {
+                if (stream) AlarmKlaxon.requestStreamContinuation(mAlarmInstance.mId);
+                else AlarmKlaxon.requestSpotifyContinuation(mAlarmInstance.mId);
+            }
         }
         spotifyChoiceMade = false;
         if (closeIfHandledElsewhere()) {

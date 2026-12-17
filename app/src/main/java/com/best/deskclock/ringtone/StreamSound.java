@@ -33,11 +33,29 @@ public final class StreamSound {
         return value == null ? null : Uri.parse(value);
     }
 
+    public static final int STOP = 0, ASK = 1, CONTINUE = 2;
+
+    public static int afterAlarm(Uri uri) {
+        if (!isStream(uri)) return STOP;
+        String mode = uri.getQueryParameter("after_alarm");
+        return "1".equals(mode) ? ASK : "2".equals(mode) ? CONTINUE : STOP;
+    }
+
+    public static boolean keepVolume(Uri uri) {
+        return !isStream(uri) || !"0".equals(uri.getQueryParameter("keep_volume"));
+    }
+
     public static Uri encode(String url, Uri local) {
+        return encode(url, local, STOP, true);
+    }
+
+    public static Uri encode(String url, Uri local, int mode, boolean keepVolume) {
         String valid = validate(url);
         if (valid == null) throw new IllegalArgumentException("Invalid audio stream URL");
         Uri.Builder builder = new Uri.Builder().scheme("clock-stream").authority("audio")
-            .appendQueryParameter("url", valid).appendQueryParameter("title", "Internet");
+            .appendQueryParameter("url", valid).appendQueryParameter("title", "Internet")
+            .appendQueryParameter("after_alarm", String.valueOf(mode >= STOP && mode <= CONTINUE ? mode : STOP))
+            .appendQueryParameter("keep_volume", keepVolume ? "1" : "0");
         if (local != null) builder.appendQueryParameter("local", local.toString());
         return builder.build();
     }

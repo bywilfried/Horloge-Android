@@ -5,4 +5,9 @@
     <string name="stream_url_hint">https://exemple.fr/radio.mp3</string>
     <string name="stream_invalid_url">Saisissez une adresse HTTPS directe valide</string>
     <string name="stream_fallback_note">Sélectionnez un son local de secours. Si le flux échoue ou reste silencieux, la sonnerie locale prendra le relais.</string>
+    <string name="stream_always_stop">Toujours arrêter la lecture</string>
+    <string name="stream_continue_question">Continuer l’écoute du flux audio ?</string>
+    <string name="stream_media_channel">Lecture audio Internet</string>
+    <string name="stream_media_title">Flux audio Internet / webradio</string>
+    <string name="stream_stop_playback">Arrêter la lecture</string>
 </resources>
