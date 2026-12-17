@@ -22,7 +22,6 @@ import com.best.deskclock.base.BaseActivity;
 import com.best.deskclock.databinding.FirstLaunchActivityBinding;
 import com.best.deskclock.settings.PermissionsManagementActivity;
 import com.best.deskclock.utils.InsetsUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -127,10 +126,10 @@ public class FirstLaunch extends BaseActivity {
      * Points to the GitHub page where you can view all the application's features.
      */
     private void setupMainFeaturesText() {
-        String link = ("<a href=\"https://github.com/BlackyHawky/Clock#features-\">"
-            + getString(R.string.first_launch_main_feature_link) + "</a>");
+        String link = ("<a href=\"https://github.com/bywilfried/Horloge-Android\">"
+            + getString(R.string.fork_welcome_features_link) + "</a>");
 
-        Spanned mainFeaturesMessage = HtmlCompat.fromHtml(getString(R.string.first_launch_main_feature_message, link),
+        Spanned mainFeaturesMessage = HtmlCompat.fromHtml(getString(R.string.fork_welcome_features_message, link),
             HtmlCompat.FROM_HTML_MODE_LEGACY);
 
         mBinding.firstLaunchMainFeaturesText.setText(mainFeaturesMessage);
@@ -141,14 +140,7 @@ public class FirstLaunch extends BaseActivity {
      * Define an important message for the first launch.
      */
     private void setupImportantInfoMessage() {
-        String android14message;
-        if (SdkUtils.isAtLeastAndroid14()) {
-            android14message = getString(R.string.first_launch_important_info_message_for_SDK34);
-        } else {
-            android14message = "";
-        }
-
-        Spanned importantInfoMessage = HtmlCompat.fromHtml(getString(R.string.first_launch_important_info_message, android14message),
+        Spanned importantInfoMessage = HtmlCompat.fromHtml(getString(R.string.fork_welcome_permissions_message),
             HtmlCompat.FROM_HTML_MODE_LEGACY);
 
         mBinding.firstLaunchImportantInfoText.setText(importantInfoMessage);

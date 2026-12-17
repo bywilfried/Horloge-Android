@@ -40,7 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="@string/app_slogan"
+            android:text="@string/fork_app_slogan"
             android:textSize="16sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -87,7 +87,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                tools:text="@string/first_launch_main_feature_message" />
+                tools:text="@string/fork_welcome_features_message" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
@@ -109,7 +109,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                tools:text="@string/first_launch_important_info_message" />
+                tools:text="@string/fork_welcome_permissions_message" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"

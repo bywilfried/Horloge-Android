@@ -346,7 +346,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                 messageId = R.string.whats_new_dialog_message;
             }
             case KEY_ABOUT_FEATURES -> {
-                link = "https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote#-features";
+                link = "https://github.com/bywilfried/Horloge-Android";
                 iconId = R.drawable.ic_about_features;
                 titleId = R.string.features_title;
                 messageId = R.string.features_dialog_message;
