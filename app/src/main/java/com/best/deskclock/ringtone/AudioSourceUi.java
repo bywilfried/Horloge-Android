@@ -52,7 +52,7 @@ final class AudioSourceUi {
         view.setTypeface(font);
         view.setTextSize(heading ? 16 : 14);
         view.setTextColor(MaterialColors.getColor(parent, heading
-            ? com.google.android.material.R.attr.colorPrimary
+            ? androidx.appcompat.R.attr.colorPrimary
             : com.google.android.material.R.attr.colorOnSurfaceVariant));
         view.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 8));
         parent.addView(view, new LinearLayout.LayoutParams(-1, -2));
