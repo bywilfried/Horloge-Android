@@ -74,6 +74,8 @@ Documentation officielle : [configuration du SDK Android](https://developer.spot
 La page de gestion des autorisations donne également accès à la configuration et indique si une connexion Spotify a déjà été validée. Ce statut ne garantit pas que Spotify sera joignable au déclenchement du réveil.
 
 > [!IMPORTANT]
+**Sécurité du routage audio :** lorsque la lecture audio avancée est activée et que le réveil est réglé pour sonner sur le haut-parleur du téléphone (routage automatique vers les appareils externes désactivé), Horloge vérifie la présence d'une sortie audio externe (Bluetooth, casque filaire/jack ou USB compatible). Si une telle sortie est détectée avant ou pendant la lecture Spotify, Horloge abandonne la lecture Spotify au profit de la sonnerie locale de secours, afin de privilégier le haut-parleur du téléphone. Cette précaution évite de dépendre d'un casque ou d'une enceinte externe pour entendre le réveil.
+
 > Spotify est une fonctionnalité expérimentale. Le démarrage de la lecture dépend notamment de Spotify, de la connexion, de l'état du téléphone, des restrictions Android et du routage audio. Horloge prévoit une sonnerie locale de secours lorsque la lecture Spotify échoue. Certaines configurations audio peuvent privilégier directement cette sonnerie. Vérifier son fonctionnement avant de compter sur un réveil important, et prévoir un réveil indépendant si nécessaire.
 
 ### Autorisations et dépannage
@@ -182,6 +184,8 @@ Official documentation: [Android SDK setup](https://developer.spotify.com/docume
 The permissions management page also provides access to Spotify setup and shows whether a connection was previously validated. It does not guarantee that Spotify is currently reachable.
 
 > [!IMPORTANT]
+**Audio routing safeguard:** when advanced audio playback is enabled and the alarm is configured to ring through the phone speaker (automatic routing to external devices disabled), Horloge checks for connected external audio outputs (Bluetooth, wired headphones/headset or compatible USB audio). If one is detected before or during Spotify playback, Horloge abandons Spotify playback and switches to the local fallback ringtone to prioritize the phone speaker. This safeguard avoids relying on headphones or an external speaker to hear the alarm.
+
 > Spotify support is experimental. Playback depends on Spotify, connectivity, phone state, Android restrictions and audio routing. Horloge is designed to use a local fallback ringtone if Spotify playback fails; some audio configurations may use the fallback immediately. Test it before relying on an important alarm and use an independent backup alarm when necessary.
 
 ### Permissions and troubleshooting
