@@ -10,7 +10,7 @@ Horloge est une application Android de réveil et d'horloge personnalisable, bas
 
 Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimentale), des flux audio Internet et des webradios, ainsi que des mécanismes de secours audio. Les alarmes classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
 
-**Version du code : 1.1.0.** Les APK publiés sont disponibles dans GitHub Releases.
+**Version du code : 1.1.1.** Les APK publiés sont disponibles dans GitHub Releases.
 
 ### Téléchargement
 
@@ -153,7 +153,7 @@ Horloge is a customizable Android alarm clock based on the open-source [Clock by
 
 This independent fork adds experimental Spotify alarms, Internet audio and web radio, and multi-stage audio fallback safeguards. Conventional alarms remain usable without Spotify, a Spotify account or Internet access.
 
-**Source version: 1.1.0.** Published APKs are available from GitHub Releases.
+**Source version: 1.1.1.** Published APKs are available from GitHub Releases.
 
 ### Download
 
