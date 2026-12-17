@@ -762,6 +762,10 @@
     <string name="check_all">Cocher tout</string>
     <string name="button_alarms_with_delay">Ajouter une alarme avec délai</string>
     <string name="features_to_display_title">Fonctionnalités à afficher dans le panneau d\'édition</string>
+    <string name="status_icons_to_display_title">Icônes d’état à afficher sur les cartes des alarmes</string>
+    <string name="description_sync_alarm_icon">Synchronisée</string>
+    <string name="description_time_zone_icon">Fuseau horaire</string>
+    <string name="description_lock_icon">Verrouillée</string>
     <string name="turn_on_back_flash_for_triggered_alarm_dialog_message">Le flash sera désactivé pour toutes les alarmes.%s</string>
     <string name="disable_dnd_for_triggered_alarm_dialog_message">La fonctionnalité \"Ne Pas Déranger\" sera désactivée pour toutes les alarmes.%s</string>
     <string name="turn_on_back_flash_for_expired_timer_dialog_message">Le flash sera désactivé pour tous les minuteurs.%s</string>
