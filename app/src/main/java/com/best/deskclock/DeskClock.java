@@ -52,7 +52,6 @@ import android.view.WindowMetrics;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -129,7 +128,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
     private boolean mIsToolBarDisplayed;
     private long mLastFabClickTime = 0;
 
-    private AlertDialog mKeepAndroidOpenDialog = null;
 
     /**
      * Shrinks the FAB, left FAB and right FAB to nothing.
@@ -343,7 +341,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         configureFabAndButtons();
 
-        displayKeepAndroidOpenDialogIfUnread();
 
         registerPrefListener();
 
@@ -434,11 +431,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
     @Override
     protected void onDestroy() {
         unregisterPrefListener();
-
-        if (mKeepAndroidOpenDialog != null && mKeepAndroidOpenDialog.isShowing()) {
-            mKeepAndroidOpenDialog.dismiss();
-            mKeepAndroidOpenDialog = null;
-        }
 
         super.onDestroy();
     }
@@ -574,22 +566,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             return true;
         }
         return false;
-    }
-
-    /**
-     * Display dialog related to Google's announcement about app development if unread.
-     *
-     * <p>Note: Clicking the "OK" button will no longer display this dialog box.</p>
-     */
-    private void displayKeepAndroidOpenDialogIfUnread() {
-        if (!SettingsDAO.isKeepAndroidOpenDialogDisplayed(getPrefs())) {
-            return;
-        }
-
-        mKeepAndroidOpenDialog = Utils.displayKeepAndroidOpenDialog(this, false, () ->
-            SettingsDAO.setKeepAndroidOpenDialogDisplayed(getPrefs()));
-
-        mKeepAndroidOpenDialog.show();
     }
 
     /**

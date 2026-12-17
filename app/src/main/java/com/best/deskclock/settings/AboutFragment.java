@@ -83,12 +83,10 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
     private static final String KEY_SHOW_RESET_SETTINGS_DIALOG = "show_reset_settings_dialog";
     private static final String KEY_PENDING_LINK_DIALOG = "pending_link_dialog";
-    private static final String KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG = "show_keep_android_open_dialog";
     private static final String KEY_SHOW_EXPORT_COMPLETE_DIALOG = "show_export_complete_dialog";
 
     private boolean mShowResetSettingsDialog = false;
     private String mPendingLinkDialogPrefKey = null;
-    private boolean mShowKeepAndroidOpenDialog = false;
     private boolean mShowExportCompleteDialog = false;
 
     /**
@@ -134,7 +132,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
     Preference mViewOnGitHubPref;
     Preference mTranslatePref;
     Preference mReadLicencePref;
-    Preference mKeepAndroidOpenPref;
     PreferenceCategory mDebugCategory;
     SwitchPreferenceCompat mEnableLocalLoggingPref;
 
@@ -163,14 +160,12 @@ public class AboutFragment extends BaseSettingsScreenFragment
         mViewOnGitHubPref = findPreference(KEY_ABOUT_VIEW_ON_GITHUB);
         mTranslatePref = findPreference(KEY_ABOUT_TRANSLATE);
         mReadLicencePref = findPreference(KEY_ABOUT_READ_LICENCE);
-        mKeepAndroidOpenPref = findPreference(KEY_ABOUT_KEEP_ANDROID_OPEN);
         mDebugCategory = findPreference(KEY_DEBUG_CATEGORY);
         mEnableLocalLoggingPref = findPreference(KEY_ENABLE_LOCAL_LOGGING);
 
         if (savedInstanceState != null) {
             mShowResetSettingsDialog = savedInstanceState.getBoolean(KEY_SHOW_RESET_SETTINGS_DIALOG, false);
             mPendingLinkDialogPrefKey = savedInstanceState.getString(KEY_PENDING_LINK_DIALOG);
-            mShowKeepAndroidOpenDialog = savedInstanceState.getBoolean(KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG, false);
             mShowExportCompleteDialog = savedInstanceState.getBoolean(KEY_SHOW_EXPORT_COMPLETE_DIALOG, false);
         }
 
@@ -183,7 +178,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
         outState.putBoolean(KEY_SHOW_RESET_SETTINGS_DIALOG, mShowResetSettingsDialog);
         outState.putString(KEY_PENDING_LINK_DIALOG, mPendingLinkDialogPrefKey);
-        outState.putBoolean(KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG, mShowKeepAndroidOpenDialog);
         outState.putBoolean(KEY_SHOW_EXPORT_COMPLETE_DIALOG, mShowExportCompleteDialog);
     }
 
@@ -245,8 +239,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
             showResetSettingsDialog();
         } else if (mPendingLinkDialogPrefKey != null && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             triggerLinkDialog(mPendingLinkDialogPrefKey);
-        } else if (mShowKeepAndroidOpenDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-            showKeepAndroidOpenDialog();
         } else if (mShowExportCompleteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showExportCompleteDialog();
         }
@@ -282,7 +274,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
             case KEY_ABOUT_WHATS_NEW, KEY_ABOUT_FEATURES, KEY_ABOUT_VIEW_ON_GITHUB, KEY_ABOUT_TRANSLATE, KEY_ABOUT_READ_LICENCE ->
                 triggerLinkDialog(preference.getKey());
 
-            case KEY_ABOUT_KEEP_ANDROID_OPEN -> showKeepAndroidOpenDialog();
         }
 
         return true;
@@ -410,16 +401,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
         mActiveDialog.show();
     }
 
-    private void showKeepAndroidOpenDialog() {
-        mShowKeepAndroidOpenDialog = true;
-
-        mActiveDialog = Utils.displayKeepAndroidOpenDialog(requireContext(), true, null);
-
-        mActiveDialog.setOnDismissListener(d -> mShowKeepAndroidOpenDialog = false);
-
-        mActiveDialog.show();
-    }
-
     private void setupPreferences() {
         mTitlePref.setTitle(Utils.getStringResByBuildType(
             R.string.app_label, R.string.app_label_debug, R.string.app_label_nightly)
@@ -439,7 +420,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
         mViewOnGitHubPref.setOnPreferenceClickListener(this);
         mTranslatePref.setOnPreferenceClickListener(this);
         mReadLicencePref.setOnPreferenceClickListener(this);
-        mKeepAndroidOpenPref.setOnPreferenceClickListener(this);
 
         mDebugCategory.setVisible(SettingsDAO.isDebugSettingsDisplayed(getPrefs()));
         mEnableLocalLoggingPref.setVisible(SettingsDAO.isDebugSettingsDisplayed(getPrefs()));
@@ -494,8 +474,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
             for (Map.Entry<String, ?> entry : settings.entrySet()) {
                 String key = entry.getKey();
                 if (!key.equals(KEY_IS_FIRST_LAUNCH)
-                    && !key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)
-                    && !key.equals(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG)) {
+                    && !key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)) {
                     editor.remove(key);
                 }
             }

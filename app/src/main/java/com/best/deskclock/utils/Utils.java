@@ -17,27 +17,21 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.media.AudioAttributes;
-import android.net.Uri;
 import android.os.Looper;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.text.Spanned;
 import android.text.format.DateUtils;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
-import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.os.ConfigurationCompat;
 import androidx.core.os.LocaleListCompat;
-import androidx.core.text.HtmlCompat;
 import androidx.core.util.Function;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -51,7 +45,6 @@ import com.best.deskclock.BuildConfig;
 import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
-import com.best.deskclock.uicomponents.CustomDialog;
 
 import java.text.Normalizer;
 import java.util.HashMap;
@@ -525,58 +518,6 @@ public class Utils {
             cached.put(key, getter.apply(key));
         }
         return cached;
-    }
-
-    /**
-     * @return a dialog related to Google's announcement about app development.
-     *
-     * <p>Note: Clicking the "OK" button will no longer display this dialog box.</p>
-     */
-    @NonNull
-    public static AlertDialog displayKeepAndroidOpenDialog(@NonNull Context context, boolean isCancelable, @Nullable Runnable onOkClicked) {
-
-        Spanned message = HtmlCompat.fromHtml(context.getString(R.string.keep_android_open_message_italic)
-                + context.getString(R.string.keep_android_open_message), HtmlCompat.FROM_HTML_MODE_LEGACY);
-
-        AlertDialog dialog = CustomDialog.create(
-            context,
-            null,
-            AppCompatResources.getDrawable(context, R.drawable.ic_about_article),
-            context.getString(R.string.keep_android_open_title),
-            message,
-            null,
-            context.getString(android.R.string.ok),
-            (d, w) -> {
-                if (onOkClicked != null) {
-                    onOkClicked.run();
-                }
-
-                d.dismiss();
-            },
-            context.getString(R.string.keep_android_open_more_info_button),
-            null,
-            context.getString(R.string.keep_android_open_solution_button),
-            null,
-            alertDialog -> {
-                Button moreInfoButton = alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
-                if (moreInfoButton != null) {
-                    moreInfoButton.setOnClickListener(v -> context.startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://keepandroidopen.org")))
-                    );
-                }
-
-                Button solutionButton = alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
-                if (solutionButton != null) {
-                    solutionButton.setOnClickListener(v -> context.startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://github.com/woheller69/FreeDroidWarn?tab=readme-ov-file#solutions")))
-                    );
-                }
-            },
-            CustomDialog.SoftInputMode.NONE);
-
-        dialog.setCancelable(isCancelable);
-
-        return dialog;
     }
 
     /**

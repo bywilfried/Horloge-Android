@@ -1957,16 +1957,6 @@ public final class SettingsDAO {
         return pref.getBoolean(KEY_SW_METRIC_NOTIFICATIONS, DEFAULT_METRIC_NOTIFICATIONS);
     }
 
-    public static boolean isKeepAndroidOpenDialogDisplayed(@NonNull SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true);
-    }
-
-    public static void setKeepAndroidOpenDialogDisplayed(@NonNull SharedPreferences prefs) {
-        if (prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true)) {
-            prefs.edit().putBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, false).apply();
-        }
-    }
-
     /**
      * These descriptors have a natural order from the furthest behind of GMT to the furthest ahead GMT.
      */
