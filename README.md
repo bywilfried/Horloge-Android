@@ -33,6 +33,7 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Réveils : dates précises, répétition, sonneries personnalisées ou aléatoires, volume et méthodes de report ou d'arrêt (boutons, gestes, calculs).
 - Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
 - Horloge mondiale, minuteur et chronomètre.
+- Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec réorganisation par glisser-déposer en mode de tri manuel.
 - Tuiles de paramètres rapides, sauvegarde et restauration (hors fichiers de sonneries personnalisés).
 - Gestion centralisée des autorisations nécessaires aux réveils.
 - Spotify : playlists par réveil, lecture aléatoire, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
@@ -141,6 +142,7 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
 - Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
 - World clock, timer, stopwatch, quick settings tiles and backup/restore (excluding custom ringtone files).
+- Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with drag-and-drop reordering when manual sorting is enabled.
 - Centralized permission management.
 - Spotify playlists per alarm, shuffle, local fallback ringtone and options for continued playback and volume after dismissal.
 - Diagnostic logs, including Spotify events.
