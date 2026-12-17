@@ -47,7 +47,7 @@ final class RestoreSnapshot {
         oldSpotify = snapshotPreferences(spotify);
         ContentResolver resolver = context.getContentResolver();
         for (Uri table : new Uri[]{ClockContract.CategoryColumns.CONTENT_URI,
-                ClockContract.AlarmsColumns.CONTENT_URI, ClockContract.InstancesColumns.CONTENT_URI}) {
+                ClockContract.AlarmsColumns.CONTENT_URI, AlarmInstance.CONTENT_URI}) {
             List<ContentValues> entries = new ArrayList<>();
             try (Cursor cursor = resolver.query(table, null, null, null, null)) {
                 if (cursor == null) throw new IOException("Cannot snapshot " + table);
@@ -100,7 +100,7 @@ final class RestoreSnapshot {
         for (AlarmInstance instance : AlarmInstance.getInstances(resolver, null)) {
             AlarmStateManager.unregisterInstance(context, preferences, instance);
         }
-        resolver.delete(ClockContract.InstancesColumns.CONTENT_URI, null, null);
+        resolver.delete(AlarmInstance.CONTENT_URI, null, null);
         resolver.delete(ClockContract.AlarmsColumns.CONTENT_URI, null, null);
         resolver.delete(ClockContract.CategoryColumns.CONTENT_URI, null, null);
 
