@@ -8,6 +8,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.best.deskclock.uicomponents.ItemTouchHelperContract;
@@ -103,7 +104,7 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
         }
 
         final int dragFlags;
-        if (mScreen.isTablet()) {
+        if (recyclerView.getLayoutManager() instanceof GridLayoutManager) {
             dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.START | ItemTouchHelper.END;
         } else if (mScreen.isLandscape()) {
             dragFlags = ItemTouchHelper.START | ItemTouchHelper.END;

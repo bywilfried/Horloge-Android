@@ -69,7 +69,7 @@ public class TimerViewHolder extends RecyclerView.ViewHolder {
                 playPauseButton = binding.playPauseButton;
                 stopButton = null;
             }
-            case TimerAdapter.MULTIPLE_TIMERS_COMPACT -> {
+            case TimerAdapter.MULTIPLE_TIMERS_COMPACT, TimerAdapter.MULTIPLE_TIMERS_GRID -> {
                 TimerItemCompactBinding compactBinding = TimerItemCompactBinding.bind(view);
                 resetButton = compactBinding.resetButton;
                 deleteButton = compactBinding.deleteTimerButton;
@@ -186,7 +186,7 @@ public class TimerViewHolder extends RecyclerView.ViewHolder {
             int totalCount = mAdapter.getItemCount();
             Drawable.ConstantState bgState;
 
-            if (mAdapter.getScreen().isTablet() || totalCount <= 1) {
+            if (mViewType == TimerAdapter.MULTIPLE_TIMERS_GRID || mAdapter.getScreen().isTablet() || totalCount <= 1) {
                 bgState = mAdapter.getBgStandard();
             } else if (position == 0) {
                 bgState = mAdapter.getBgStart();

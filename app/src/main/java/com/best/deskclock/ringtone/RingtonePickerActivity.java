@@ -93,6 +93,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * Key to an extra that identifies the selected ringtone.
      */
     private static final String EXTRA_RINGTONE_URI = "extra_ringtone_uri";
+    public static final String EXTRA_REMEMBERED_SPOTIFY_URI = "extra_remembered_spotify_uri";
 
     /**
      * Key to an extra that defines the uri representing the default ringtone.
@@ -223,6 +224,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         return new Intent(context, RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.alarm_sound)
             .putExtra(EXTRA_RINGTONE_URI, alarm.alert)
+            .putExtra(EXTRA_REMEMBERED_SPOTIFY_URI, alarm.getRememberedSpotifyConfig())
             .putExtra(EXTRA_DEFAULT_RINGTONE_URI, RingtoneManager.getDefaultUri(TYPE_ALARM))
             .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_alarm_ringtone_title)
             .putExtra(EXTRA_RETURN_RESULT_ONLY, true);
@@ -297,14 +299,17 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             mSelectedRingtoneUri = IntentCompat.getParcelableExtra(intent, EXTRA_RINGTONE_URI, Uri.class);
         }
 
-        Uri spotify = savedInstanceState == null ? mSelectedRingtoneUri : BundleCompat.getParcelable(savedInstanceState, "spotify_config", Uri.class);
+        mSpotifySelected = savedInstanceState == null ? SpotifySound.isSpotify(mSelectedRingtoneUri)
+            : savedInstanceState.getBoolean("spotify_selected");
+        Uri spotify = savedInstanceState == null
+            ? (mSpotifySelected ? mSelectedRingtoneUri : IntentCompat.getParcelableExtra(intent, EXTRA_REMEMBERED_SPOTIFY_URI, Uri.class))
+            : BundleCompat.getParcelable(savedInstanceState, "spotify_config", Uri.class);
         if (SpotifySound.isSpotify(spotify)) {
             mSpotifyId = spotify.getLastPathSegment();
             mSpotifyShuffle = SpotifySound.shuffle(spotify);
             mSpotifyAfterAlarm = SpotifySound.afterAlarm(this, spotify);
             mSpotifyKeepVolume = SpotifySound.keepVolume(this, spotify);
-            mSpotifySelected = true;
-            mSelectedRingtoneUri = SpotifySound.local(spotify);
+            if (SpotifySound.isSpotify(mSelectedRingtoneUri)) mSelectedRingtoneUri = SpotifySound.local(spotify);
         }
         mReturnResultOnly = intent.getBooleanExtra(EXTRA_RETURN_RESULT_ONLY, false);
 
@@ -562,9 +567,11 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         if (mReturnResultOnly && mSelectedRingtoneUri != null) {
             Intent resultIntent = new Intent();
             Uri resultUri = mSelectedRingtoneUri;
-            if (mSpotifySelected && mSpotifyId != null) {
-                if (RingtoneUtils.RINGTONE_SILENT.equals(resultUri)) resultUri = RingtoneUtils.getFallbackRingtoneUri(this);
-                resultUri = SpotifySound.encode(mSpotifyId, mSpotifyShuffle, resultUri, mSpotifyAfterAlarm, mSpotifyKeepVolume);
+            if (mSpotifyId != null) {
+                Uri fallback = RingtoneUtils.RINGTONE_SILENT.equals(resultUri) ? RingtoneUtils.getFallbackRingtoneUri(this) : resultUri;
+                Uri config = SpotifySound.encode(mSpotifyId, mSpotifyShuffle, fallback, mSpotifyAfterAlarm, mSpotifyKeepVolume);
+                resultIntent.putExtra(EXTRA_REMEMBERED_SPOTIFY_URI, config);
+                if (mSpotifySelected) resultUri = config;
             }
             resultIntent.putExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, resultUri);
             setResult(RESULT_OK, resultIntent);
@@ -576,7 +583,8 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
-        if (mSpotifySelected && mSpotifyId != null && mSelectedRingtoneUri != null)
+        outState.putBoolean("spotify_selected", mSpotifySelected);
+        if (mSpotifyId != null && mSelectedRingtoneUri != null)
             outState.putParcelable("spotify_config", SpotifySound.encode(mSpotifyId, mSpotifyShuffle, mSelectedRingtoneUri, mSpotifyAfterAlarm, mSpotifyKeepVolume));
         outState.putBoolean(STATE_KEY_PLAYING, mIsPlaying);
         outState.putParcelable(EXTRA_RINGTONE_URI, mSelectedRingtoneUri);

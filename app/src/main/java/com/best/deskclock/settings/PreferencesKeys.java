@@ -278,6 +278,7 @@ public class PreferencesKeys {
 
     public static final String KEY_TIMER_DURATION_FONT = "key_timer_duration_font";
     public static final String KEY_DISPLAY_COMPACT_TIMERS = "key_display_compact_timers";
+    public static final String KEY_TIMER_DISPLAY_MODE = "key_timer_display_mode";
     public static final String KEY_DISPLAY_TIMER_DELETE_BUTTON = "key_display_timer_delete_button";
     public static final String KEY_DISPLAY_TIMER_END_TIME = "key_display_timer_end_time";
     public static final String KEY_INVERT_TIMER_BUTTON_POSITIONS = "key_invert_timer_button_positions";

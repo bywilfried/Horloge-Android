@@ -18,6 +18,9 @@ public class TimerSettings {
     /** True if timers are displayed in compact mode. */
     public boolean isCompactTimersDisplayed;
 
+    /** True if timers are displayed in the compact two-column grid. */
+    public boolean isGridTimersDisplayed;
+
     /** True if the "Delete" button is displayed on the timer card. */
     public boolean isDeleteButtonDisplayed;
 

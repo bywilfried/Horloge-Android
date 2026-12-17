@@ -260,6 +260,7 @@ public final class ClockContract {
          * <p>Type: BOOLEAN</p>
          */
         String DISABLE_DND = "disableDND";
+        String SPOTIFY_CONFIG = "spotify_config";
     }
 
     /**

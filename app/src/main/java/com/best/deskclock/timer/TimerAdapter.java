@@ -48,6 +48,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     public static final int SINGLE_TIMER = 0;
     public static final int MULTIPLE_TIMERS = 1;
     public static final int MULTIPLE_TIMERS_COMPACT = 2;
+    public static final int MULTIPLE_TIMERS_GRID = 3;
 
     private static final String PAYLOAD_UPDATE_BACKGROUND = "PAYLOAD_UPDATE_BACKGROUND";
     private static final String PAYLOAD_UPDATE_STATE = "PAYLOAD_UPDATE_STATE";
@@ -70,6 +71,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     private long mCurrentCategoryId;
     private boolean mWasSortedByCategory;
     private boolean mWasCompactMode;
+    private boolean mWasGridMode;
     private boolean mWasSingleMode;
     private boolean mIsLoaded = false;
 
@@ -95,6 +97,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         mCurrentCategoryId = initialCategoryId;
         mTimerOrderSaver = timerOrderSaver;
         mWasCompactMode = settings.isCompactTimersDisplayed;
+        mWasGridMode = settings.isGridTimersDisplayed;
         mWasSingleMode = settings.isSingleTimerMode;
         mWasSortedByCategory = settings.areTimersSortedByCategory;
 
@@ -190,7 +193,9 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (mAllCachedTimers.size() == 1) {
             return (mScreen.isTablet() || mScreen.isPortrait()) ? SINGLE_TIMER : MULTIPLE_TIMERS;
         } else {
-            if (mScreen.isPortrait() && mSettings.isCompactTimersDisplayed) {
+            if (!mScreen.isTablet() && mScreen.isPortrait() && mSettings.isGridTimersDisplayed) {
+                return MULTIPLE_TIMERS_GRID;
+            } else if (mScreen.isPortrait() && mSettings.isCompactTimersDisplayed) {
                 return MULTIPLE_TIMERS_COMPACT;
             } else {
                 return MULTIPLE_TIMERS;
@@ -208,6 +213,8 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             view = inflater.inflate(R.layout.timer_single_item, parent, false);
         } else if (viewType == MULTIPLE_TIMERS) {
             view = inflater.inflate(R.layout.timer_item, parent, false);
+        } else if (viewType == MULTIPLE_TIMERS_GRID) {
+            view = inflater.inflate(R.layout.timer_item_grid, parent, false);
         } else {
             view = inflater.inflate(R.layout.timer_item_compact, parent, false);
         }
@@ -379,12 +386,14 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     @SuppressLint("NotifyDataSetChanged")
     public void updateConfiguration(@NonNull TimerSettings settings, @NonNull UiConfig.Fonts fonts) {
         boolean viewTypeChanged = (mWasCompactMode != settings.isCompactTimersDisplayed)
+            || (mWasGridMode != settings.isGridTimersDisplayed)
             || (mWasSingleMode != settings.isSingleTimerMode)
             || (mWasSortedByCategory != settings.areTimersSortedByCategory);
 
         int previousCount = mCachedTimers.size();
 
         mWasCompactMode = settings.isCompactTimersDisplayed;
+        mWasGridMode = settings.isGridTimersDisplayed;
         mWasSingleMode = settings.isSingleTimerMode;
         mWasSortedByCategory = settings.areTimersSortedByCategory;
 

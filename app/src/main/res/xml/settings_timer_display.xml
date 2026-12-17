@@ -13,12 +13,10 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <SwitchPreferenceCompat
-            android:key="key_display_compact_timers"
+        <ListPreference
+            android:key="key_timer_display_mode"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_compact_timers_title"
-            android:summary="@string/display_compact_timers_summary"
-            android:defaultValue="false"
+            android:title="@string/timer_display_mode_title"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 

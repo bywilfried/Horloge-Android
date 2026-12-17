@@ -318,7 +318,9 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
     private void addTimer(@NonNull Timer timer) {
         final int timerId = timer.getId();
         final boolean isCompact = SettingsDAO.isCompactTimersDisplayed(getPrefs()) && !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
-        final boolean useCompactLayout = isPortrait() && isCompact;
+        final boolean useGrid = isPortrait() && !isTablet() && !SettingsDAO.isSingleTimerModeEnabled(getPrefs())
+            && SettingsDAO.isGridTimersDisplayed(getPrefs());
+        final boolean useCompactLayout = isPortrait() && (isCompact || useGrid);
         UiConfig.Fonts fonts = getFontsConfig();
         Typeface timerFont = fonts.timerFont() != null ? fonts.timerFont() : fonts.bold();
 
@@ -328,8 +330,10 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
         final View stopButton;
 
         if (useCompactLayout) {
-            TimerItemCompactBinding compactBinding = TimerItemCompactBinding.inflate(
-                getLayoutInflater(), mBinding.expiredTimersList, false);
+            TimerItemCompactBinding compactBinding = useGrid
+                ? TimerItemCompactBinding.bind(getLayoutInflater().inflate(R.layout.timer_item_grid, mBinding.expiredTimersList, false))
+                : TimerItemCompactBinding.inflate(getLayoutInflater(), mBinding.expiredTimersList, false);
+            if (useGrid) compactBinding.getRoot().getLayoutParams().width = getDisplayMetrics().widthPixels / 2 - 2 * mMargin10;
 
             TimerItemCompact compactView = compactBinding.getRoot();
             compactView.setButtonPosition(mAreTimerButtonPositionsInverted, isRtl());

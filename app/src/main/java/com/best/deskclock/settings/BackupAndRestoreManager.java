@@ -36,6 +36,7 @@ import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.Weekdays;
+import com.best.deskclock.ringtone.SpotifySound;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.provider.ClockContract;
@@ -219,6 +220,9 @@ public class BackupAndRestoreManager {
             alarmObject.put("label", alarm.label);
             alarmObject.put("syncByLabel", alarm.syncByLabel);
             alarmObject.put("alert", alarm.alert);
+            if (alarm.getRememberedSpotifyConfig() != null) {
+                alarmObject.put("spotifyConfig", alarm.getRememberedSpotifyConfig().toString());
+            }
             alarmObject.put("deleteAfterUse", alarm.deleteAfterUse);
             alarmObject.put("autoSilenceDuration", alarm.autoSilenceDuration);
             alarmObject.put("snoozeDuration", alarm.snoozeDuration);
@@ -584,7 +588,9 @@ public class BackupAndRestoreManager {
         }
 
         String alarmRingtone;
-        if (RingtoneUtils.isRandomRingtone(Uri.parse(alert))) {
+        if (SpotifySound.isSpotify(Uri.parse(alert))) {
+            alarmRingtone = alert;
+        } else if (RingtoneUtils.isRandomRingtone(Uri.parse(alert))) {
             alarmRingtone = RingtoneUtils.RANDOM_RINGTONE.toString();
         } else if (RingtoneUtils.isRandomCustomRingtone(Uri.parse(alert))) {
             alarmRingtone = RingtoneUtils.RANDOM_CUSTOM_RINGTONE.toString();
@@ -616,6 +622,8 @@ public class BackupAndRestoreManager {
             missedAlarmRepeatLimit, crescendoDuration, alarmVolume, manualSortOrder, pauseStartDate, pauseEndDate, newBackgroundImage,
             blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND);
 
+        Uri remembered = Uri.parse(alarmObject.optString("spotifyConfig", ""));
+        if (SpotifySound.isSpotify(remembered)) restoredAlarm.spotifyConfig = remembered;
         restoredAlarm.addAlarm(contentResolver);
 
         if (restoredAlarm.enabled) {

@@ -251,20 +251,29 @@ public class Utils {
     @SuppressLint("AppBundleLocaleChanges")
     public static Context getLocalizedContext(@NonNull Context context, @Nullable String languageCode) {
         Locale locale = null;
-
-        LocaleListCompat appLocales = AppCompatDelegate.getApplicationLocales();
-
-        if (appLocales.isEmpty()) {
-            if (languageCode != null
-                && !DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode)
-                && !languageCode.isEmpty()) {
-                locale = Locale.forLanguageTag(languageCode);
+        // A service/receiver can run before any AppCompat activity has initialized its locales.
+        // On Android 13+ the framework owns the application language, including in that case.
+        if (SdkUtils.isAtLeastAndroid13()) {
+            android.app.LocaleManager manager = context.getSystemService(android.app.LocaleManager.class);
+            if (manager != null && !manager.getApplicationLocales().isEmpty()) {
+                locale = manager.getApplicationLocales().get(0);
             }
-        } else {
-            locale = appLocales.get(0);
         }
 
         if (locale == null) {
+            LocaleListCompat appLocales = AppCompatDelegate.getApplicationLocales();
+            if (!appLocales.isEmpty()) {
+                locale = appLocales.get(0);
+            } else if (languageCode != null && !DEFAULT_SYSTEM_LANGUAGE_CODE.equals(languageCode)
+                && !languageCode.isEmpty()) {
+                locale = Locale.forLanguageTag(languageCode.replace('_', '-'));
+            } else {
+                // In system-language mode, do not inherit a stale service configuration.
+                locale = ConfigurationCompat.getLocales(android.content.res.Resources.getSystem().getConfiguration()).get(0);
+            }
+        }
+
+        if (locale == null || locale.getLanguage().isEmpty()) {
             return context;
         }
 

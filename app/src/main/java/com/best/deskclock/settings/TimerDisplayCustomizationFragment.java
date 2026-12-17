@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.preference.Preference;
+import androidx.preference.ListPreference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.best.deskclock.R;
@@ -34,7 +35,7 @@ import com.best.deskclock.utils.Utils;
 public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragment
     implements Preference.OnPreferenceChangeListener, Preference.OnPreferenceClickListener {
 
-    SwitchPreferenceCompat mDisplayCompactTimersPref;
+    ListPreference mDisplayCompactTimersPref;
     SwitchPreferenceCompat mDisplayDeleteButtonPref;
     SwitchPreferenceCompat mDisplayTimerEndTimePref;
     SwitchPreferenceCompat mInvertTimerButtonPositionsPref;
@@ -120,7 +121,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
         addPreferencesFromResource(R.xml.settings_timer_display);
 
-        mDisplayCompactTimersPref = findPreference(KEY_DISPLAY_COMPACT_TIMERS);
+        mDisplayCompactTimersPref = findPreference(KEY_TIMER_DISPLAY_MODE);
         mDisplayDeleteButtonPref = findPreference(KEY_DISPLAY_TIMER_DELETE_BUTTON);
         mDisplayTimerEndTimePref = findPreference(KEY_DISPLAY_TIMER_END_TIME);
         mInvertTimerButtonPositionsPref = findPreference(KEY_INVERT_TIMER_BUTTON_POSITIONS);
@@ -148,7 +149,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     @Override
     public boolean onPreferenceChange(@NonNull Preference pref, @NonNull Object newValue) {
         switch (pref.getKey()) {
-            case KEY_DISPLAY_COMPACT_TIMERS, KEY_DISPLAY_TIMER_DELETE_BUTTON, KEY_DISPLAY_TIMER_END_TIME,
+            case KEY_TIMER_DISPLAY_MODE, KEY_DISPLAY_TIMER_DELETE_BUTTON, KEY_DISPLAY_TIMER_END_TIME,
                  KEY_INVERT_TIMER_BUTTON_POSITIONS, KEY_TRANSPARENT_BACKGROUND_FOR_EXPIRED_TIMER,
                  KEY_DISPLAY_TIMER_STATE_INDICATOR, KEY_DISPLAY_TIMER_RINGTONE_TITLE, KEY_TIMER_DISPLAY_TEXT_SHADOW ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
@@ -183,7 +184,7 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     @Override
     protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
         return switch (key) {
-            case KEY_DISPLAY_COMPACT_TIMERS -> !ThemeUtils.isTablet() && !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
+            case KEY_TIMER_DISPLAY_MODE -> !ThemeUtils.isTablet() && !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
 
             case KEY_DISPLAY_TIMER_DELETE_BUTTON -> !SettingsDAO.isSingleTimerModeEnabled(getPrefs());
 
@@ -224,6 +225,11 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
     }
 
     private void setupPreferences() {
+        mDisplayCompactTimersPref.setEntries(new CharSequence[]{
+            getString(R.string.timer_display_normal), getString(R.string.timer_display_compact), getString(R.string.timer_display_grid)});
+        mDisplayCompactTimersPref.setEntryValues(new CharSequence[]{"normal", "compact", "grid"});
+        mDisplayCompactTimersPref.setValue(SettingsDAO.getTimerDisplayMode(getPrefs()));
+        mDisplayCompactTimersPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         mDisplayCompactTimersPref.setOnPreferenceChangeListener(this);
 
         mDisplayDeleteButtonPref.setOnPreferenceChangeListener(this);

@@ -195,6 +195,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                 Uri uri = IntentCompat.getParcelableExtra(result.getData(), RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
 
+                Uri remembered = IntentCompat.getParcelableExtra(result.getData(), RingtonePickerActivity.EXTRA_REMEMBERED_SPOTIFY_URI, Uri.class);
+                if (remembered != null) mAlarm.spotifyConfig = remembered;
                 mAlarm.alert = (uri != null) ? uri : RingtoneUtils.RINGTONE_SILENT;
 
                 bindRingtone();

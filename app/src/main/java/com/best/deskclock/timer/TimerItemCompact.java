@@ -41,6 +41,22 @@ public class TimerItemCompact extends BaseTimerItem {
         onFinishInflateShared();
     }
 
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        // Keep grid cards square where their content fits; allow extra height for large fonts.
+        if ("timer_grid".equals(getTag()) && getMeasuredHeight() < getMeasuredWidth()
+            && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+            int height = getMeasuredWidth();
+            if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST) {
+                height = Math.min(height, MeasureSpec.getSize(heightMeasureSpec));
+            }
+            if (height > getMeasuredHeight()) {
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+            }
+        }
+    }
+
     public void setButtonPosition(boolean areTimerButtonPositionsInverted, boolean isRtl) {
         if (areTimerButtonPositionsInverted) {
             mBinding.timerControlsContainer.setLayoutDirection(isRtl

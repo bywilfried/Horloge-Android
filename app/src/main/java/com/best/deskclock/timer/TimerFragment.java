@@ -113,7 +113,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener = (prefs, key) -> {
         if (key != null) {
             switch (key) {
-                case KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_TIMER_DURATION_FONT, KEY_DISPLAY_COMPACT_TIMERS,
+                case KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_TIMER_DURATION_FONT, KEY_DISPLAY_COMPACT_TIMERS, KEY_TIMER_DISPLAY_MODE,
                      KEY_DISPLAY_TIMER_DELETE_BUTTON, KEY_DISPLAY_TIMER_END_TIME, KEY_INVERT_TIMER_BUTTON_POSITIONS, KEY_SINGLE_TIMER_MODE,
                      KEY_SORT_TIMER, KEY_ENABLE_TIMER_SORTING_BY_CATEGORY, KEY_SWITCH_TO_NEW_TIMER_CATEGORY,
                      KEY_DISPLAY_ACTIVE_TIMER_BADGE, KEY_DELETE_TIMERS_WITH_CATEGORY, KEY_DISPLAY_TIMER_CATEGORY_NAVIGATION_BUTTONS,
@@ -1239,6 +1239,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         mSettings.isSingleTimerMode = SettingsDAO.isSingleTimerModeEnabled(getPrefs());
         mSettings.isCompactTimersDisplayed = SettingsDAO.isCompactTimersDisplayed(getPrefs());
+        mSettings.isGridTimersDisplayed = !mSettings.isSingleTimerMode && SettingsDAO.isGridTimersDisplayed(getPrefs());
         mSettings.savedTimerOrder = getPrefs().getString(KEY_TIMER_ORDER, null);
         mSettings.isDeleteButtonDisplayed = SettingsDAO.isTimerDeleteButtonDisplayed(getPrefs());
         mSettings.isTimerEndTimeDisplayed = SettingsDAO.isTimerEndTimeDisplayed(getPrefs());
@@ -1288,6 +1289,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             updateCategoryBadges();
         }
 
+        updateLayoutForTimerCount();
         mAreSettingsChanged = false;
     }
 
@@ -1337,7 +1339,12 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             return;
         }
 
-        if (isTablet() && mBinding.timerRecyclerView.getLayoutManager() instanceof GridLayoutManager gridLayoutManager) {
+        boolean wantsGrid = isTablet() || (!isLandscape() && mSettings.isGridTimersDisplayed);
+        if (wantsGrid != (mBinding.timerRecyclerView.getLayoutManager() instanceof GridLayoutManager)) {
+            mBinding.timerRecyclerView.setLayoutManager(getLayoutManager(requireContext()));
+            mBinding.timerRecyclerView.invalidateItemDecorations();
+        }
+        if (mBinding.timerRecyclerView.getLayoutManager() instanceof GridLayoutManager gridLayoutManager) {
             int newSpanCount = hasMultipleTimers() ? (isLandscape() ? 3 : 2) : 1;
 
             if (gridLayoutManager.getSpanCount() != newSpanCount) {
@@ -1352,7 +1359,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @NonNull
     private RecyclerView.LayoutManager getLayoutManager(@NonNull Context context) {
-        if (isTablet()) {
+        if (isTablet() || (!isLandscape() && mSettings.isGridTimersDisplayed)) {
             int spanCount = hasMultipleTimers() ? (isLandscape() ? 3 : 2) : 1;
             return new GridLayoutManager(context, spanCount);
         }

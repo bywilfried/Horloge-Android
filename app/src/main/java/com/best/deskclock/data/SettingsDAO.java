@@ -1058,7 +1058,16 @@ public final class SettingsDAO {
      */
     public static boolean isCompactTimersDisplayed(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_timer_display.xml
-        return prefs.getBoolean(KEY_DISPLAY_COMPACT_TIMERS, DEFAULT_DISPLAY_COMPACT_TIMERS);
+        return "compact".equals(getTimerDisplayMode(prefs));
+    }
+
+    public static String getTimerDisplayMode(@NonNull SharedPreferences prefs) {
+        return prefs.getString(KEY_TIMER_DISPLAY_MODE,
+            prefs.getBoolean(KEY_DISPLAY_COMPACT_TIMERS, DEFAULT_DISPLAY_COMPACT_TIMERS) ? "compact" : "normal");
+    }
+
+    public static boolean isGridTimersDisplayed(@NonNull SharedPreferences prefs) {
+        return "grid".equals(getTimerDisplayMode(prefs));
     }
 
     /**
