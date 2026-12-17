@@ -7,6 +7,9 @@
 package com.best.deskclock.settings;
 
 import static com.best.deskclock.settings.PreferencesKeys.*;
+import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_IDS;
+import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_URI;
+import static com.best.deskclock.data.CustomRingtoneDAO.RINGTONE_TITLE;
 import static com.best.deskclock.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTIFICATIONS;
 import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
@@ -58,6 +61,8 @@ import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
 import org.json.JSONException;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -69,6 +74,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -175,8 +186,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
                 AppExecutors.getDiskIO().execute(() -> {
                     try {
-                        wipeCustomMediaBeforeRestore(appContext);
-
                         restorePreferences(appContext, uri);
 
                         AppExecutors.getMainThread().post(() -> {
@@ -395,41 +404,44 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         private void backupPreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
             try (OutputStream outputStream = context.getContentResolver().openOutputStream(uri);
                  ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream)) {
+                // Copy the registered custom audio files and describe their original URIs.
+                JSONArray customRingtones = exportCustomRingtones(context, zipOutputStream);
+                Set<String> mediaNames = new HashSet<>();
                 // The JSON file that contains all the settings
                 ZipEntry jsonEntry = new ZipEntry(BACKUP_JSON_FILE_NAME);
                 zipOutputStream.putNextEntry(jsonEntry);
 
-                BackupAndRestoreManager.settingsToJsonStream(context, getPrefs(), getPrefs().getAll(), zipOutputStream);
+                BackupAndRestoreManager.settingsToJsonStream(context, getPrefs(), getPrefs().getAll(), zipOutputStream, customRingtones);
 
                 zipOutputStream.closeEntry();
 
                 // Other files for the general font, alarm font, alarm background image, etc
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_GENERAL_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_BACKGROUND_IMAGE, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_DURATION_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_BACKGROUND_IMAGE, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SW_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_DIGITAL_CLOCK_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SCREENSAVER_BACKGROUND_IMAGE, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_GENERAL_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_ALARM_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_ALARM_BACKGROUND_IMAGE, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_TIMER_DURATION_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_TIMER_BACKGROUND_IMAGE, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_SW_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_DIGITAL_CLOCK_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, null));
+                appendFileToZip(zipOutputStream, mediaNames, getPrefs().getString(KEY_SCREENSAVER_BACKGROUND_IMAGE, null));
 
                 List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
                 for (Alarm alarm : alarms) {
                     if (!TextUtils.isEmpty(alarm.backgroundImage)) {
-                        appendFileToZip(zipOutputStream, alarm.backgroundImage);
+                        appendFileToZip(zipOutputStream, mediaNames, alarm.backgroundImage);
                     }
                 }
             }
         }
 
-        private void appendFileToZip(@NonNull ZipOutputStream zipOutputStream, @Nullable String filePath) throws IOException {
+        private void appendFileToZip(@NonNull ZipOutputStream zipOutputStream, Set<String> mediaNames, @Nullable String filePath) throws IOException {
             if (filePath == null) {
                 return;
             }
 
             File file = new File(filePath);
-            if (!file.exists()) {
+            if (!file.isFile() || !mediaNames.add(file.getName())) {
                 return;
             }
 
@@ -464,49 +476,136 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             FileUtils.wipeAllCustomFiles(context);
         }
 
-        private void restorePreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
-            try (InputStream inputStream = context.getContentResolver().openInputStream(uri);
-                 ZipInputStream zipInputStream = new ZipInputStream(inputStream)) {
-
-                ZipEntry zipEntry;
-
-                while ((zipEntry = zipInputStream.getNextEntry()) != null) {
-                    if (zipEntry.getName().equals(BACKUP_JSON_FILE_NAME)) {
-                        BackupAndRestoreManager.readJson(context, getPrefs(), zipInputStream);
-                    } else {
-                        restoreFileFromZip(context, zipInputStream, zipEntry.getName());
-                    }
-
-                    zipInputStream.closeEntry();
+        private JSONArray exportCustomRingtones(Context context, ZipOutputStream zip) throws IOException, JSONException {
+            JSONArray records = new JSONArray();
+            for (String id : getPrefs().getStringSet(RINGTONE_IDS, Collections.emptySet())) {
+                long numericId = Long.parseLong(id);
+                String original = getPrefs().getString(RINGTONE_URI + id, null);
+                if (TextUtils.isEmpty(original)) throw new IOException("Missing custom ringtone URI");
+                String name = "custom_ringtone_" + numericId + ".audio";
+                try (InputStream input = context.getContentResolver().openInputStream(Uri.parse(original))) {
+                    if (input == null) throw new IOException("Cannot read custom ringtone " + id);
+                    zip.putNextEntry(new ZipEntry(name));
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    long size = 0;
+                    while ((length = input.read(buffer)) != -1) { zip.write(buffer, 0, length); size += length; }
+                    if (size == 0) throw new IOException("Empty custom ringtone " + id);
+                    zip.closeEntry();
                 }
+                JSONObject item = new JSONObject();
+                item.put("id", numericId);
+                item.put("uri", original);
+                item.put("title", getPrefs().getString(RINGTONE_TITLE + id, "Custom_Ringtone_" + id));
+                item.put("file", name);
+                records.put(item);
+            }
+            return records;
+        }
+
+        /** Stage and validate the entire ZIP before deleting any existing media or preferences. */
+        private void restorePreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
+            File stage = File.createTempFile("clock_restore_", ".tmp", context.getCacheDir());
+            if (!stage.delete() || !stage.mkdir()) throw new IOException("Cannot create restore directory");
+            Set<String> names = new HashSet<>();
+            try {
+                long totalBytes = 0;
+                try (InputStream input = context.getContentResolver().openInputStream(uri);
+                     ZipInputStream zip = new ZipInputStream(input)) {
+                    ZipEntry entry;
+                    byte[] buffer = new byte[8192];
+                    while ((entry = zip.getNextEntry()) != null) {
+                        String name = entry.getName();
+                        if (entry.isDirectory() || name.contains("/") || name.contains("\\")
+                            || name.equals(".") || name.equals("..") || !names.add(name)
+                            || names.size() > 4096 || !isBackupEntry(name)) {
+                            throw new IOException("Invalid ZIP entry: " + name);
+                        }
+                        long entryBytes = 0;
+                        try (FileOutputStream output = new FileOutputStream(new File(stage, name))) {
+                            int count;
+                            while ((count = zip.read(buffer)) != -1) {
+                                entryBytes += count;
+                                totalBytes += count;
+                                if (totalBytes > 1024L * 1024 * 1024
+                                    || (BACKUP_JSON_FILE_NAME.equals(name) && entryBytes > 16L * 1024 * 1024))
+                                    throw new IOException("Backup too large");
+                                output.write(buffer, 0, count);
+                            }
+                        }
+                        if (isCustomRingtoneEntry(name) && entryBytes == 0) throw new IOException("Empty ringtone file");
+                        zip.closeEntry();
+                    }
+                }
+                if (!names.contains(BACKUP_JSON_FILE_NAME)) throw new IOException("Missing settings.json");
+                File json = new File(stage, BACKUP_JSON_FILE_NAME);
+                try (InputStream input = new FileInputStream(json)) {
+                    BackupAndRestoreManager.validateBackup(input, names);
+                }
+
+                // Recreate audio in private, device-protected storage. New names avoid
+                // overwriting any audio still used by the current configuration.
+                Map<String, Uri> ringtoneFiles = new HashMap<>();
+                File safeFiles = Utils.getSafeStorageContext(context).getFilesDir();
+                for (String name : names) {
+                    if (isCustomRingtoneEntry(name)) {
+                        File target = new File(safeFiles, "restored_" + UUID.randomUUID() + "_" + name);
+                        copyFile(new File(stage, name), target);
+                        ringtoneFiles.put(name, Uri.fromFile(target));
+                    }
+                }
+
+                wipeCustomMediaBeforeRestore(context);
+                // Install the media first so that alarms never reference a missing background.
+                for (String name : names) {
+                    if (!BACKUP_JSON_FILE_NAME.equals(name) && !isCustomRingtoneEntry(name)) {
+                        restoreMediaFile(context, new File(stage, name));
+                    }
+                }
+                try (InputStream input = new FileInputStream(json)) {
+                    BackupAndRestoreManager.readJson(context, getPrefs(), input, ringtoneFiles);
+                }
+                // Remove restored audio files that are no longer in the ringtone library.
+                Set<String> referencedFiles = new HashSet<>();
+                for (String id : getPrefs().getStringSet(RINGTONE_IDS, Collections.emptySet())) {
+                    String value = getPrefs().getString(RINGTONE_URI + id, "");
+                    Uri audio = Uri.parse(value);
+                    if ("file".equals(audio.getScheme())) referencedFiles.add(audio.getPath());
+                }
+                File[] oldAudio = safeFiles.listFiles((dir, name) -> name.startsWith("restored_") && name.contains("_custom_ringtone_"));
+                if (oldAudio != null) for (File file : oldAudio) {
+                    if (!referencedFiles.contains(file.getAbsolutePath())) FileUtils.clearFile(file.getAbsolutePath());
+                }
+            } finally {
+                File[] files = stage.listFiles();
+                if (files != null) for (File file : files) file.delete();
+                stage.delete();
             }
         }
 
-        private void restoreFileFromZip(@NonNull Context context, @NonNull ZipInputStream zipInputStream, @NonNull String fileName)
-            throws IOException {
+        private boolean isCustomRingtoneEntry(String name) {
+            return name.matches("custom_ringtone_[0-9]+\\.audio");
+        }
 
-            final Context safeContext = Utils.getSafeStorageContext(context);
-            File outputFile = new File(safeContext.getFilesDir(), fileName);
+        private boolean isBackupEntry(String name) {
+            return BACKUP_JSON_FILE_NAME.equals(name) || isCustomRingtoneEntry(name)
+                || FileUtils.getCustomFilePrefKey(name) != null || name.startsWith(FILE_SPECIFIC_ALARM_BACKGROUND);
+        }
 
-            try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-                byte[] buffer = new byte[4096];
-                int length;
-                while ((length = zipInputStream.read(buffer)) > 0) {
-                    fos.write(buffer, 0, length);
-                }
+        private void copyFile(File source, File target) throws IOException {
+            try (InputStream input = new FileInputStream(source); FileOutputStream output = new FileOutputStream(target)) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
             }
+        }
 
-            final String prefKey = FileUtils.getCustomFilePrefKey(fileName);
-
-            if (prefKey != null) {
-                String oldFilePath = getPrefs().getString(prefKey, null);
-
-                if (oldFilePath != null && !oldFilePath.equals(outputFile.getAbsolutePath())) {
-                    FileUtils.clearFile(oldFilePath);
-                }
-
-                getPrefs().edit().putString(prefKey, outputFile.getAbsolutePath()).apply();
-            }
+        private void restoreMediaFile(Context context, File stagedFile) throws IOException {
+            String name = stagedFile.getName();
+            File target = new File(Utils.getSafeStorageContext(context).getFilesDir(), name);
+            copyFile(stagedFile, target);
+            String key = FileUtils.getCustomFilePrefKey(name);
+            if (key != null) getPrefs().edit().putString(key, target.getAbsolutePath()).apply();
         }
 
         private void applySettingsAfterRestore(@NonNull Context context) {

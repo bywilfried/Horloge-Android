@@ -44,6 +44,15 @@ public final class SpotifyRemoteSettings {
         android.content.SharedPreferences prefs = c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE);
         if (!id.equals(clientId(c))) prefs.edit().putString("client_id", id).remove("validated_client_id").apply();
     }
+    /** Restore portable settings only. Authorization must be validated on the restored device. */
+    public static void restoreBackupSettings(Context c, String id, int afterAlarm, boolean keepVolume) {
+        c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit()
+            .putString("client_id", id)
+            .putInt("after_alarm", afterAlarm)
+            .putBoolean("keep_volume", keepVolume)
+            .remove("validated_client_id")
+            .commit();
+    }
     public static void connect(android.app.Activity activity, java.util.function.Consumer<String> result) {
         String value = clientId(activity);
         if (!value.matches("[0-9a-fA-F]{32}")) { result.accept(activity.getString(R.string.spotify_invalid_id)); return; }

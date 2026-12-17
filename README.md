@@ -36,10 +36,14 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
 - Horloge mondiale, minuteur et chronomètre.
 - Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec réorganisation par glisser-déposer en mode de tri manuel.
-- Tuiles de paramètres rapides, sauvegarde et restauration (hors fichiers de sonneries personnalisés).
+- Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
 - Gestion centralisée des autorisations nécessaires aux réveils.
 - Spotify : playlists par réveil, lecture aléatoire, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
 - Diagnostics et export des journaux, y compris les événements Spotify.
+
+### Sauvegarde et restauration
+
+Le ZIP de sauvegarde contient les réglages, les réveils et leurs playlists, les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination.
 
 ### Configurer Spotify
 
@@ -145,11 +149,15 @@ Both variants can coexist. Updating requires the same application ID and signing
 
 - Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
 - Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
-- World clock, timer, stopwatch, quick settings tiles and backup/restore (excluding custom ringtone files).
+- World clock, timer, stopwatch, quick settings tiles and backup/restore of settings, alarms, timers and custom ringtone files.
 - Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with drag-and-drop reordering when manual sorting is enabled.
 - Centralized permission management.
 - Spotify playlists per alarm, shuffle, local fallback ringtone and options for continued playback and volume after dismissal.
 - Diagnostic logs, including Spotify events.
+
+### Backup and restore
+
+The backup ZIP includes settings, alarms and their playlists, timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone.
 
 ### Spotify setup
 
