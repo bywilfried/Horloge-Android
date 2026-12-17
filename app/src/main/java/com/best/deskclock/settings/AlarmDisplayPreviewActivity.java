@@ -1231,7 +1231,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Perform snooze animation.
      */
     private void performSnooze() {
-        if (mIsActionPerformed || mSpotifyChoiceShowing) return;
+        if (mIsActionPerformed || mPlaybackChoiceShowing) return;
         if (isCurrentSnoozeDisabled()) { performDismiss(); return; }
         mIsActionPerformed = true;
         stopSimulationAudio();
@@ -1267,29 +1267,38 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     /**
      * Perform dismiss animation.
      */
-    private boolean mSpotifyChoiceShowing;
+    private boolean mPlaybackChoiceShowing;
     private void performDismiss() {
-        if (mIsActionPerformed || mSpotifyChoiceShowing) return;
-        if (mSimulateAudio && com.best.deskclock.alarms.AlarmKlaxon.canContinuePreviewSpotify(this)) {
-            int mode = com.best.deskclock.ringtone.SpotifyRemoteSettings.afterAlarm(this);
+        if (mIsActionPerformed || mPlaybackChoiceShowing) return;
+        String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
+        Uri uri = sound == null ? null : Uri.parse(sound);
+        boolean stream = mSimulateAudio && com.best.deskclock.alarms.AlarmKlaxon.canContinuePreviewStream(this);
+        boolean spotify = mSimulateAudio && com.best.deskclock.alarms.AlarmKlaxon.canContinuePreviewSpotify(this);
+        if (stream || spotify) {
+            int mode = stream ? com.best.deskclock.ringtone.StreamSound.afterAlarm(uri)
+                : com.best.deskclock.ringtone.SpotifySound.afterAlarm(this, uri);
             if (mode == 1) {
-                mSpotifyChoiceShowing = true;
+                mPlaybackChoiceShowing = true;
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.spotify_continue_question)
-                    .setNegativeButton(R.string.spotify_stop_music, (dialog, which) -> completeDismiss(false))
-                    .setPositiveButton(R.string.spotify_continue_music, (dialog, which) -> completeDismiss(true))
-                    .setOnCancelListener(dialog -> completeDismiss(false))
+                    .setTitle(stream ? R.string.stream_continue_question : R.string.spotify_continue_question)
+                    .setNegativeButton(stream ? R.string.stream_stop_playback : R.string.spotify_stop_music,
+                        (dialog, which) -> completeDismiss(false, stream))
+                    .setPositiveButton(R.string.spotify_continue_music, (dialog, which) -> completeDismiss(true, stream))
+                    .setOnCancelListener(dialog -> completeDismiss(false, stream))
                     .show();
                 return;
             }
-            completeDismiss(mode == 2);
-        } else completeDismiss(false);
+            completeDismiss(mode == 2, stream);
+        } else completeDismiss(false, false);
     }
 
-    private void completeDismiss(boolean continueSpotify) {
-        mSpotifyChoiceShowing = false;
+    private void completeDismiss(boolean continueListening, boolean stream) {
+        mPlaybackChoiceShowing = false;
         if (mIsActionPerformed || isFinishing() || isDestroyed()) return;
-        if (continueSpotify) com.best.deskclock.alarms.AlarmKlaxon.requestPreviewSpotifyContinuation(this);
+        if (continueListening) {
+            if (stream) com.best.deskclock.alarms.AlarmKlaxon.requestPreviewStreamContinuation(this);
+            else com.best.deskclock.alarms.AlarmKlaxon.requestPreviewSpotifyContinuation(this);
+        }
         mIsActionPerformed = true;
         stopSimulationAudio();
 
@@ -1451,3 +1460,4 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
 
 }
+

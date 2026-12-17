@@ -67,10 +67,22 @@ public final class AlarmKlaxon {
     }
 
     public static void requestStreamContinuation(long id) {
-        if (!canContinueStream(id)) return;
+        if (canContinueStream(id)) getInstance().handoffStream();
+    }
+
+    public static boolean canContinuePreviewStream(Object owner) {
         AlarmKlaxon k = getInstance();
-        StreamAlarmPlayer source = k.mStream;
-        k.mStream = null; // The media service owns the player; alarm cleanup must not release it.
+        return owner != null && k.mStarted && k.mPreviewOwner == owner
+            && k.mStream != null && k.mStream.canContinue();
+    }
+
+    public static void requestPreviewStreamContinuation(Object owner) {
+        if (canContinuePreviewStream(owner)) getInstance().handoffStream();
+    }
+
+    private void handoffStream() {
+        StreamAlarmPlayer source = mStream;
+        mStream = null; // The media service owns the player; alarm/preview cleanup must not release it.
         StreamPlaybackService.handoff(DeskClockApplication.getAppContext(), source);
     }
 

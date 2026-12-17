@@ -223,7 +223,11 @@ public final class StreamAlarmPlayer {
     }
 
     public boolean canContinue() {
-        return active && confirmed && !mediaMode && player != null && player.isPlaying();
+        // The user can dismiss a preview or alarm before the PCM watchdog confirms it,
+        // or during a temporary buffer refill. The player can still finish preparing as media.
+        if (!active || mediaMode || player == null || !player.getPlayWhenReady()) return false;
+        int state = player.getPlaybackState();
+        return state == Player.STATE_BUFFERING || state == Player.STATE_READY;
     }
 
     /** Transfer the existing player to ordinary media playback, without reopening its URL. */
