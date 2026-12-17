@@ -28,6 +28,7 @@ import androidx.loader.content.CursorLoader;
 
 import com.best.deskclock.R;
 import com.best.deskclock.ringtone.SpotifySound;
+import com.best.deskclock.ringtone.StreamSound;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.utils.AlarmUtils;
@@ -93,7 +94,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         TASK_NAME,
         TASK_URL,
         DISABLE_DND,
-        SPOTIFY_CONFIG
+        SPOTIFY_CONFIG,
+        STREAM_CONFIG
     };
     private static final String[] QUERY_ALARMS_WITH_INSTANCES_COLUMNS = {
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + _ID,
@@ -147,7 +149,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.CRESCENDO_DURATION,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.ALARM_VOLUME,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.TIMEZONE,
-        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + SPOTIFY_CONFIG
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + SPOTIFY_CONFIG,
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + STREAM_CONFIG
     };
     /**
      * These save calls to cursor.getColumnIndexOrThrow()
@@ -206,8 +209,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     public static final int INSTANCE_ALARM_VOLUME_INDEX = 49;
     public static final int INSTANCE_TIMEZONE_INDEX = 50;
 
-    private static final int COLUMN_COUNT = DISABLE_DND_INDEX + 2;
-    private static final int ALARM_JOIN_INSTANCE_COLUMN_COUNT = INSTANCE_TIMEZONE_INDEX + 2;
+    private static final int COLUMN_COUNT = DISABLE_DND_INDEX + 3;
+    private static final int ALARM_JOIN_INSTANCE_COLUMN_COUNT = INSTANCE_TIMEZONE_INDEX + 3;
     // Public fields
     public long id;
     public boolean enabled;
@@ -229,6 +232,12 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     @Nullable
     public Uri getRememberedSpotifyConfig() {
         return SpotifySound.isSpotify(alert) ? alert : spotifyConfig;
+    }
+    @Nullable public Uri streamConfig;
+
+    @Nullable
+    public Uri getRememberedStreamConfig() {
+        return StreamSound.isStream(alert) ? alert : streamConfig;
     }
     public boolean deleteAfterUse;
     public int autoSilenceDuration;
@@ -372,6 +381,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         this.taskUrl = original.taskUrl;
         this.disableDND = original.disableDND;
         this.spotifyConfig = original.getRememberedSpotifyConfig();
+        this.streamConfig = original.getRememberedStreamConfig();
     }
 
     public Alarm(@NonNull Cursor c) {
@@ -411,6 +421,12 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         if (spotifyIndex >= 0 && !c.isNull(spotifyIndex)) {
             Uri config = Uri.parse(c.getString(spotifyIndex));
             if (SpotifySound.isSpotify(config)) spotifyConfig = config;
+        }
+
+        int streamIndex = c.getColumnIndex(STREAM_CONFIG);
+        if (streamIndex >= 0 && !c.isNull(streamIndex)) {
+            Uri config = Uri.parse(c.getString(streamIndex));
+            if (StreamSound.isStream(config)) streamConfig = config;
         }
 
         if (c.getColumnCount() == ALARM_JOIN_INSTANCE_COLUMN_COUNT) {
@@ -460,6 +476,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         taskUrl = p.readString();
         disableDND = p.readInt() == 1;
         spotifyConfig = ParcelCompat.readParcelable(p, getClass().getClassLoader(), Uri.class);
+        streamConfig = ParcelCompat.readParcelable(p, getClass().getClassLoader(), Uri.class);
     }
 
     @NonNull
@@ -501,6 +518,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         values.put(DISABLE_DND, disableDND ? 1 : 0);
         Uri remembered = getRememberedSpotifyConfig();
         values.put(SPOTIFY_CONFIG, remembered == null ? null : remembered.toString());
+        Uri rememberedStream = getRememberedStreamConfig();
+        values.put(STREAM_CONFIG, rememberedStream == null ? null : rememberedStream.toString());
 
         if (alert == null) {
             // We want to put null, so default alarm changes
@@ -546,6 +565,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         p.writeString(taskUrl);
         p.writeInt(disableDND ? 1 : 0);
         p.writeParcelable(getRememberedSpotifyConfig(), flags);
+        p.writeParcelable(getRememberedStreamConfig(), flags);
     }
 
     public int describeContents() {
@@ -837,6 +857,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             || flash != other.flash
             || !Objects.equals(alert, other.alert)
             || !Objects.equals(getRememberedSpotifyConfig(), other.getRememberedSpotifyConfig())
+            || !Objects.equals(getRememberedStreamConfig(), other.getRememberedStreamConfig())
             || deleteAfterUse != other.deleteAfterUse
             || autoSilenceDuration != other.autoSilenceDuration
             || snoozeDuration != other.snoozeDuration

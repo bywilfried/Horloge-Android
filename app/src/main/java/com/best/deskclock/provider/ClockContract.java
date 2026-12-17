@@ -261,6 +261,7 @@ public final class ClockContract {
          */
         String DISABLE_DND = "disableDND";
         String SPOTIFY_CONFIG = "spotify_config";
+        String STREAM_CONFIG = "stream_config";
     }
 
     /**

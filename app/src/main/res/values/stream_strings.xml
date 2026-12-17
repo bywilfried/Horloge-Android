@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_source">Internet audio / radio</string>
+    <string name="stream_settings">Internet audio settings</string>
+    <string name="stream_url_hint">https://example.org/radio.mp3</string>
+    <string name="stream_invalid_url">Enter a valid direct HTTPS audio URL</string>
+    <string name="stream_fallback_note">Select a local sound as a fallback. If the stream fails or remains silent, the local sound will take over.</string>
+</resources>

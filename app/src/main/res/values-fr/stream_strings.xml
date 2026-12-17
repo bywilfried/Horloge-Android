@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_source">Flux audio Internet / webradio</string>
+    <string name="stream_settings">Paramètres du flux audio</string>
+    <string name="stream_url_hint">https://exemple.fr/radio.mp3</string>
+    <string name="stream_invalid_url">Saisissez une adresse HTTPS directe valide</string>
+    <string name="stream_fallback_note">Sélectionnez un son local de secours. Si le flux échoue ou reste silencieux, la sonnerie locale prendra le relais.</string>
+</resources>

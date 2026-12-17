@@ -462,7 +462,7 @@ public class RingtoneUtils {
         List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
         for (Alarm alarm : alarms) {
             if (alarm.alert != null) {
-                Uri local = com.best.deskclock.ringtone.SpotifySound.local(alarm.alert);
+                Uri local = com.best.deskclock.ringtone.StreamSound.local(com.best.deskclock.ringtone.SpotifySound.local(alarm.alert));
                 if (local == null) continue;
                 if (isRandomRingtone(local)) {
                     needsAllSystemRingtones = true;

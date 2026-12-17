@@ -31,7 +31,7 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
     static final String INSTANCES_TABLE_NAME = "alarm_instances";
     static final String CATEGORIES_TABLE_NAME = "alarm_categories";
 
-    private static final int DATABASE_VERSION = 33;
+    private static final int DATABASE_VERSION = 34;
     private static final int MINIMUM_SUPPORTED_VERSION = 15;
 
     public ClockDatabaseHelper(@Nullable Context context) {
@@ -81,7 +81,8 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
             ClockContract.AlarmsColumns.TASK_NAME + " TEXT NOT NULL DEFAULT '', " +
             ClockContract.AlarmsColumns.TASK_URL + " TEXT NOT NULL DEFAULT '', " +
             ClockContract.AlarmsColumns.DISABLE_DND + " INTEGER NOT NULL DEFAULT 0, " +
-            ClockContract.AlarmsColumns.SPOTIFY_CONFIG + " TEXT);");
+            ClockContract.AlarmsColumns.SPOTIFY_CONFIG + " TEXT, " +
+            ClockContract.AlarmsColumns.STREAM_CONFIG + " TEXT);");
 
         LogUtils.i("Alarms Table created");
     }
@@ -358,6 +359,10 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion >= 21 && oldVersion < 33) {
             db.execSQL("ALTER TABLE " + ALARMS_TABLE_NAME + " ADD COLUMN "
                 + ClockContract.AlarmsColumns.SPOTIFY_CONFIG + " TEXT;");
+        }
+        if (oldVersion >= 21 && oldVersion < 34) {
+            db.execSQL("ALTER TABLE " + ALARMS_TABLE_NAME + " ADD COLUMN "
+                + ClockContract.AlarmsColumns.STREAM_CONFIG + " TEXT;");
         }
     }
 

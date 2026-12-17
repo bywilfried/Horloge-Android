@@ -36,6 +36,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.ringtone.SpotifySound;
+import com.best.deskclock.ringtone.StreamSound;
 import com.best.deskclock.ringtone.SpotifyRemoteSettings;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
@@ -239,6 +240,9 @@ public class BackupAndRestoreManager {
             alarmObject.put("alert", alarm.alert);
             if (alarm.getRememberedSpotifyConfig() != null) {
                 alarmObject.put("spotifyConfig", alarm.getRememberedSpotifyConfig().toString());
+            }
+            if (alarm.getRememberedStreamConfig() != null) {
+                alarmObject.put("streamConfig", alarm.getRememberedStreamConfig().toString());
             }
             alarmObject.put("deleteAfterUse", alarm.deleteAfterUse);
             alarmObject.put("autoSilenceDuration", alarm.autoSilenceDuration);
@@ -694,6 +698,12 @@ public class BackupAndRestoreManager {
         if (SpotifySound.target(remembered) != null) {
             restoredAlarm.spotifyConfig = restoreSound(context, remembered, restoredRingtones, defaultSound, true, report, description);
         }
+        Uri rememberedStream = Uri.parse(alarmObject.optString("streamConfig", ""));
+        if (StreamSound.target(rememberedStream) != null) {
+            restoredAlarm.streamConfig = restoreSound(context, rememberedStream, restoredRingtones, defaultSound, true, report, description);
+        } else if (StreamSound.isStream(rememberedStream)) {
+            report.missingSound(description, "Internet");
+        }
         restoredAlarm.addAlarm(contentResolver);
         if (restoredAlarm.id < 0) throw new IllegalStateException("Failed to restore alarm");
 
@@ -716,13 +726,21 @@ public class BackupAndRestoreManager {
     private static Uri restoreSound(Context context, Uri original, Map<String, Uri> restoredRingtones,
                                     Uri fallback, boolean allowSilent, RestoreReport report, String description) {
         if (original == null) { report.missingSound(description, ""); return fallback; }
+        if (StreamSound.isStream(original)) {
+            String target = StreamSound.target(original);
+            if (target == null) { report.missingSound(description, "Internet"); return fallback; }
+            Uri storedLocal = StreamSound.local(original);
+            Uri local = (StreamSound.isStream(storedLocal) || SpotifySound.isSpotify(storedLocal)) ? fallback
+                : restoreSound(context, storedLocal, restoredRingtones, fallback, false, report, description);
+            return StreamSound.encode(target, local);
+        }
         if (SpotifySound.isSpotify(original)) {
             String target = SpotifySound.target(original);
             if (target == null) {
                 report.missingSound(description, "Spotify"); return fallback;
             }
             Uri storedLocal = SpotifySound.local(original);
-            Uri local = SpotifySound.isSpotify(storedLocal) ? fallback
+            Uri local = (SpotifySound.isSpotify(storedLocal) || StreamSound.isStream(storedLocal)) ? fallback
                 : restoreSound(context, storedLocal, restoredRingtones, fallback, false, report, description);
             return SpotifySound.encodeTarget(target, SpotifySound.shuffle(original), local,
                 SpotifySound.afterAlarm(context, original), SpotifySound.keepVolume(context, original));

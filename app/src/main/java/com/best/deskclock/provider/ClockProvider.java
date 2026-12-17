@@ -130,6 +130,8 @@ public class ClockProvider extends ContentProvider {
 
         sAlarmsWithInstancesProjection.put(ALARMS_TABLE_NAME + "." + AlarmsColumns.SPOTIFY_CONFIG,
             ALARMS_TABLE_NAME + "." + AlarmsColumns.SPOTIFY_CONFIG);
+        sAlarmsWithInstancesProjection.put(ALARMS_TABLE_NAME + "." + AlarmsColumns.STREAM_CONFIG,
+            ALARMS_TABLE_NAME + "." + AlarmsColumns.STREAM_CONFIG);
         sAlarmsWithInstancesProjection.put(INSTANCES_TABLE_NAME + "." + InstancesColumns.ALARM_STATE,
             INSTANCES_TABLE_NAME + "." + InstancesColumns.ALARM_STATE);
         sAlarmsWithInstancesProjection.put(INSTANCES_TABLE_NAME + "." + InstancesColumns._ID,

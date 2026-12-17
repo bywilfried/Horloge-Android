@@ -197,6 +197,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
                 Uri remembered = IntentCompat.getParcelableExtra(result.getData(), RingtonePickerActivity.EXTRA_REMEMBERED_SPOTIFY_URI, Uri.class);
                 if (remembered != null) mAlarm.spotifyConfig = remembered;
+                Uri rememberedStream = IntentCompat.getParcelableExtra(result.getData(), RingtonePickerActivity.EXTRA_REMEMBERED_STREAM_URI, Uri.class);
+                if (rememberedStream != null) mAlarm.streamConfig = rememberedStream;
                 mAlarm.alert = (uri != null) ? uri : RingtoneUtils.RINGTONE_SILENT;
 
                 bindRingtone();

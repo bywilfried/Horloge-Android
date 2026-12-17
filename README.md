@@ -39,11 +39,12 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
 - Gestion centralisée des autorisations nécessaires aux réveils.
 - Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
-- Diagnostics et export des journaux, y compris les événements Spotify.
+- Flux audio Internet et webradios via URL HTTPS directe, avec vérification du signal et sonnerie locale de secours.
+- Diagnostics et export des journaux, y compris les événements Spotify et les décisions de secours des flux.
 
 ### Sauvegarde et restauration
 
-Le ZIP de sauvegarde contient les réglages, les réveils et leurs liens Spotify (playlist, album ou chanson), les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles dans cette version. Les liens vers un album ou une chanson nécessitent une version qui prend en charge ces formats. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination. L'import continue si un fichier audio ou une image manque : une sonnerie de remplacement est utilisée si nécessaire et le rapport final liste les éléments concernés. En cas d'erreur fatale pendant l'import, l'application tente de rétablir les données locales précédentes à partir d'un instantané temporaire. Ce mécanisme ne protège pas contre un arrêt brutal du processus.
+Le ZIP de sauvegarde contient les réglages, les réveils et leurs liens Spotify (playlist, album ou chanson) et flux Internet, actifs ou mémorisés, les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles dans cette version. Les liens vers un album ou une chanson nécessitent une version qui prend en charge ces formats. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr (certaines URL de flux peuvent contenir des jetons d'accès). Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination. L'import continue si un fichier audio ou une image manque : une sonnerie de remplacement est utilisée si nécessaire et le rapport final liste les éléments concernés. En cas d'erreur fatale pendant l'import, l'application tente de rétablir les données locales précédentes à partir d'un instantané temporaire. Ce mécanisme ne protège pas contre un arrêt brutal du processus.
 
 ### Configurer Spotify
 
@@ -83,6 +84,16 @@ La page de gestion des autorisations donne également accès à la configuration
 **Sécurité du routage audio :** lorsque la lecture audio avancée est activée et que le réveil est réglé pour sonner sur le haut-parleur du téléphone (routage automatique vers les appareils externes désactivé), Horloge vérifie la présence d'une sortie audio externe (Bluetooth, casque filaire/jack ou USB compatible). Si une telle sortie est détectée avant ou pendant la lecture Spotify, Horloge abandonne la lecture Spotify au profit de la sonnerie locale de secours, afin de privilégier le haut-parleur du téléphone. Cette précaution évite de dépendre d'un casque ou d'une enceinte externe pour entendre le réveil.
 
 > Spotify est une fonctionnalité expérimentale. Le démarrage de la lecture dépend notamment de Spotify, de la connexion, de l'état du téléphone, des restrictions Android et du routage audio. Horloge prévoit une sonnerie locale de secours lorsque la lecture Spotify échoue. Certaines configurations audio peuvent privilégier directement cette sonnerie. Vérifier son fonctionnement avant de compter sur un réveil important, et prévoir un réveil indépendant si nécessaire.
+
+### Flux audio Internet et webradio
+
+Dans la sonnerie d'un réveil, choisir **Flux audio Internet / webradio**, puis saisir une adresse HTTPS directe vers un fichier ou un flux audio (par exemple MP3, AAC, OGG, ou HLS avec une URL `.m3u8`). Les pages web (YouTube, pages de stations), les liens HTTP non chiffrés et les fichiers de listes de stations M3U/PLS ne sont pas pris en charge. Aucun compte ni application tierce n'est nécessaire.
+
+- Sélectionner également une sonnerie locale de secours. Les liens Internet et Spotify restent mémorisés indépendamment, même lorsque la source choisie est locale.
+- Le lecteur surveille la progression de la sortie audio, le signal PCM décodé (seuil RMS approximatif de −60 dBFS), le volume et les périphériques audio, sans microphone. Les fichiers audio sont joués en boucle ; les webradios restent en direct.
+- La sonnerie locale prend définitivement le relais en cas d'erreur, après 15 secondes sans démarrage audible, après 5 secondes de blocage ou après 10 secondes de silence prolongé. Une modification ou incompatibilité du routage audio entraîne également le secours. Si la sortie externe est indisponible ou muette, le secours privilégie le haut-parleur. Le démarrage avant le premier déverrouillage utilise directement la sonnerie locale.
+- Le flux respecte le routage automatique lorsqu'il est activé dans la lecture avancée ; sinon, un périphérique externe connecté déclenche le secours pour privilégier le haut-parleur du téléphone. Le volume progressif reste disponible.
+- La détection du signal numérique ne peut pas garantir que le haut-parleur émet physiquement du son. Tester la configuration sur son propre appareil, écran verrouillé, avant de compter sur un réveil important.
 
 ### Autorisations et dépannage
 
@@ -153,11 +164,12 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with drag-and-drop reordering when manual sorting is enabled.
 - Centralized permission management.
 - Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
-- Diagnostic logs, including Spotify events.
+- Internet audio and web radio via direct HTTPS URLs, with signal checks and a local fallback ringtone.
+- Diagnostic logs, including Spotify events and stream fallback decisions.
 
 ### Backup and restore
 
-The backup ZIP includes settings, alarms and their Spotify links (playlist, album or track), timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable in this version. Album and track links require a version that supports these formats. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone. If audio or a picture is missing, the import continues, uses a fallback ringtone when needed, and lists affected items in a final report. If a fatal import error occurs, the app attempts to restore the previous local data from a temporary snapshot. This does not protect against abrupt process termination.
+The backup ZIP includes settings, alarms and their Spotify links (playlist, album or track) and Internet streams, whether active or remembered, timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable in this version. Album and track links require a version that supports these formats. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe (some stream URLs can contain access tokens). If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone. If audio or a picture is missing, the import continues, uses a fallback ringtone when needed, and lists affected items in a final report. If a fatal import error occurs, the app attempts to restore the previous local data from a temporary snapshot. This does not protect against abrupt process termination.
 
 ### Spotify setup
 
@@ -197,6 +209,16 @@ The permissions management page also provides access to Spotify setup and shows 
 **Audio routing safeguard:** when advanced audio playback is enabled and the alarm is configured to ring through the phone speaker (automatic routing to external devices disabled), Horloge checks for connected external audio outputs (Bluetooth, wired headphones/headset or compatible USB audio). If one is detected before or during Spotify playback, Horloge abandons Spotify playback and switches to the local fallback ringtone to prioritize the phone speaker. This safeguard avoids relying on headphones or an external speaker to hear the alarm.
 
 > Spotify support is experimental. Playback depends on Spotify, connectivity, phone state, Android restrictions and audio routing. Horloge is designed to use a local fallback ringtone if Spotify playback fails; some audio configurations may use the fallback immediately. Test it before relying on an important alarm and use an independent backup alarm when necessary.
+
+### Internet audio and web radio
+
+In an alarm's ringtone picker, select **Internet audio / radio** and enter a direct HTTPS audio file or stream URL (for example MP3, AAC, OGG, or HLS with an `.m3u8` URL). Web pages (YouTube or station websites), unencrypted HTTP links and M3U/PLS station directory files are not supported. No account or third-party application is required.
+
+- Also select a local fallback ringtone. Internet and Spotify links are remembered separately, even when a local sound is selected.
+- The player monitors audio output progression, decoded PCM signal (approximately −60 dBFS RMS threshold), volume and audio devices, without the microphone. Audio files are repeated; live radio stays live.
+- The local fallback permanently takes over on an error, after 15 seconds without audible startup, 5 seconds of stalled playback or 10 seconds of prolonged silence. A routing change or conflict also triggers fallback. If the external output is unavailable or muted, the fallback prioritizes the speaker. Before the first unlock, the local ringtone is used directly.
+- The stream uses automatic routing when enabled in advanced audio playback; otherwise a connected external device triggers the fallback to prioritize the phone speaker. Crescendo remains available.
+- Digital signal detection cannot prove that the speaker physically emits sound. Test on your own locked device before relying on an important alarm.
 
 ### Permissions and troubleshooting
 

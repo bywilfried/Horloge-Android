@@ -18,6 +18,9 @@ import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.ringtone.AsyncRingtonePlayer;
 import com.best.deskclock.ringtone.RingtonePlayer;
+import com.best.deskclock.ringtone.StreamAlarmPlayer;
+import com.best.deskclock.ringtone.StreamSound;
+import com.best.deskclock.ringtone.SpotifySound;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
@@ -31,6 +34,7 @@ public final class AlarmKlaxon {
     private static AlarmKlaxon sInstance;
 
     private com.best.deskclock.ringtone.SpotifyAlarmPlayer mSpotify;
+    private StreamAlarmPlayer mStream;
     private boolean mStarted = false;
     private static com.best.deskclock.ringtone.SpotifyAlarmPlayer pendingResume;
     public static boolean canResumeSpotify(com.best.deskclock.ringtone.SpotifyAlarmPlayer player) {
@@ -86,6 +90,7 @@ public final class AlarmKlaxon {
     private RingtonePlayer mRingtonePlayer;
     private Runnable mVibrationRunnable;
     private int mPreviousAlarmVolume = -1;
+    private Boolean mPreviousAlarmMuted;
 
     private AlarmKlaxon() {
     }
@@ -116,6 +121,10 @@ public final class AlarmKlaxon {
             instance.mSpotify.stop();
             instance.mSpotify = null;
         }
+        if (instance.mStream != null) {
+            instance.mStream.stop();
+            instance.mStream = null;
+        }
         if (instance.mVibrationRunnable != null) {
             AppExecutors.getMainThread().removeCallbacks(instance.mVibrationRunnable);
             instance.mVibrationRunnable = null;
@@ -143,7 +152,12 @@ public final class AlarmKlaxon {
                 }
 
 
+                if (instance.mPreviousAlarmMuted != null && audioManager.isStreamMute(AudioManager.STREAM_ALARM) != instance.mPreviousAlarmMuted) {
+                    audioManager.adjustStreamVolume(AudioManager.STREAM_ALARM,
+                        instance.mPreviousAlarmMuted ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
+                }
                 instance.mPreviousAlarmVolume = -1;
+                instance.mPreviousAlarmMuted = null;
             }
 
             final Vibrator vibrator = appContext.getSystemService(Vibrator.class);
@@ -179,6 +193,28 @@ public final class AlarmKlaxon {
             } else {
                 com.best.deskclock.ringtone.SpotifyDiagnostics.record(appContext, "Fallback: credential storage locked");
                 playLocal(config, alarmInstance, fallback);
+            }
+        } else if (StreamSound.isStream(sound)) {
+            android.net.Uri local = StreamSound.local(sound);
+            if (local == null || RingtoneUtils.RINGTONE_SILENT.equals(local)
+                || StreamSound.isStream(local) || SpotifySound.isSpotify(local))
+                local = RingtoneUtils.getFallbackRingtoneUri(appContext);
+            if (RingtoneUtils.isRandomRingtone(local)) local = RingtoneUtils.getRandomRingtoneUri();
+            else if (RingtoneUtils.isRandomCustomRingtone(local)) local = RingtoneUtils.getRandomCustomRingtoneUri();
+            final android.net.Uri fallback = local == null ? RingtoneUtils.getFallbackRingtoneUri(appContext) : local;
+            if (DeviceUtils.isUserUnlocked(appContext)) {
+                instance.mStream = new StreamAlarmPlayer(appContext, sound, config.ringtonePlayerConfig(),
+                    config.isAdvancedAudio && config.ringtonePlayerConfig().isAutoRoutingEnabled(),
+                    config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : -1,
+                    alarmInstance.mCrescendoDuration, source -> {
+                        if (instance.mStream != source || !instance.mStarted) return;
+                        instance.mStream = null;
+                        playStreamFallback(config, alarmInstance, fallback);
+                    });
+                instance.mStream.start();
+            } else {
+                LogUtils.i("Internet alarm: using local fallback before first unlock");
+                playStreamFallback(config, alarmInstance, fallback);
             }
         } else if (!isRingtoneSilent) {
             playLocal(config, alarmInstance, sound);
@@ -217,15 +253,41 @@ public final class AlarmKlaxon {
         instance.mStarted = true;
     }
 
+    private static void playStreamFallback(Config config, AlarmInstance alarmInstance, android.net.Uri local) {
+        Context context = DeskClockApplication.getAppContext();
+        if (DeviceUtils.isUserUnlocked(context)) {
+            AudioManager audio = context.getSystemService(AudioManager.class);
+            RingtonePlayer.Config routing = config.ringtonePlayerConfig();
+            boolean external = config.isAdvancedAudio && routing.isAutoRoutingEnabled()
+                && RingtoneUtils.hasExternalAudioDeviceConnected(context, true)
+                && audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
+                && !audio.isStreamMute(AudioManager.STREAM_MUSIC);
+            // Do not leave an Internet alarm dependent on a muted or unavailable external route.
+            RingtonePlayer.Config fallbackRouting = new RingtonePlayer.Config(external,
+                routing.shouldUseCustomMediaVolume(), routing.externalVolumePercentage());
+            config = new Config(true, config.isPerAlarmVolume(), config.vibrationDelay(),
+                config.isPerAlarmVibrationPattern(), config.globalVibrationPattern(), fallbackRouting);
+            AlarmKlaxon instance = getInstance();
+            if (instance.mRingtonePlayer != null) instance.mRingtonePlayer.stop();
+            instance.mRingtonePlayer = new RingtonePlayer(context, fallbackRouting);
+        }
+        playLocal(config, alarmInstance, local);
+    }
+
+    private static boolean isNetworkSound(android.net.Uri sound) {
+        return SpotifySound.isSpotify(sound) || StreamSound.isStream(sound);
+    }
+
     private static void playLocal(Config config, AlarmInstance alarmInstance, android.net.Uri localUri) {
         Context appContext = DeskClockApplication.getAppContext();
         AlarmKlaxon instance = getInstance();
             // Crescendo duration always in milliseconds
             final int crescendoDuration = (int) (alarmInstance.mCrescendoDuration * DateUtils.SECOND_IN_MILLIS);
             if (DeviceUtils.isUserUnlocked(appContext) && config.isAdvancedAudio) {
-                if (com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
+                if (isNetworkSound(alarmInstance.mRingtone)) {
                     AudioManager audioManager = appContext.getSystemService(AudioManager.class);
                     if (instance.mPreviousAlarmVolume == -1) instance.mPreviousAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+                    if (instance.mPreviousAlarmMuted == null) instance.mPreviousAlarmMuted = audioManager.isStreamMute(AudioManager.STREAM_ALARM);
                     int desired = config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : instance.mPreviousAlarmVolume;
                     audioManager.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, desired), 0);
                     if (audioManager.isStreamMute(AudioManager.STREAM_ALARM)) audioManager.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_UNMUTE, 0);
@@ -236,7 +298,7 @@ public final class AlarmKlaxon {
             } else {
                 LogUtils.v("AlarmKlaxon.start() with MediaPlayer");
 
-                if (config.isPerAlarmVolume || com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
+                if (config.isPerAlarmVolume || isNetworkSound(alarmInstance.mRingtone)) {
                     AudioManager audioManager = appContext.getSystemService(AudioManager.class);
 
                     if (instance.mPreviousAlarmVolume == -1) {
@@ -245,7 +307,8 @@ public final class AlarmKlaxon {
 
                     int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
                     int desiredVolume = config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : currentVolume;
-                    if (com.best.deskclock.ringtone.SpotifySound.isSpotify(alarmInstance.mRingtone)) {
+                    if (isNetworkSound(alarmInstance.mRingtone)) {
+                        if (instance.mPreviousAlarmMuted == null) instance.mPreviousAlarmMuted = audioManager.isStreamMute(AudioManager.STREAM_ALARM);
                         desiredVolume = Math.max(1, desiredVolume);
                         if (audioManager.isStreamMute(AudioManager.STREAM_ALARM)) audioManager.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_UNMUTE, 0);
                     }
@@ -269,6 +332,7 @@ public final class AlarmKlaxon {
     public static synchronized void releaseResources() {
         if (sInstance != null) {
             if (sInstance.mSpotify != null) { sInstance.mSpotify.stop(); sInstance.mSpotify = null; }
+            if (sInstance.mStream != null) { sInstance.mStream.stop(); sInstance.mStream = null; }
             if (sInstance.mAsyncRingtonePlayer != null) {
                 sInstance.mAsyncRingtonePlayer.shutdown();
                 sInstance.mAsyncRingtonePlayer = null;
