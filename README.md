@@ -2,7 +2,7 @@
 
 [Français](#français) | [English](#english) | [Screenshots / Captures d’écran](#screenshots--captures-décran)
 
-[Site web / Website](https://bywilfried.fr) · [GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
+[Site développeur / Developer website](https://apps.bywilfried.fr) · [GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
 
 ## Français
 
