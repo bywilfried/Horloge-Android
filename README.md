@@ -2,6 +2,8 @@
 
 [Français](#français) | [English](#english) | [Screenshots / Captures d’écran](#screenshots--captures-décran)
 
+[GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
+
 ## Français
 
 Horloge est une application Android de réveil et d'horloge personnalisable, basée sur le projet open source [Clock de BlackyHawky](https://github.com/BlackyHawky/Clock), lui-même issu d'AOSP Clock.
