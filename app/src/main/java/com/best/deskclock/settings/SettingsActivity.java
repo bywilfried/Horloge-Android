@@ -186,29 +186,21 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
                 AppExecutors.getDiskIO().execute(() -> {
                     try {
-                        restorePreferences(appContext, uri);
+                        RestoreReport report = restorePreferences(appContext, uri);
 
                         AppExecutors.getMainThread().post(() -> {
                             applySettingsAfterRestore(appContext);
-
-                            BackupAndRestoreManager.appNeedsRestart = true;
-
-                            if (isAdded() && getActivity() != null && !getActivity().isFinishing()) {
-                                mRestartDialog = restartAppDialog(appContext, false);
-                                mRestartDialog.show();
+                            if (report.hasWarnings() && isAdded() && getActivity() != null && !getActivity().isFinishing()) {
+                                new AlertDialog.Builder(requireContext())
+                                    .setTitle(R.string.restore_completed_with_warnings)
+                                    .setMessage(getString(R.string.restore_warnings_summary, report.size()) + "\n\n" + report.message())
+                                    .setCancelable(false)
+                                    .setPositiveButton(android.R.string.ok, (dialog, which) -> finishRestore(appContext, prefs))
+                                    .show();
                             } else {
-                                // If the user has left the screen, clear the notifications and force a restart without the dialog.
-                                NotificationUtils.clearAllNotifications(appContext);
-
-                                Utils.applyAppLanguage(SettingsDAO.getLanguageCode(prefs), false);
-
-                                Intent restartIntent = new Intent(appContext, DeskClock.class);
-                                restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                restartIntent.putExtra(EXTRA_UPDATE_WIDGETS, true);
-                                restartIntent.putExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS, true);
-
-                                appContext.startActivity(restartIntent);
-                                Runtime.getRuntime().exit(0);
+                                if (report.hasWarnings()) CustomToast.show(appContext, style, font,
+                                    R.string.restore_completed_with_warnings);
+                                finishRestore(appContext, prefs);
                             }
                         });
                     } catch (Exception e) {
@@ -216,8 +208,23 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
                         AppExecutors.getMainThread().post(() -> {
                             BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = false;
-
-                            CustomToast.show(appContext, style, font, R.string.toast_message_restore_error);
+                            if (e instanceof RestoreFailure failure && failure.rolledBack) {
+                                applySettingsAfterRestore(appContext);
+                                if (isAdded() && getActivity() != null && !getActivity().isFinishing()) {
+                                    new AlertDialog.Builder(requireContext())
+                                        .setTitle(R.string.restore_rolled_back_title)
+                                        .setMessage(R.string.restore_rolled_back_message)
+                                        .setCancelable(false)
+                                        .setPositiveButton(android.R.string.ok, (dialog, which) -> finishRestore(appContext, prefs))
+                                        .show();
+                                } else {
+                                    CustomToast.show(appContext, style, font, R.string.restore_rolled_back_title);
+                                    finishRestore(appContext, prefs);
+                                }
+                            } else {
+                                int message = e instanceof RestoreFailure ? R.string.restore_rollback_failed : R.string.toast_message_restore_error;
+                                CustomToast.show(appContext, style, font, message);
+                            }
                         });
                     }
                 });
@@ -504,7 +511,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         }
 
         /** Stage and validate the entire ZIP before deleting any existing media or preferences. */
-        private void restorePreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
+        private RestoreReport restorePreferences(@NonNull Context context, @NonNull Uri uri) throws IOException, JSONException {
+            RestoreReport report = new RestoreReport(context);
+            RestoreSnapshot snapshot = null;
+            boolean preserveSnapshot = false;
             File stage = File.createTempFile("clock_restore_", ".tmp", context.getCacheDir());
             if (!stage.delete() || !stage.mkdir()) throw new IOException("Cannot create restore directory");
             Set<String> names = new HashSet<>();
@@ -533,7 +543,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                                 output.write(buffer, 0, count);
                             }
                         }
-                        if (isCustomRingtoneEntry(name) && entryBytes == 0) throw new IOException("Empty ringtone file");
+                        if (!BACKUP_JSON_FILE_NAME.equals(name) && entryBytes == 0) {
+                            new File(stage, name).delete();
+                            report.missingFile(name);
+                        }
                         zip.closeEntry();
                     }
                 }
@@ -543,12 +556,14 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                     BackupAndRestoreManager.validateBackup(input, names);
                 }
 
+                // Capture exact live state before any import-side changes.
+                snapshot = new RestoreSnapshot(context, getPrefs(), new File(stage, "rollback"));
                 // Recreate audio in private, device-protected storage. New names avoid
                 // overwriting any audio still used by the current configuration.
                 Map<String, Uri> ringtoneFiles = new HashMap<>();
                 File safeFiles = Utils.getSafeStorageContext(context).getFilesDir();
                 for (String name : names) {
-                    if (isCustomRingtoneEntry(name)) {
+                    if (isCustomRingtoneEntry(name) && new File(stage, name).isFile()) {
                         File target = new File(safeFiles, "restored_" + UUID.randomUUID() + "_" + name);
                         copyFile(new File(stage, name), target);
                         ringtoneFiles.put(name, Uri.fromFile(target));
@@ -558,12 +573,12 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 wipeCustomMediaBeforeRestore(context);
                 // Install the media first so that alarms never reference a missing background.
                 for (String name : names) {
-                    if (!BACKUP_JSON_FILE_NAME.equals(name) && !isCustomRingtoneEntry(name)) {
+                    if (!BACKUP_JSON_FILE_NAME.equals(name) && !isCustomRingtoneEntry(name) && new File(stage, name).isFile()) {
                         restoreMediaFile(context, new File(stage, name));
                     }
                 }
                 try (InputStream input = new FileInputStream(json)) {
-                    BackupAndRestoreManager.readJson(context, getPrefs(), input, ringtoneFiles);
+                    BackupAndRestoreManager.readJson(context, getPrefs(), input, ringtoneFiles, report);
                 }
                 // Remove restored audio files that are no longer in the ringtone library.
                 Set<String> referencedFiles = new HashSet<>();
@@ -576,10 +591,55 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 if (oldAudio != null) for (File file : oldAudio) {
                     if (!referencedFiles.contains(file.getAbsolutePath())) FileUtils.clearFile(file.getAbsolutePath());
                 }
+                return report;
+            } catch (Exception failure) {
+                if (snapshot == null) {
+                    if (failure instanceof IOException io) throw io;
+                    if (failure instanceof JSONException json) throw json;
+                    throw new IOException("Cannot prepare restore", failure);
+                }
+                try {
+                    snapshot.rollback();
+                } catch (Exception rollbackError) {
+                    preserveSnapshot = true;
+                    failure.addSuppressed(rollbackError);
+                    LogUtils.e("Restore rollback failed; media snapshot retained: " + stage, rollbackError);
+                    throw new RestoreFailure(failure, false);
+                }
+                throw new RestoreFailure(failure, true);
             } finally {
-                File[] files = stage.listFiles();
-                if (files != null) for (File file : files) file.delete();
-                stage.delete();
+                if (!preserveSnapshot) deleteTree(stage);
+            }
+        }
+
+        private static final class RestoreFailure extends IOException {
+            final boolean rolledBack;
+            RestoreFailure(Throwable error, boolean rolledBack) {
+                super("Restore failed", error);
+                this.rolledBack = rolledBack;
+            }
+        }
+
+        private void deleteTree(File file) {
+            File[] files = file.listFiles();
+            if (files != null) for (File child : files) deleteTree(child);
+            file.delete();
+        }
+
+        private void finishRestore(Context appContext, SharedPreferences prefs) {
+            BackupAndRestoreManager.appNeedsRestart = true;
+            if (isAdded() && getActivity() != null && !getActivity().isFinishing()) {
+                mRestartDialog = restartAppDialog(appContext, false);
+                mRestartDialog.show();
+            } else {
+                NotificationUtils.clearAllNotifications(appContext);
+                Utils.applyAppLanguage(SettingsDAO.getLanguageCode(prefs), false);
+                Intent restartIntent = new Intent(appContext, DeskClock.class);
+                restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                restartIntent.putExtra(EXTRA_UPDATE_WIDGETS, true);
+                restartIntent.putExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS, true);
+                appContext.startActivity(restartIntent);
+                Runtime.getRuntime().exit(0);
             }
         }
 

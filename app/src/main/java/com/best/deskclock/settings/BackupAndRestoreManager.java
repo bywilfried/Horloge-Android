@@ -163,6 +163,14 @@ public class BackupAndRestoreManager {
         jsonObject.put("String set settings", stringSets);
         jsonObject.put("Float settings", floats);
         jsonObject.put("Custom ringtones", customRingtones);
+        JSONArray mediaFiles = new JSONArray();
+        for (String key : new String[]{KEY_GENERAL_FONT, KEY_ALARM_FONT, KEY_ALARM_BACKGROUND_IMAGE,
+                KEY_TIMER_DURATION_FONT, KEY_TIMER_BACKGROUND_IMAGE, KEY_SW_FONT, KEY_DIGITAL_CLOCK_FONT,
+                KEY_SCREENSAVER_DIGITAL_CLOCK_FONT, KEY_SCREENSAVER_BACKGROUND_IMAGE}) {
+            String path = prefs.getString(key, null);
+            if (!TextUtils.isEmpty(path)) mediaFiles.put(new File(path).getName());
+        }
+        jsonObject.put("Media files", mediaFiles);
         JSONObject spotify = new JSONObject();
         spotify.put("clientId", SpotifyRemoteSettings.clientId(context));
         spotify.put("afterAlarm", SpotifyRemoteSettings.afterAlarm(context));
@@ -311,7 +319,7 @@ public class BackupAndRestoreManager {
      * Read and apply values to restore in SharedPreferences.
      */
     @SuppressLint("ApplySharedPref")
-    public static void readJson(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull InputStream inputStream, @NonNull Map<String, Uri> ringtoneFiles)
+    public static void readJson(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull InputStream inputStream, @NonNull Map<String, Uri> ringtoneFiles, @NonNull RestoreReport report)
         throws IOException, JSONException {
 
         SharedPreferences.Editor editor = prefs.edit();
@@ -345,6 +353,12 @@ public class BackupAndRestoreManager {
         }
 
         JSONObject jsonObject = readBackupJson(inputStream);
+        JSONArray expectedMedia = jsonObject.optJSONArray("Media files");
+        if (expectedMedia != null) for (int i = 0; i < expectedMedia.length(); i++) {
+            String name = expectedMedia.getString(i);
+            File file = new File(Utils.getSafeStorageContext(context).getFilesDir(), name);
+            if (!file.isFile() || file.length() == 0) report.missingFile(name);
+        }
         Map<String, Uri> restoredRingtones = new HashMap<>();
         if (jsonObject.has("Custom ringtones")) {
             for (String id : prefs.getStringSet(RINGTONE_IDS, Collections.emptySet())) {
@@ -357,7 +371,10 @@ public class BackupAndRestoreManager {
                 JSONObject item = custom.getJSONObject(i);
                 long id = item.getLong("id");
                 Uri restored = ringtoneFiles.get(item.getString("file"));
-                if (restored == null) throw new JSONException("Missing custom ringtone file");
+                if (restored == null || !RingtoneUtils.isRingtoneUriReadable(context, restored)) {
+                    report.missingFile(item.getString("title"));
+                    continue;
+                }
                 String key = Long.toString(id);
                 ids.add(key);
                 next = Math.max(next, id + 1);
@@ -371,7 +388,7 @@ public class BackupAndRestoreManager {
             // Legacy backups did not contain custom audio files. Keep the existing library.
             for (String id : prefs.getStringSet(RINGTONE_IDS, Collections.emptySet())) {
                 String value = prefs.getString(RINGTONE_URI + id, null);
-                if (value != null) restoredRingtones.put(value, Uri.parse(value));
+                if (value != null && RingtoneUtils.isRingtoneUriReadable(context, Uri.parse(value))) restoredRingtones.put(value, Uri.parse(value));
             }
         }
 
@@ -411,7 +428,10 @@ public class BackupAndRestoreManager {
                 Uri fallback = KEY_DEFAULT_ALARM_RINGTONE.equals(key)
                     ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                     : RingtoneUtils.getResourceUri(context, R.raw.timer_expire);
-                editor.putString(key, restoreSound(context, Uri.parse(value), restoredRingtones, fallback, true).toString());
+                String title = KEY_DEFAULT_ALARM_RINGTONE.equals(key) ? context.getString(R.string.restore_default_alarm_sound)
+                    : KEY_TIMER_RINGTONE.equals(key) ? context.getString(R.string.restore_default_timer_sound)
+                    : context.getString(R.string.restore_timer_sound, strings.optString(LABEL + key.substring(TIMER_RINGTONE.length()), key.substring(TIMER_RINGTONE.length())));
+                editor.putString(key, restoreSound(context, Uri.parse(value), restoredRingtones, fallback, true, report, title).toString());
             } else if (!key.equals("spotify_client")) {
                 editor.putString(key, value);
             }
@@ -489,7 +509,7 @@ public class BackupAndRestoreManager {
             editor.remove(TIMER_CATEGORY_IDS);
         }
 
-        editor.commit();
+        if (!editor.commit()) throw new IOException("Could not save restored preferences");
 
         final ContentResolver contentResolver = context.getContentResolver();
         // Clear the alarm list before restoring to avoid adding duplicates
@@ -546,7 +566,7 @@ public class BackupAndRestoreManager {
             JSONArray alarmsArray = jsonObject.getJSONArray("Alarms");
             for (int i = 0; i < alarmsArray.length(); i++) {
                 JSONObject alarmObject = alarmsArray.getJSONObject(i);
-                restoreAlarm(context, prefs, contentResolver, alarmObject, false, categoryIdMapping, restoredRingtones);
+                restoreAlarm(context, prefs, contentResolver, alarmObject, false, categoryIdMapping, restoredRingtones, report);
             }
         }
 
@@ -554,7 +574,7 @@ public class BackupAndRestoreManager {
             JSONArray alarmsWithDateArray = jsonObject.getJSONArray("Alarms with specified date");
             for (int i = 0; i < alarmsWithDateArray.length(); i++) {
                 JSONObject alarmObject = alarmsWithDateArray.getJSONObject(i);
-                restoreAlarm(context, prefs, contentResolver, alarmObject, true, categoryIdMapping, restoredRingtones);
+                restoreAlarm(context, prefs, contentResolver, alarmObject, true, categoryIdMapping, restoredRingtones, report);
             }
         }
 
@@ -570,7 +590,7 @@ public class BackupAndRestoreManager {
      */
     private static void restoreAlarm(@NonNull Context context, @NonNull SharedPreferences prefs, @NonNull ContentResolver contentResolver,
                                      @NonNull JSONObject alarmObject, boolean hasSpecifiedDate,
-                                     @NonNull Map<Long, Long> categoryIdMapping, @NonNull Map<String, Uri> restoredRingtones) throws JSONException {
+                                     @NonNull Map<Long, Long> categoryIdMapping, @NonNull Map<String, Uri> restoredRingtones, @NonNull RestoreReport report) throws JSONException {
 
         AudioManager audioManager = context.getApplicationContext().getSystemService(AudioManager.class);
 
@@ -632,7 +652,9 @@ public class BackupAndRestoreManager {
         if (!TextUtils.isEmpty(oldBackgroundImage)) {
             String fileName = new File(oldBackgroundImage).getName();
             final Context safeContext = Utils.getSafeStorageContext(context);
-            newBackgroundImage = new File(safeContext.getFilesDir(), fileName).getAbsolutePath();
+            File background = new File(safeContext.getFilesDir(), fileName);
+            if (background.isFile() && background.length() > 0) newBackgroundImage = background.getAbsolutePath();
+            else report.missingFile(fileName);
         }
 
         // If the pause is in the past during a restore, remove it.
@@ -642,7 +664,9 @@ public class BackupAndRestoreManager {
         }
 
         Uri defaultSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        String alarmRingtone = restoreSound(context, Uri.parse(alert), restoredRingtones, defaultSound, true).toString();
+        String description = context.getString(R.string.restore_alarm_sound, TextUtils.isEmpty(label)
+            ? String.format(Locale.getDefault(), "%02d:%02d", hour, minutes) : label + " " + String.format(Locale.getDefault(), "%02d:%02d", hour, minutes));
+        String alarmRingtone = restoreSound(context, Uri.parse(alert), restoredRingtones, defaultSound, true, report, description).toString();
 
         Alarm restoredAlarm;
 
@@ -669,13 +693,15 @@ public class BackupAndRestoreManager {
         Uri remembered = Uri.parse(alarmObject.optString("spotifyConfig", ""));
         if (SpotifySound.isSpotify(remembered) && remembered.getLastPathSegment() != null
             && remembered.getLastPathSegment().matches("[A-Za-z0-9]{22}")) {
-            restoredAlarm.spotifyConfig = restoreSound(context, remembered, restoredRingtones, defaultSound, true);
+            restoredAlarm.spotifyConfig = restoreSound(context, remembered, restoredRingtones, defaultSound, true, report, description);
         }
         restoredAlarm.addAlarm(contentResolver);
+        if (restoredAlarm.id < 0) throw new IllegalStateException("Failed to restore alarm");
 
         if (restoredAlarm.enabled) {
             AlarmInstance alarmInstance = restoredAlarm.createInstanceAfter(Calendar.getInstance(restoredAlarm.getTimeZone()));
             alarmInstance.addInstance(contentResolver);
+            if (alarmInstance.mId < 0) throw new IllegalStateException("Failed to restore alarm instance");
             AlarmStateManager.registerInstance(context, prefs, alarmInstance, false);
             LogUtils.i("BackupAndRestoreManager scheduled alarm instance: %s", alarmInstance);
         }
@@ -689,24 +715,31 @@ public class BackupAndRestoreManager {
     }
 
     private static Uri restoreSound(Context context, Uri original, Map<String, Uri> restoredRingtones,
-                                    Uri fallback, boolean allowSilent) {
-        if (original == null) return fallback;
+                                    Uri fallback, boolean allowSilent, RestoreReport report, String description) {
+        if (original == null) { report.missingSound(description, ""); return fallback; }
         if (SpotifySound.isSpotify(original)) {
             String playlist = original.getLastPathSegment();
-            if (playlist == null || !playlist.matches("[A-Za-z0-9]{22}")) return fallback;
+            if (playlist == null || !playlist.matches("[A-Za-z0-9]{22}")) {
+                report.missingSound(description, "Spotify"); return fallback;
+            }
             Uri storedLocal = SpotifySound.local(original);
             Uri local = SpotifySound.isSpotify(storedLocal) ? fallback
-                : restoreSound(context, storedLocal, restoredRingtones, fallback, false);
+                : restoreSound(context, storedLocal, restoredRingtones, fallback, false, report, description);
             return SpotifySound.encode(playlist, SpotifySound.shuffle(original), local,
                 SpotifySound.afterAlarm(context, original), SpotifySound.keepVolume(context, original));
         }
         if (RingtoneUtils.RINGTONE_SILENT.equals(original)) return allowSilent ? original : fallback;
-        if (RingtoneUtils.isRandomRingtone(original) || RingtoneUtils.isRandomCustomRingtone(original)) return original;
+        if (RingtoneUtils.isRandomRingtone(original)) return original;
+        if (RingtoneUtils.isRandomCustomRingtone(original)) {
+            if (!restoredRingtones.isEmpty()) return original;
+            report.missingSound(description, original.toString()); return fallback;
+        }
         Uri mapped = restoredRingtones.get(original.toString());
         if (mapped != null && RingtoneUtils.isRingtoneUriReadable(context, mapped)) return mapped;
         if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(original)) return original;
         if ((RingtoneUtils.isSystemRingtone(original) || ContentResolver.SCHEME_ANDROID_RESOURCE.equals(original.getScheme()))
             && RingtoneUtils.isRingtoneUriReadable(context, original)) return original;
+        report.missingSound(description, original.toString());
         return fallback;
     }
 
@@ -771,6 +804,14 @@ public class BackupAndRestoreManager {
             if (mode < 0 || mode > 2) throw new JSONException("Invalid Spotify playback mode");
             spotify.getBoolean("keepVolume");
         }
+        if (json.has("Media files")) {
+            JSONArray media = json.getJSONArray("Media files");
+            for (int i = 0; i < media.length(); i++) {
+                String name = media.getString(i);
+                if (name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
+                    throw new JSONException("Invalid media filename");
+            }
+        }
         if (json.has("Custom ringtones")) {
             JSONArray custom = json.getJSONArray("Custom ringtones");
             Set<Long> ids = new HashSet<>();
@@ -780,8 +821,8 @@ public class BackupAndRestoreManager {
                 long id = item.getLong("id");
                 String file = item.getString("file");
                 if (id < 0 || id == Long.MAX_VALUE || !ids.add(id) || !files.add(file)
-                    || !file.equals("custom_ringtone_" + id + ".audio") || !archiveNames.contains(file))
-                    throw new JSONException("Invalid or missing ringtone entry");
+                    || !file.equals("custom_ringtone_" + id + ".audio"))
+                    throw new JSONException("Invalid ringtone entry");
                 item.getString("uri"); item.getString("title");
             }
         }

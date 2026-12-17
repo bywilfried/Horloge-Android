@@ -46,12 +46,13 @@ public final class SpotifyRemoteSettings {
     }
     /** Restore portable settings only. Authorization must be validated on the restored device. */
     public static void restoreBackupSettings(Context c, String id, int afterAlarm, boolean keepVolume) {
-        c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit()
+        boolean saved = c.getSharedPreferences("spotify_remote", Context.MODE_PRIVATE).edit()
             .putString("client_id", id)
             .putInt("after_alarm", afterAlarm)
             .putBoolean("keep_volume", keepVolume)
             .remove("validated_client_id")
             .commit();
+        if (!saved) throw new IllegalStateException("Could not save Spotify preferences");
     }
     public static void connect(android.app.Activity activity, java.util.function.Consumer<String> result) {
         String value = clientId(activity);

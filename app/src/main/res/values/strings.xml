@@ -1715,4 +1715,16 @@
     <string name="timer_display_normal">Normal</string>
     <string name="timer_display_compact">Compact</string>
     <string name="timer_display_grid">Compact grid</string>
+    <string name="restore_completed_with_warnings">Restore completed with warnings</string>
+    <string name="restore_warnings_summary">%1$d issue(s) found. The remaining data was imported successfully.</string>
+    <string name="restore_file_missing">Missing file: %1$s. Not imported.</string>
+    <string name="restore_sound_missing">%1$s: sound unavailable (%2$s). The default sound will be used.</string>
+    <string name="restore_unknown_sound">unknown sound</string>
+    <string name="restore_default_alarm_sound">Default alarm sound</string>
+    <string name="restore_default_timer_sound">Default timer sound</string>
+    <string name="restore_timer_sound">Timer %1$s</string>
+    <string name="restore_alarm_sound">Alarm %1$s</string>
+    <string name="restore_rolled_back_title">Import cancelled — previous data restored</string>
+    <string name="restore_rolled_back_message">A fatal error interrupted the import. Your previous settings and alarms have been restored.</string>
+    <string name="restore_rollback_failed">Import failed and rollback could not finish. Check the diagnostic logs.</string>
 </resources>

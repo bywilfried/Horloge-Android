@@ -43,7 +43,7 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 
 ### Sauvegarde et restauration
 
-Le ZIP de sauvegarde contient les réglages, les réveils et leurs playlists, les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination.
+Le ZIP de sauvegarde contient les réglages, les réveils et leurs playlists, les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination. L'import continue si un fichier audio ou une image manque : une sonnerie de remplacement est utilisée si nécessaire et le rapport final liste les éléments concernés. En cas d'erreur fatale pendant l'import, l'application tente de rétablir les données locales précédentes à partir d'un instantané temporaire. Ce mécanisme ne protège pas contre un arrêt brutal du processus.
 
 ### Configurer Spotify
 
@@ -157,7 +157,7 @@ Both variants can coexist. Updating requires the same application ID and signing
 
 ### Backup and restore
 
-The backup ZIP includes settings, alarms and their playlists, timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone.
+The backup ZIP includes settings, alarms and their playlists, timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone. If audio or a picture is missing, the import continues, uses a fallback ringtone when needed, and lists affected items in a final report. If a fatal import error occurs, the app attempts to restore the previous local data from a temporary snapshot. This does not protect against abrupt process termination.
 
 ### Spotify setup
 

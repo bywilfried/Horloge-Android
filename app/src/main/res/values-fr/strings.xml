@@ -792,4 +792,16 @@
     <string name="timer_display_normal">Normal</string>
     <string name="timer_display_compact">Compact</string>
     <string name="timer_display_grid">Grille compacte</string>
+    <string name="restore_completed_with_warnings">Import terminé avec des avertissements</string>
+    <string name="restore_warnings_summary">%1$d problème(s) détecté(s). Le reste des données a été importé.</string>
+    <string name="restore_file_missing">Fichier manquant : %1$s. Non importé.</string>
+    <string name="restore_sound_missing">%1$s : son indisponible (%2$s). Le son par défaut sera utilisé.</string>
+    <string name="restore_unknown_sound">son inconnu</string>
+    <string name="restore_default_alarm_sound">Sonnerie de réveil par défaut</string>
+    <string name="restore_default_timer_sound">Sonnerie de minuteur par défaut</string>
+    <string name="restore_timer_sound">Minuteur %1$s</string>
+    <string name="restore_alarm_sound">Réveil %1$s</string>
+    <string name="restore_rolled_back_title">Import annulé — données précédentes rétablies</string>
+    <string name="restore_rolled_back_message">Une erreur critique a interrompu l’import. Vos réglages et réveils précédents ont été rétablis.</string>
+    <string name="restore_rollback_failed">L’import a échoué et le retour arrière a échoué. Consultez les journaux de diagnostic.</string>
 </resources>
