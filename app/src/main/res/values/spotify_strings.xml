@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spotify_local_sound">Local sound</string>
-    <string name="spotify_settings">Spotify settings · Playlist / Shuffle</string>
+    <string name="spotify_settings">Spotify settings · Link and playback</string>
     <string name="spotify_shuffle">Shuffle</string>
     <string name="spotify_fallback">The selected local sound is used if Spotify fails.</string>
     <string name="spotify_remote_config">Spotify App Remote configuration</string>
-    <string name="spotify_invalid_playlist">Invalid Spotify playlist link</string>
+    <string name="spotify_invalid_content">Invalid Spotify link (playlist, album or track)</string>
+    <string name="spotify_content_hint">Spotify playlist, album or track link</string>
+    <string name="spotify_track_repeat_note">The track starts from the beginning and repeats until the alarm is dismissed.</string>
     <string name="spotify_copied">Copied</string>
     <string name="spotify_package">Package</string>
     <string name="spotify_redirect">Redirect URI</string>

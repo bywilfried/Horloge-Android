@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spotify_local_sound">Son local</string>
-    <string name="spotify_settings">Paramètres Spotify · Playlist / Lecture aléatoire</string>
+    <string name="spotify_settings">Paramètres Spotify · Lien et lecture</string>
     <string name="spotify_shuffle">Lecture aléatoire</string>
     <string name="spotify_fallback">Le son local sélectionné est utilisé si Spotify ne fonctionne pas.</string>
     <string name="spotify_remote_config">Configuration de Spotify App Remote</string>
-    <string name="spotify_invalid_playlist">Lien de playlist Spotify invalide</string>
+    <string name="spotify_invalid_content">Lien Spotify invalide (playlist, album ou chanson)</string>
+    <string name="spotify_content_hint">Lien Spotify : playlist, album ou chanson</string>
+    <string name="spotify_track_repeat_note">La chanson démarre du début et se répète tant que le réveil sonne.</string>
     <string name="spotify_copied">Copié</string>
     <string name="spotify_package">Nom du package</string>
     <string name="spotify_redirect">URI de redirection</string>

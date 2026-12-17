@@ -36,6 +36,11 @@ public final class AlarmKlaxon {
     public static boolean canResumeSpotify(com.best.deskclock.ringtone.SpotifyAlarmPlayer player) {
         return pendingResume == player && !getInstance().mStarted;
     }
+    /** Do not let a stopped alarm modify playback options of a newer Spotify alarm. */
+    public static boolean canRestoreSpotifyOptions(com.best.deskclock.ringtone.SpotifyAlarmPlayer player) {
+        com.best.deskclock.ringtone.SpotifyAlarmPlayer current = getInstance().mSpotify;
+        return current == null || current == player;
+    }
     public static boolean canContinueSpotify(long id) {
         AlarmKlaxon k = getInstance();
         return k.mPreviewOwner == null && k.mPlayingInstanceId == id && k.mSpotify != null && k.mSpotify.canContinue();

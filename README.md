@@ -38,12 +38,12 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec réorganisation par glisser-déposer en mode de tri manuel.
 - Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
 - Gestion centralisée des autorisations nécessaires aux réveils.
-- Spotify : playlists par réveil, lecture aléatoire, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
+- Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
 - Diagnostics et export des journaux, y compris les événements Spotify.
 
 ### Sauvegarde et restauration
 
-Le ZIP de sauvegarde contient les réglages, les réveils et leurs playlists, les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination. L'import continue si un fichier audio ou une image manque : une sonnerie de remplacement est utilisée si nécessaire et le rapport final liste les éléments concernés. En cas d'erreur fatale pendant l'import, l'application tente de rétablir les données locales précédentes à partir d'un instantané temporaire. Ce mécanisme ne protège pas contre un arrêt brutal du processus.
+Le ZIP de sauvegarde contient les réglages, les réveils et leurs liens Spotify (playlist, album ou chanson), les minuteurs (restaurés à zéro), les polices et images personnalisées, les fichiers de sonneries personnalisées accessibles et le Client ID Spotify. Les anciennes sauvegardes restent lisibles dans cette version. Les liens vers un album ou une chanson nécessitent une version qui prend en charge ces formats. Les autorisations Android et la validation de la connexion Spotify doivent être configurées à nouveau sur le nouvel appareil. Le ZIP n'est pas chiffré : conserver ce fichier personnel en lieu sûr. Si une sonnerie personnalisée n'est plus accessible, il faut la réparer ou la retirer avant de créer une sauvegarde complète. Les sons système peuvent être remplacés par un son disponible sur le téléphone de destination. L'import continue si un fichier audio ou une image manque : une sonnerie de remplacement est utilisée si nécessaire et le rapport final liste les éléments concernés. En cas d'erreur fatale pendant l'import, l'application tente de rétablir les données locales précédentes à partir d'un instantané temporaire. Ce mécanisme ne protège pas contre un arrêt brutal du processus.
 
 ### Configurer Spotify
 
@@ -72,9 +72,9 @@ Documentation officielle : [configuration du SDK Android](https://developer.spot
 
 #### Utiliser Spotify pour un réveil
 
-1. Dans Spotify, partager une playlist et copier son lien.
-2. Dans Horloge, modifier la sonnerie du réveil et choisir Spotify, puis renseigner la playlist.
-3. Configurer la lecture aléatoire si souhaité et conserver une sonnerie locale de secours.
+1. Dans Spotify, partager une playlist, un album ou une chanson et copier son lien direct (`https://open.spotify.com/playlist/…`, `/album/…` ou `/track/…`). Les URI `spotify:playlist:…`, `spotify:album:…` et `spotify:track:…` sont également acceptées.
+2. Dans Horloge, modifier la sonnerie du réveil et choisir Spotify, puis renseigner le lien Spotify.
+3. Configurer la lecture aléatoire pour une playlist ou un album si souhaité. Pour une chanson, cette option est désactivée : le titre redémarre du début et se répète pendant le réveil. Conserver une sonnerie locale de secours.
 4. Tester un réveil quelques minutes à l'avance, téléphone verrouillé, avec le volume et les périphériques audio habituels.
 
 La page de gestion des autorisations donne également accès à la configuration et indique si une connexion Spotify a déjà été validée. Ce statut ne garantit pas que Spotify sera joignable au déclenchement du réveil.
@@ -118,7 +118,7 @@ Indiquer la version et le numéro de build (pour DEV), le modèle du téléphone
 
 ### Contribuer
 
-Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 
@@ -152,12 +152,12 @@ Both variants can coexist. Updating requires the same application ID and signing
 - World clock, timer, stopwatch, quick settings tiles and backup/restore of settings, alarms, timers and custom ringtone files.
 - Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with drag-and-drop reordering when manual sorting is enabled.
 - Centralized permission management.
-- Spotify playlists per alarm, shuffle, local fallback ringtone and options for continued playback and volume after dismissal.
+- Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
 - Diagnostic logs, including Spotify events.
 
 ### Backup and restore
 
-The backup ZIP includes settings, alarms and their playlists, timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone. If audio or a picture is missing, the import continues, uses a fallback ringtone when needed, and lists affected items in a final report. If a fatal import error occurs, the app attempts to restore the previous local data from a temporary snapshot. This does not protect against abrupt process termination.
+The backup ZIP includes settings, alarms and their Spotify links (playlist, album or track), timers (restored to their reset state), custom fonts and images, readable custom ringtone files and the Spotify Client ID. Older backups remain readable in this version. Album and track links require a version that supports these formats. Android permissions and Spotify connection validation must be configured again on the destination device. The ZIP is not encrypted: keep this personal file somewhere safe. If a custom ringtone is no longer accessible, fix or remove it before making a complete backup. System ringtones may be replaced by an available sound on the destination phone. If audio or a picture is missing, the import continues, uses a fallback ringtone when needed, and lists affected items in a final report. If a fatal import error occurs, the app attempts to restore the previous local data from a temporary snapshot. This does not protect against abrupt process termination.
 
 ### Spotify setup
 
@@ -186,9 +186,9 @@ Official documentation: [Android SDK setup](https://developer.spotify.com/docume
 
 #### Set a Spotify alarm
 
-1. Copy a playlist's share link in Spotify.
-2. Edit an alarm's ringtone in Horloge, select Spotify and enter the playlist.
-3. Set shuffle if desired and retain a local fallback ringtone.
+1. Copy a playlist, album or track's direct share link in Spotify (`https://open.spotify.com/playlist/…`, `/album/…` or `/track/…`). Spotify URIs (`spotify:playlist:…`, `spotify:album:…`, `spotify:track:…`) are also accepted.
+2. Edit an alarm's ringtone in Horloge, select Spotify and enter the Spotify link.
+3. Set shuffle for playlists or albums if desired. For a single track, shuffle is disabled: the track starts from the beginning and repeats during the alarm. Retain a local fallback ringtone.
 4. Test an alarm a few minutes ahead with your phone locked, using your usual volume and audio devices.
 
 The permissions management page also provides access to Spotify setup and shows whether a connection was previously validated. It does not guarantee that Spotify is currently reachable.
@@ -232,7 +232,7 @@ Include the app version and build number (for DEV), phone model, Android version
 
 ### Contributing
 
-Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 

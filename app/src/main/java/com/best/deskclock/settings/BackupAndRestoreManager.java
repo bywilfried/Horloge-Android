@@ -691,8 +691,7 @@ public class BackupAndRestoreManager {
             blurIntensity, mathHardnessLevel, lock, timeZone, categoryIds, taskName, taskUrl, disableDND);
 
         Uri remembered = Uri.parse(alarmObject.optString("spotifyConfig", ""));
-        if (SpotifySound.isSpotify(remembered) && remembered.getLastPathSegment() != null
-            && remembered.getLastPathSegment().matches("[A-Za-z0-9]{22}")) {
+        if (SpotifySound.target(remembered) != null) {
             restoredAlarm.spotifyConfig = restoreSound(context, remembered, restoredRingtones, defaultSound, true, report, description);
         }
         restoredAlarm.addAlarm(contentResolver);
@@ -718,14 +717,14 @@ public class BackupAndRestoreManager {
                                     Uri fallback, boolean allowSilent, RestoreReport report, String description) {
         if (original == null) { report.missingSound(description, ""); return fallback; }
         if (SpotifySound.isSpotify(original)) {
-            String playlist = original.getLastPathSegment();
-            if (playlist == null || !playlist.matches("[A-Za-z0-9]{22}")) {
+            String target = SpotifySound.target(original);
+            if (target == null) {
                 report.missingSound(description, "Spotify"); return fallback;
             }
             Uri storedLocal = SpotifySound.local(original);
             Uri local = SpotifySound.isSpotify(storedLocal) ? fallback
                 : restoreSound(context, storedLocal, restoredRingtones, fallback, false, report, description);
-            return SpotifySound.encode(playlist, SpotifySound.shuffle(original), local,
+            return SpotifySound.encodeTarget(target, SpotifySound.shuffle(original), local,
                 SpotifySound.afterAlarm(context, original), SpotifySound.keepVolume(context, original));
         }
         if (RingtoneUtils.RINGTONE_SILENT.equals(original)) return allowSilent ? original : fallback;

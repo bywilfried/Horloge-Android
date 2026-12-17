@@ -150,7 +150,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     private boolean mIsVibrationsEnabled;
     private boolean mIsAdvancedAudioPlaybackEnabled;
     private boolean mReturnResultOnly;
-    private String mSpotifyId;
+    private String mSpotifyTarget;
     private boolean mSpotifyShuffle;
     private int mSpotifyAfterAlarm = 1;
     private boolean mSpotifyKeepVolume = true;
@@ -305,7 +305,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             ? (mSpotifySelected ? mSelectedRingtoneUri : IntentCompat.getParcelableExtra(intent, EXTRA_REMEMBERED_SPOTIFY_URI, Uri.class))
             : BundleCompat.getParcelable(savedInstanceState, "spotify_config", Uri.class);
         if (SpotifySound.isSpotify(spotify)) {
-            mSpotifyId = spotify.getLastPathSegment();
+            mSpotifyTarget = SpotifySound.target(spotify);
             mSpotifyShuffle = SpotifySound.shuffle(spotify);
             mSpotifyAfterAlarm = SpotifySound.afterAlarm(this, spotify);
             mSpotifyKeepVolume = SpotifySound.keepVolume(this, spotify);
@@ -354,7 +354,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             setup.setOnClickListener(v -> startActivity(new Intent(this, com.best.deskclock.settings.SettingsActivity.class).putExtra("open_spotify", true)));
             sources.setOnCheckedChangeListener((group, checked) -> {
                 mSpotifySelected = checked == streaming.getId();
-                if (mSpotifySelected && mSpotifyId == null) showSpotifySettings();
+                if (mSpotifySelected && mSpotifyTarget == null) showSpotifySettings();
             });
             android.view.ViewGroup parent = (android.view.ViewGroup) mRingtonePickerBinding.ringtoneContent.getParent();
             int index = parent.indexOfChild(mRingtonePickerBinding.ringtoneContent);
@@ -482,14 +482,31 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         int padding = (int) (24 * getResources().getDisplayMetrics().density);
         form.setPadding(padding, padding, padding, padding);
         android.widget.EditText url = new android.widget.EditText(this);
-        url.setHint("https://open.spotify.com/playlist/…");
+        url.setHint(R.string.spotify_content_hint);
         url.setSingleLine(true);
-        if (mSpotifyId != null) url.setText("spotify:playlist:" + mSpotifyId);
+        if (mSpotifyTarget != null) url.setText(mSpotifyTarget);
         form.addView(url);
         android.widget.CheckBox shuffle = new android.widget.CheckBox(this);
         shuffle.setText(R.string.spotify_shuffle);
         shuffle.setChecked(mSpotifyShuffle);
         form.addView(shuffle);
+        android.widget.TextView trackNote = new android.widget.TextView(this);
+        trackNote.setText(R.string.spotify_track_repeat_note);
+        form.addView(trackNote);
+        Runnable updateContentType = () -> {
+            boolean track = SpotifySound.isTrack(SpotifySound.parseTarget(url.getText().toString()));
+            if (track) shuffle.setChecked(false);
+            shuffle.setEnabled(!track);
+            trackNote.setVisibility(track ? android.view.View.VISIBLE : android.view.View.GONE);
+        };
+        url.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
+                updateContentType.run();
+            }
+            @Override public void afterTextChanged(android.text.Editable text) {}
+        });
+        updateContentType.run();
         android.widget.TextView note = new android.widget.TextView(this);
         note.setText(R.string.spotify_fallback);
         form.addView(note);
@@ -514,14 +531,16 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         keep.setEnabled(mSpotifyAfterAlarm != 0);
         modes.setOnCheckedChangeListener((g, checked) -> keep.setEnabled(checked != ids[0]));
         form.addView(keep);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(form);
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("Spotify")
-            .setView(form).setNegativeButton(android.R.string.cancel, null)
+            .setView(scroll).setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String id = SpotifySound.playlistId(url.getText().toString());
-            if (id == null) { url.setError(getString(R.string.spotify_invalid_playlist)); return; }
-            mSpotifyId = id;
-            mSpotifyShuffle = shuffle.isChecked();
+            String target = SpotifySound.parseTarget(url.getText().toString());
+            if (target == null) { url.setError(getString(R.string.spotify_invalid_content)); return; }
+            mSpotifyTarget = target;
+            mSpotifyShuffle = !SpotifySound.isTrack(target) && shuffle.isChecked();
             mSpotifyAfterAlarm = modes.getCheckedRadioButtonId() == ids[0] ? 0 : modes.getCheckedRadioButtonId() == ids[2] ? 2 : 1;
             mSpotifyKeepVolume = keep.isChecked();
             dialog.dismiss();
@@ -567,9 +586,9 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         if (mReturnResultOnly && mSelectedRingtoneUri != null) {
             Intent resultIntent = new Intent();
             Uri resultUri = mSelectedRingtoneUri;
-            if (mSpotifyId != null) {
+            if (mSpotifyTarget != null) {
                 Uri fallback = RingtoneUtils.RINGTONE_SILENT.equals(resultUri) ? RingtoneUtils.getFallbackRingtoneUri(this) : resultUri;
-                Uri config = SpotifySound.encode(mSpotifyId, mSpotifyShuffle, fallback, mSpotifyAfterAlarm, mSpotifyKeepVolume);
+                Uri config = SpotifySound.encodeTarget(mSpotifyTarget, mSpotifyShuffle, fallback, mSpotifyAfterAlarm, mSpotifyKeepVolume);
                 resultIntent.putExtra(EXTRA_REMEMBERED_SPOTIFY_URI, config);
                 if (mSpotifySelected) resultUri = config;
             }
@@ -584,8 +603,8 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         super.onSaveInstanceState(outState);
 
         outState.putBoolean("spotify_selected", mSpotifySelected);
-        if (mSpotifyId != null && mSelectedRingtoneUri != null)
-            outState.putParcelable("spotify_config", SpotifySound.encode(mSpotifyId, mSpotifyShuffle, mSelectedRingtoneUri, mSpotifyAfterAlarm, mSpotifyKeepVolume));
+        if (mSpotifyTarget != null && mSelectedRingtoneUri != null)
+            outState.putParcelable("spotify_config", SpotifySound.encodeTarget(mSpotifyTarget, mSpotifyShuffle, mSelectedRingtoneUri, mSpotifyAfterAlarm, mSpotifyKeepVolume));
         outState.putBoolean(STATE_KEY_PLAYING, mIsPlaying);
         outState.putParcelable(EXTRA_RINGTONE_URI, mSelectedRingtoneUri);
     }

@@ -15,12 +15,16 @@ import com.spotify.android.appremote.api.Connector;
 import com.spotify.android.appremote.api.PlayerApi;
 import com.spotify.android.appremote.api.SpotifyAppRemote;
 import com.spotify.protocol.types.PlayerState;
+import com.spotify.protocol.types.Repeat;
 
 public final class SpotifyAlarmPlayer {
     private static final String TAG = "ClockSpotify";
     private final Context context;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final String target;
+    private final boolean singleTrack;
+    private boolean trackSetupStarted, trackSetupComplete;
+    private int originalRepeatMode = -1;
     private final boolean shuffle;
     private final boolean keepVolume;
     private final Runnable fallback;
@@ -54,7 +58,8 @@ public final class SpotifyAlarmPlayer {
     private int audioFailures;
     public SpotifyAlarmPlayer(Context context, Uri config, int configuredVolume, int crescendoSeconds, boolean speakerRequired, Runnable fallback) {
         this.context = context.getApplicationContext();
-        this.target = "spotify:playlist:" + config.getLastPathSegment();
+        this.target = SpotifySound.target(config);
+        this.singleTrack = SpotifySound.isTrack(target);
         this.shuffle = SpotifySound.shuffle(config);
         this.keepVolume = SpotifySound.keepVolume(context, config);
         this.fallback = fallback;
@@ -74,6 +79,7 @@ public final class SpotifyAlarmPlayer {
             if (stopped) return;
             active = true;
             diagnostic("Alarm playback started; Android API " + Build.VERSION.SDK_INT);
+            if (target == null) { fail("Invalid Spotify target"); return; }
             if (routeConflict()) { fail("Speaker required; external audio output connected"); return; }
             if (speakerRequired) handler.postDelayed(routeCheck, 500);
             handler.postDelayed(timeout, 30000);
@@ -117,6 +123,11 @@ public final class SpotifyAlarmPlayer {
     private void choosePlayback() {
         if (!active || remote == null || contextDecisionStarted) return;
         contextDecisionStarted = true;
+        if (singleTrack) {
+            // Shuffle is irrelevant for a single track; do not change the user's global shuffle setting.
+            prepareTrackPlayback();
+            return;
+        }
         handler.postDelayed(() -> beginPlayback(true, "Shuffle command timeout"), 1500);
         try {
             diagnostic("SDK setShuffle=" + shuffle);
@@ -124,6 +135,52 @@ public final class SpotifyAlarmPlayer {
                 .setResultCallback(value -> handler.post(() -> beginPlayback(false, "Shuffle accepted")))
                 .setErrorCallback(error -> handler.post(() -> beginPlayback(true, "Shuffle: " + error)));
         } catch (RuntimeException error) { beginPlayback(true, "Shuffle: " + error); }
+    }
+
+    private void prepareTrackPlayback() {
+        try {
+            remote.getPlayerApi().getPlayerState()
+                .setResultCallback(state -> handler.post(() -> {
+                    if (!active || remote == null) return;
+                    if (state.playbackOptions == null) { fail("Repeat mode unavailable"); return; }
+                    int repeat = state.playbackOptions.repeatMode;
+                    if (repeat != Repeat.OFF && repeat != Repeat.ONE && repeat != Repeat.ALL) {
+                        fail("Unknown repeat mode"); return;
+                    }
+                    originalRepeatMode = repeat;
+                    diagnostic("SDK saved repeat mode=" + repeat);
+                    if (routeConflict()) { fail("Speaker required; external audio output connected"); return; }
+                    // Always issue play, even if this track is already playing.
+                    play();
+                }))
+                .setErrorCallback(error -> handler.post(() -> fail("Track setup: " + error)));
+        } catch (RuntimeException error) { fail("Track setup: " + error); }
+    }
+
+    /** Seek only after the SDK reports the requested track, then enable repeat-one. */
+    private void configureTrack() {
+        if (!active || remote == null || trackSetupStarted) return;
+        trackSetupStarted = true;
+        try {
+            PlayerApi player = remote.getPlayerApi();
+            player.seekTo(0L)
+                .setResultCallback(value -> handler.post(() -> {
+                    if (!active || remote == null) return;
+                    try {
+                        player.setRepeat(Repeat.ONE)
+                            .setResultCallback(result -> handler.post(() -> {
+                                if (!active) return;
+                                trackSetupComplete = true;
+                                lastTrack = null;
+                                lastPosition = -1;
+                                diagnostic("SDK track restarted; repeat-one accepted");
+                                pollState();
+                            }))
+                            .setErrorCallback(error -> handler.post(() -> fail("Repeat track: " + error)));
+                    } catch (RuntimeException error) { fail("Repeat track: " + error); }
+                }))
+                .setErrorCallback(error -> handler.post(() -> fail("Restart track: " + error)));
+        } catch (RuntimeException error) { fail("Restart track: " + error); }
     }
 
     private void beginPlayback(boolean retry, String message) {
@@ -156,7 +213,7 @@ public final class SpotifyAlarmPlayer {
             requested = true;
             lastState = SystemClock.elapsedRealtime();
             handler.post(watchdog);
-            diagnostic("SDK same playlist; advancing queue");
+            diagnostic("SDK same collection; advancing queue");
             PlayerApi player = remote.getPlayerApi();
             player.skipNext().setResultCallback(value -> handler.post(() -> {
                 if (!active) return;
@@ -206,11 +263,17 @@ public final class SpotifyAlarmPlayer {
         if (!active) return;
         lastState = SystemClock.elapsedRealtime();
         String track = state.track == null ? null : state.track.uri;
-        boolean matching = target.equals(currentContext);
+        // A single track can have a playlist/album context; confirm its actual URI instead.
+        boolean matching = singleTrack ? target.equals(track) : target.equals(currentContext);
+        if (singleTrack && accepted && matching && !state.isPaused && !trackSetupStarted) {
+            configureTrack();
+            return;
+        }
         boolean progressing = track != null && track.equals(lastTrack) && state.playbackPosition > lastPosition;
         diagnostic("SDK state paused=" + state.isPaused + " position=" + state.playbackPosition
             + " context=" + currentContext + " track=" + track
-            + " shuffle=" + (state.playbackOptions == null ? "unknown" : state.playbackOptions.isShuffling));
+            + " shuffle=" + (state.playbackOptions == null ? "unknown" : state.playbackOptions.isShuffling)
+            + " repeat=" + (state.playbackOptions == null ? "unknown" : state.playbackOptions.repeatMode));
         if (accepted && matching && !state.isPaused && state.track != null) {
             String title = state.track.name;
             String artist = state.track.artist == null ? null : state.track.artist.name;
@@ -218,8 +281,10 @@ public final class SpotifyAlarmPlayer {
         } else {
             nowPlaying = null;
         }
-        stateHealthy = accepted && matching && !state.isPaused && progressing;
-        if (stateHealthy && !shuffleRetried && (shuffleRetryNeeded ||
+        boolean repeatHealthy = !singleTrack || (trackSetupComplete && state.playbackOptions != null
+            && state.playbackOptions.repeatMode == Repeat.ONE);
+        stateHealthy = accepted && matching && !state.isPaused && progressing && repeatHealthy;
+        if (!singleTrack && stateHealthy && !shuffleRetried && (shuffleRetryNeeded ||
                 (state.playbackOptions != null && state.playbackOptions.isShuffling != shuffle))) {
             retryShuffle();
         }
@@ -228,7 +293,7 @@ public final class SpotifyAlarmPlayer {
                 confirmed = true;
                 lastHealthy = SystemClock.elapsedRealtime();
                 handler.removeCallbacks(timeout);
-                diagnostic("SDK target playlist confirmed; selected=" + track);
+                diagnostic("SDK target confirmed; selected=" + track);
             }
             misses = 0;
             lastHealthy = SystemClock.elapsedRealtime();
@@ -330,13 +395,35 @@ public final class SpotifyAlarmPlayer {
         fallback.run();
     }
     private boolean continueAfterStop;
-    public boolean canContinue() { return active && confirmed && target.equals(currentContext); }
+    public boolean canContinue() {
+        return active && confirmed && (singleTrack ? target.equals(lastTrack) : target.equals(currentContext));
+    }
     public void requestContinuation() { if (canContinue()) continueAfterStop = true; }
 
     public void stop() {
         if (Looper.myLooper() == Looper.getMainLooper()) stopInternal();
         else handler.post(this::stopInternal);
     }
+    private void restoreRepeat(SpotifyAppRemote connection, Runnable complete) {
+        if (!singleTrack || originalRepeatMode < 0
+            || !com.best.deskclock.alarms.AlarmKlaxon.canRestoreSpotifyOptions(this)) {
+            complete.run();
+            return;
+        }
+        try {
+            connection.getPlayerApi().setRepeat(originalRepeatMode)
+                .setResultCallback(result -> handler.post(() -> {
+                    diagnostic("SDK previous repeat mode restored"); complete.run();
+                }))
+                .setErrorCallback(error -> handler.post(() -> {
+                    diagnostic("Repeat restoration failed: " + error); complete.run();
+                }));
+        } catch (RuntimeException error) {
+            diagnostic("Repeat restoration failed: " + error);
+            complete.run();
+        }
+    }
+
     private void stopInternal() {
         final boolean resume = continueAfterStop && canContinue();
         if (active) diagnostic("Stopping alarm; resume requested=" + resume);
@@ -360,22 +447,27 @@ public final class SpotifyAlarmPlayer {
                 Runnable disconnect = () -> {
                     if (!done[0]) { done[0] = true; SpotifyAppRemote.disconnect(connection); }
                 };
+                Runnable resumeOrDisconnect = () -> {
+                    if (done[0]) return;
+                    if (!resume || !com.best.deskclock.alarms.AlarmKlaxon.canResumeSpotify(this)) {
+                        disconnect.run(); return;
+                    }
+                    try {
+                        if (musicVolume >= 0) setAudible(AudioManager.STREAM_MUSIC, musicVolume);
+                        diagnostic("SDK resume after alarm");
+                        connection.getPlayerApi().resume()
+                            .setResultCallback(result -> handler.post(() -> { diagnostic("SDK resume accepted"); disconnect.run(); }))
+                            .setErrorCallback(error -> handler.post(() -> { diagnostic("SDK resume failed: " + error); disconnect.run(); }));
+                    } catch (RuntimeException error) { disconnect.run(); }
+                };
                 connection.getPlayerApi().pause()
                     .setResultCallback(value -> handler.post(() -> {
-                        if (done[0]) return;
-                        if (!resume || !com.best.deskclock.alarms.AlarmKlaxon.canResumeSpotify(this)) {
-                            disconnect.run(); return;
-                        }
-                        try {
-                            if (musicVolume >= 0) setAudible(AudioManager.STREAM_MUSIC, musicVolume);
-                            diagnostic("SDK resume after alarm");
-                            connection.getPlayerApi().resume()
-                                .setResultCallback(result -> handler.post(() -> { diagnostic("SDK resume accepted"); disconnect.run(); }))
-                                .setErrorCallback(error -> handler.post(() -> { diagnostic("SDK resume failed: " + error); disconnect.run(); }));
-                        } catch (RuntimeException error) { disconnect.run(); }
+                        if (!done[0]) restoreRepeat(connection, resumeOrDisconnect);
                     }))
-                    .setErrorCallback(error -> handler.post(disconnect));
-                handler.postDelayed(disconnect, 3000);
+                    .setErrorCallback(error -> handler.post(() -> {
+                        if (!done[0]) restoreRepeat(connection, disconnect);
+                    }));
+                handler.postDelayed(disconnect, singleTrack ? 5000 : 3000);
             } else SpotifyAppRemote.disconnect(connection);
         } catch (RuntimeException e) { SpotifyAppRemote.disconnect(connection); }
     }
