@@ -531,12 +531,15 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         var status = AudioSourceUi.text(mSourcePanel, R.string.alarm_audio_spotify_not_connected, getGeneralTypeface(), false);
         var fallbackLabel = AudioSourceUi.text(mSourcePanel, R.string.alarm_audio_fallback_heading, getGeneralTypeface(), true);
 
+        var fallbackNote = AudioSourceUi.text(mSourcePanel, R.string.alarm_audio_fallback_explanation, getGeneralTypeface(), false);
+
         mSpotifyRefresh = () -> {
             spotifySettings.setVisibility(mSpotifySelected ? View.VISIBLE : View.GONE);
             setup.setVisibility(mSpotifySelected ? View.VISIBLE : View.GONE);
             status.setVisibility(mSpotifySelected && !SpotifyRemoteSettings.isValidated(this) ? View.VISIBLE : View.GONE);
             streamSettings.setVisibility(mStreamSelected ? View.VISIBLE : View.GONE);
             fallbackLabel.setVisibility(mSpotifySelected || mStreamSelected ? View.VISIBLE : View.GONE);
+            fallbackNote.setVisibility(mSpotifySelected || mStreamSelected ? View.VISIBLE : View.GONE);
         };
         mSpotifyRefresh.run();
 
