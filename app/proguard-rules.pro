@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Spotify App Remote uses Gson by default; the optional Jackson mapper is not used.
+# Limit missing-class warnings to the two unused Jackson base classes and SDK annotation.
+-dontwarn com.fasterxml.jackson.databind.deser.std.StdDeserializer
+-dontwarn com.fasterxml.jackson.databind.ser.std.StdSerializer
+-dontwarn com.spotify.base.annotations.NotNull
+
+# Spotify protocol models are deserialized reflectively by Gson. Preserve their fields
+# and names in minified RELEASE builds so that player-state events remain readable.
+-keep class com.spotify.protocol.types.** { *; }
