@@ -290,6 +290,9 @@ public final class StreamAlarmPlayer {
 
         @Override public void queueInput(ByteBuffer inputBuffer) {
             int bytes = inputBuffer.remaining();
+            // The pipeline may supply AudioProcessor.EMPTY_BUFFER before the first PCM frame.
+            // BaseAudioProcessor also starts with that same shared buffer; put(self) throws.
+            if (bytes == 0) return;
             ByteBuffer samples = inputBuffer.duplicate().order(ByteOrder.nativeOrder());
             double energy = 0;
             int samplesCount = 0;
