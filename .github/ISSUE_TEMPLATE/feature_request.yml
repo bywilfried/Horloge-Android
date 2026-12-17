@@ -1,12 +1,12 @@
 name: ✨ Feature request
-description: Suggest an idea to improve Clock
+description: Suggest an idea to improve Horloge
 labels:
   - "enhancement"
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve Clock!  
+        Thank you for helping improve Horloge!  
         Please follow these guidelines for a good feature request:
         • Search existing proposals (open and closed) to avoid duplicates.  
         • If you have multiple requests, open one issue per feature (unless closely related).  
@@ -27,9 +27,9 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: "I searched for _existing issues_ ([open](https://github.com/BlackyHawky/Clock/issues) and [closed](https://github.com/BlackyHawky/Clock/issues?q=is%3Aissue%20state%3Aclosed)) before filing this report."
+        - label: "I searched for _existing issues_ ([open](https://github.com/bywilfried/Horloge-Android/issues) and [closed](https://github.com/bywilfried/Horloge-Android/issues?q=is%3Aissue%20state%3Aclosed)) before filing this report."
           required: true
-        - label: "I have read and understood the [contribution guidelines](https://github.com/BlackyHawky/Clock/blob/main/CONTRIBUTING.md)."
+        - label: "I have read and understood the [contribution guidelines](https://github.com/bywilfried/Horloge-Android/blob/main/CONTRIBUTING.md)."
           required: true
         - label: "I have provided all required details. I understand that the feature request will be dismissed otherwise."
           required: true

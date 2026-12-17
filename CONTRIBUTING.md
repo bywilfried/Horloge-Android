@@ -1,79 +1,61 @@
-# Contributing to Clock
+# Contributing to Horloge – Clock for Android
 
-Thank you for your interest in contributing! 🙌  
-There are many ways to help improve Clock: reporting issues, translating, or contributing code.
+Thank you for helping improve Horloge! This guide applies to the [bywilfried/Horloge-Android](https://github.com/bywilfried/Horloge-Android) fork, including its Spotify integration. Please report issues and submit changes here rather than to the upstream Clock project.
 
-## 📢 Reporting Issues
+## Reporting issues
 
-- Check if the issue already exists ([browse issues](https://github.com/BlackyHawky/Clock/issues)).
-- Ensure it’s still relevant in the latest version.
-- Keep it focused on a single topic.
-- Write in English only.
-- Use the issue template for clarity.
+- Check existing reports in [this repository's issues](https://github.com/bywilfried/Horloge-Android/issues) when issue reporting is enabled.
+- Test the latest available release or DEV build and identify the version or commit you used.
+- Keep each report focused on one topic. English or French is welcome.
+- Use the relevant issue template and include the steps to reproduce, expected behavior, actual behavior, device and Android version.
+- For Spotify-related issues, indicate whether Spotify was selected, whether its connection had been validated, and whether the local fallback played. Never include your Spotify credentials, Client ID or other personal data.
+- For common alarm and notification issues, see the [README troubleshooting guide](README.md#autorisations-et-dépannage).
 
-> [!IMPORTANT]  
-> Issues that ignore the template may be treated with lower priority or even closed.
+### Sharing logs
 
-### Sharing Logs
+1. On a RELEASE build, open **About** and tap the version number five times to enable diagnostics. On a DEV build, the diagnostic icon is already available.
+2. Reproduce the problem.
+3. Return to **About**, tap the bug icon and save the generated ZIP file.
+4. Review the logs and remove any personal information before attaching them to a report.
+5. For alarm issues, specify the time of the affected alarm, whether the phone was locked, and the behavior observed.
 
-- **Release builds**  
-  To attach logs, please follow these steps:
+## Translation
 
-1. Go to **_About_**, click 5 times on the version number.
-2. **Reproduce the bug.**
-3. Go to **_About_** again.
-4. Tap the insect 🐞 icon.
-5. Save the generated `.zip` file to your device.
-6. Attach the `.zip` file in your issue comment.
-7. If the bug is related to the alarms, specify the time of the alarm affected by the problem (it will be easier to identify).
+The original translations were inherited from the upstream project. Translation corrections and new text specific to Horloge can be submitted directly to this fork through a pull request. Android string resources are in `app/src/main/res/values*/`.
 
-- **Nightly & Debug builds**  
-  Logs can be accessed directly via the insect 🐞 icon in **About** — no need to click 5 times on the version number.
+For new strings, include the default English version and French when possible. Keep placeholders, formatting and resource names intact.
 
-> [!IMPORTANT]  
-> Providing logs greatly increases the chance of your issue being resolved quickly.
+## Code contribution
 
-## 🌍 Translation
+### Getting started
 
-Translations are managed via [Weblate](https://translate.codeberg.org/projects/clock/).
+Install [Android Studio](https://developer.android.com/studio), JDK 17 and Android SDK Platform 36.
 
-You can also request new languages directly on Weblate if your language is not yet available.
+```bash
+git clone https://github.com/bywilfried/Horloge-Android.git
+cd Horloge-Android
+bash gradlew :app:assembleDebug
+```
 
-> [!IMPORTANT]  
-> Please do not submit translation PRs directly, as they may conflict with Weblate.
-
-## 💻 Code Contribution
-
-### Getting Started
-
-- Install [Android Studio](https://developer.android.com/studio) or another compatible IDE.
-- Clone the repository:
-  ```bash
-  git clone https://github.com/BlackyHawky/Clock.git
-  cd Clock
-  ./gradlew build
-  ```
+Local builds use your own signing configuration. For Spotify tests, follow the [README setup instructions](README.md#spotify-setup) using the package name and SHA-1 fingerprint of your actual build. Never commit signing keys, credentials or personal Spotify Client IDs.
 
 ### Guidelines
 
-* [ ] ✅ Check if your contribution is wanted (issues with help wanted label are good starting points).
-* [ ] 🧩 Keep PRs focused on a single topic.
-* [ ] 📝 Provide a clear description.
-* [ ] 🔄 Reuse existing mechanisms, don’t reinvent the wheel.
-* [ ] ⚡ Keep performance in mind (especially for frequently executed code).
-* [ ] 🚫 No non-free or proprietary code.
-* [ ] 🔒 Respect user privacy principles.
+- Keep changes focused, readable and consistent with the existing architecture.
+- Preserve reliability of conventional alarms and the local fallback, especially when working on Spotify playback.
+- Consider privacy, accessibility, translations, Android version compatibility and battery restrictions.
+- Preserve existing copyright and license notices and document any new third-party dependencies and their terms.
+- Explain dependency upgrades and test the behavior affected by your changes.
 
-> [!IMPORTANT]  
-> Leave dependency upgrades to maintainers unless there’s a strong reason.
+### Pull requests
 
-### Pull Requests
+1. Fork this repository and create a feature branch.
+2. Commit your changes with clear, descriptive messages.
+3. Open a pull request against the appropriate branch of this repository. For Spotify-specific development, check the active development branch with the maintainer.
+4. Explain the motivation, changes, testing performed and known limitations.
 
-* Fork the repository.
-* Create a feature branch (`git checkout -b feature/my-feature`).
-* Commit your changes with clear, descriptive messages.
-* Push to your fork and open a Pull Request.
-* Ensure your PR description explains the motivation and changes clearly.
+For larger changes, discuss the proposal with the maintainer before starting development.
 
-> [!IMPORTANT]  
-> For larger changes, please open an issue first to discuss your ideas before starting development.
+## License and credits
+
+See [LICENSE](LICENSE), [LICENSE-Apache-2.0](LICENSE-Apache-2.0) and the [README license and credits](README.md#license--licence). The original project and its contributors remain credited.

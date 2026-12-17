@@ -118,7 +118,7 @@ Indiquer la version et le numéro de build (pour DEV), le modèle du téléphone
 
 ### Contribuer
 
-Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Pour les modifications liées à Spotify, la branche de développement est [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
 
 ---
 
@@ -232,7 +232,7 @@ Include the app version and build number (for DEV), phone model, Android version
 
 ### Contributing
 
-Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). Spotify development takes place on [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
+Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/spotify-app-remote](https://github.com/bywilfried/Horloge-Android/tree/dev/spotify-app-remote).
 
 ---
 

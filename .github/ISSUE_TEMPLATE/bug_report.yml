@@ -1,12 +1,12 @@
 name: 🐞 Bug report
-description: Create a report to help improve Clock
+description: Create a report to help improve Horloge
 labels:
   - "bug"
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping make Clock better!  
+        Thank you for helping make Horloge better!  
         Please follow these guidelines for a good bug report:
         • Search existing issues (open and closed) to avoid duplicates.  
         • Give your bug report a clear title (avoid "Error" or "Crash").  
@@ -38,19 +38,19 @@ body:
     id: logs
     attributes:
       label: Logs (optional but highly recommended)
-      description: Attach your log files here.
+      description: Attach your logs after removing personal information.
       placeholder: |
-        1. Notice the bug.
-        2. Go to About, click 5 times on the version number.
-        3. Tap the insect 🐞 icon that appears.
+        1. In a RELEASE build, go to About and tap the version number 5 times.
+        2. Reproduce the bug.
+        3. Return to About and tap the bug icon (already available in DEV).
         4. Save the generated .zip file to your device.
-        5. Attach the .zip file in your issue comment.
+        5. Review the logs before attaching the .zip file to your report.
 
   - type: input
     id: appversion
     attributes:
       label: App version
-      placeholder: e.g. 2.6.0 (or commit hash if self-built)
+      placeholder: e.g. 1.0.0, DEV build number or commit hash
     validations:
       required: true
 
@@ -59,11 +59,10 @@ body:
     attributes:
       label: Install Source
       options:
-        - GitHub
-        - F-Droid
-        - IzzyOnDroid
+        - GitHub Releases
+        - GitHub Actions (DEV or RELEASE)
         - Obtainium
-        - OpenAPK
+        - Self-built
         - Other
     validations:
       required: true
@@ -89,9 +88,9 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: "I searched for _existing issues_ ([open](https://github.com/BlackyHawky/Clock/issues) and [closed](https://github.com/BlackyHawky/Clock/issues?q=is%3Aissue%20state%3Aclosed)) before filing this report."
+        - label: "I searched for _existing issues_ ([open](https://github.com/bywilfried/Horloge-Android/issues) and [closed](https://github.com/bywilfried/Horloge-Android/issues?q=is%3Aissue%20state%3Aclosed)) before filing this report."
           required: true
-        - label: "I have read and understood the [contribution guidelines](https://github.com/BlackyHawky/Clock/blob/main/CONTRIBUTING.md)."
+        - label: "I have read and understood the [contribution guidelines](https://github.com/bywilfried/Horloge-Android/blob/main/CONTRIBUTING.md)."
           required: true
-        - label: "I have provided all required details. I understand that the feature request will be dismissed otherwise."
+        - label: "I have provided all required details."
           required: true

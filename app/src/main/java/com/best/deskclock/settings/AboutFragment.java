@@ -364,7 +364,7 @@ public class AboutFragment extends BaseSettingsScreenFragment
                 messageId = R.string.translate_dialog_message;
             }
             case KEY_ABOUT_READ_LICENCE -> {
-                link = "https://github.com/bywilfried/Horloge-Android/blob/dev/spotify-app-remote/LICENSE";
+                link = "https://github.com/bywilfried/Horloge-Android/blob/main/LICENSE";
                 iconId = R.drawable.ic_about_license;
                 titleId = R.string.license;
                 messageId = R.string.license_dialog_message;
