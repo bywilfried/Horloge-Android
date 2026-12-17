@@ -24,6 +24,7 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.ExoPlayer;
 
@@ -71,6 +72,7 @@ public final class RingtonePlayer {
     private final Context mContext;
     private Config mConfig;
     private ExoPlayer mExoPlayer;
+    private AlarmPlaybackHealth mHealth;
     private final AudioManager mAudioManager;
     private AudioDeviceCallback mAudioDeviceCallback;
 
@@ -121,8 +123,21 @@ public final class RingtonePlayer {
      */
     private final Player.Listener mPlayerListener = new Player.Listener() {
         @Override
+        public void onPlayerError(@NonNull PlaybackException error) {
+            if (mHealth != null) {
+                LOGGER.e("Alarm ExoPlayer error", error);
+                mHealth.fail();
+            }
+        }
+
+        @Override
         public void onPlaybackStateChanged(int state) {
-            if (state == Player.STATE_READY) {
+            if (state == Player.STATE_READY && mExoPlayer != null) {
+                if (mHealth != null && !mExoPlayer.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO)) {
+                    LOGGER.e("Alarm source has no selected audio track");
+                    mHealth.fail();
+                    return;
+                }
                 mExoPlayer.play();
 
                 if (RingtoneUtils.isInTelephoneCall(mAudioManager)) {
@@ -165,11 +180,17 @@ public final class RingtonePlayer {
      * </ul>
      */
     public void play(@NonNull Uri ringtoneUri, long crescendoDuration) {
+        play(ringtoneUri, crescendoDuration, null);
+    }
+
+    /** Alarm-only playback health is tracked by AlarmKlaxon. */
+    public void play(@NonNull Uri ringtoneUri, long crescendoDuration, @Nullable AlarmPlaybackHealth health) {
         if (mExoPlayer != null) {
             stopSystemMediaVolumeCrescendo();
             stop();
         }
 
+        mHealth = health;
         if (mConfig.isAutoRoutingEnabled() && mAudioDeviceCallback == null) {
             initAudioDeviceCallback();
         }
@@ -217,7 +238,13 @@ public final class RingtonePlayer {
             ringtoneUri = RingtoneManager.getActualDefaultRingtoneUri(mContext, RingtoneManager.TYPE_ALARM);
         }
 
-        if (ringtoneUri == null || !RingtoneUtils.isRingtoneUriReadable(mContext, ringtoneUri)) {
+        if (health != null && ringtoneUri == null) {
+            health.fail();
+            return;
+        }
+        // ExoPlayer opens the selected URI asynchronously for monitored alarms.
+        // Do not block the main thread on a potentially inaccessible content provider.
+        if (health == null && (ringtoneUri == null || !RingtoneUtils.isRingtoneUriReadable(mContext, ringtoneUri))) {
             ringtoneUri = RingtoneUtils.getFallbackRingtoneUri(mContext);
         }
 
@@ -249,13 +276,24 @@ public final class RingtonePlayer {
      * the system state, including volume levels and registered listeners.</p>
      */
     public void stop() {
+        mHealth = null;
         stopSystemMediaVolumeCrescendo();
 
         if (mExoPlayer != null) {
-            mExoPlayer.stop();
-            mExoPlayer.removeListener(mPlayerListener);
-            mExoPlayer.release();
+            ExoPlayer player = mExoPlayer;
             mExoPlayer = null;
+            player.removeListener(mPlayerListener);
+            try {
+                player.stop();
+            } catch (RuntimeException e) {
+                LOGGER.e("ExoPlayer stop failed", e);
+            } finally {
+                try {
+                    player.release();
+                } catch (RuntimeException e) {
+                    LOGGER.e("ExoPlayer release failed", e);
+                }
+            }
         }
 
         mVolumeHandler.removeCallbacks(mVolumeAdjustmentRunnable);
@@ -279,6 +317,17 @@ public final class RingtonePlayer {
         }
 
         abandonAudioFocus();
+    }
+
+    /** Invoked on the player's main looper. */
+    public void sampleAlarmPlayback() {
+        if (mHealth == null || mExoPlayer == null) return;
+        try {
+            mHealth.observe(mExoPlayer.isPlaying(), mExoPlayer.getCurrentPosition());
+        } catch (RuntimeException e) {
+            LOGGER.e("Alarm ExoPlayer monitoring failed", e);
+            mHealth.fail();
+        }
     }
 
     /**

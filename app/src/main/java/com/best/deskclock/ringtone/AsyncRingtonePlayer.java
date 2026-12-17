@@ -6,12 +6,14 @@ import static com.best.deskclock.utils.RingtoneUtils.IN_CALL_VOLUME;
 
 import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 
@@ -65,6 +67,8 @@ public final class AsyncRingtonePlayer {
     private ScheduledFuture<?> volumeAdjustmentFuture;
 
     private MediaPlayerPlaybackDelegate mPlaybackDelegate;
+    private volatile AlarmPlaybackHealth mMonitored;
+    private ScheduledFuture<?> mHealthFuture;
 
     public AsyncRingtonePlayer(@NonNull Context context) {
         // Use a DirectBoot compatible context if supported
@@ -83,14 +87,53 @@ public final class AsyncRingtonePlayer {
         });
     }
 
+    /** Alarm-only playback: no implicit fallback, so the alarm can select the next stage. */
+    public void playMonitored(@NonNull Uri uri, long crescendoDuration,
+                              @NonNull AlarmPlaybackHealth health, boolean preferSpeaker) {
+        mMonitored = health;
+        mExecutor.execute(() -> {
+            if (!health.isActive()) return;
+            try {
+                if (getPlaybackDelegate().play(mContext, uri, crescendoDuration, health, preferSpeaker)) {
+                    scheduleVolumeAdjustment();
+                }
+                if (!health.isActive()) {
+                    getPlaybackDelegate().stop();
+                    return;
+                }
+                mHealthFuture = mExecutor.scheduleWithFixedDelay(() -> {
+                    if (!health.isActive()) return;
+                    try {
+                        getPlaybackDelegate().sample(health);
+                    } catch (RuntimeException e) {
+                        LOGGER.e("Alarm MediaPlayer monitoring failed", e);
+                        health.fail();
+                    }
+                }, 0, 347, TimeUnit.MILLISECONDS);
+            } catch (RuntimeException e) {
+                LOGGER.e("Alarm MediaPlayer start failed", e);
+                health.fail();
+                getPlaybackDelegate().stop();
+            }
+        });
+    }
+
     /**
      * Stops playing the ringtone.
      */
     public void stop() {
         LOGGER.d("Executing stop");
+        AlarmPlaybackHealth health = mMonitored;
+        mMonitored = null;
+        if (health != null) health.cancel();
+        if (mExecutor.isShutdown()) return;
         mExecutor.execute(() -> {
-            getPlaybackDelegate().stop();
+            if (mHealthFuture != null) {
+                mHealthFuture.cancel(false);
+                mHealthFuture = null;
+            }
             cancelVolumeAdjustment();
+            getPlaybackDelegate().stop();
         });
     }
 
@@ -101,6 +144,7 @@ public final class AsyncRingtonePlayer {
     public void shutdown() {
         if (mExecutor != null && !mExecutor.isShutdown()) {
             LOGGER.d("Releasing AsyncRingtonePlayer resources");
+            stop();
             mExecutor.shutdown();
         } else {
             LOGGER.d("No AsyncRingtonePlayer to release");
@@ -127,7 +171,7 @@ public final class AsyncRingtonePlayer {
      */
     private void cancelVolumeAdjustment() {
         if (volumeAdjustmentFuture != null && !volumeAdjustmentFuture.isCancelled()) {
-            volumeAdjustmentFuture.cancel(true);
+            volumeAdjustmentFuture.cancel(false);
             volumeAdjustmentFuture = null;
         }
     }
@@ -135,7 +179,7 @@ public final class AsyncRingtonePlayer {
     /**
      * @return the platform-specific playback delegate to use to play the ringtone.
      */
-    private PlaybackDelegate getPlaybackDelegate() {
+    private MediaPlayerPlaybackDelegate getPlaybackDelegate() {
         if (mPlaybackDelegate == null) {
             mPlaybackDelegate = new MediaPlayerPlaybackDelegate();
         }
@@ -157,6 +201,11 @@ public final class AsyncRingtonePlayer {
 
         @Override
         public boolean play(@NonNull Context context, @NonNull Uri ringtoneUri, long crescendoDuration) {
+            return play(context, ringtoneUri, crescendoDuration, null, false);
+        }
+
+        boolean play(Context context, Uri ringtoneUri, long crescendoDuration,
+                     AlarmPlaybackHealth health, boolean preferSpeaker) {
             mCrescendoDuration = crescendoDuration;
 
             mAudioManager = context.getApplicationContext().getSystemService(AudioManager.class);
@@ -176,16 +225,45 @@ public final class AsyncRingtonePlayer {
 
             LOGGER.d("AsyncRingtonePlayer - Playing ringtone URI: " + ringtoneUri);
 
-            mMediaPlayer = RingtoneUtils.createPreparedMediaPlayer(
-                context,
-                ringtoneUri,
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                RingtoneUtils.getFallbackRingtoneUri(context)
-            );
+            mMediaPlayer = health == null
+                ? RingtoneUtils.createPreparedMediaPlayer(context, ringtoneUri, defaultAlarmUri,
+                    RingtoneUtils.getFallbackRingtoneUri(context))
+                : RingtoneUtils.createPreparedMediaPlayer(context, ringtoneUri);
 
             if (mMediaPlayer == null) {
                 LOGGER.e("Unable to prepare MediaPlayer for ringtone.");
+                if (health != null) health.fail();
                 return false;
+            }
+
+            if (health != null) {
+                if (!health.isActive()) {
+                    stop();
+                    return false;
+                }
+                boolean hasAudio = false;
+                for (MediaPlayer.TrackInfo track : mMediaPlayer.getTrackInfo()) {
+                    if (track.getTrackType() == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) hasAudio = true;
+                }
+                if (!hasAudio) {
+                    LOGGER.e("Alarm source has no audio track");
+                    health.fail();
+                    stop();
+                    return false;
+                }
+                mMediaPlayer.setOnErrorListener((player, what, extra) -> {
+                    LOGGER.e("Alarm MediaPlayer error: " + what + "/" + extra);
+                    health.fail();
+                    return true;
+                });
+                if (preferSpeaker && Build.VERSION.SDK_INT >= 28) {
+                    for (AudioDeviceInfo device : mAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                        if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
+                            mMediaPlayer.setPreferredDevice(device);
+                            break;
+                        }
+                    }
+                }
             }
 
             mMediaPlayer.setLooping(true);
@@ -199,20 +277,48 @@ public final class AsyncRingtonePlayer {
                 mMediaPlayer.setVolume(1f, 1f);
             }
 
+            if (health != null && !health.isActive()) {
+                stop();
+                return false;
+            }
             requestAudioFocus();
+            if (health != null && !health.isActive()) {
+                stop();
+                return false;
+            }
             mMediaPlayer.start();
+            if (health != null && !health.isActive()) {
+                stop();
+                return false;
+            }
 
-            return crescendoDuration > 0;
+            return !inCall && crescendoDuration > 0;
+        }
+
+        void sample(AlarmPlaybackHealth health) {
+            if (mMediaPlayer == null) {
+                health.fail();
+                return;
+            }
+            health.observe(mMediaPlayer.isPlaying(), mMediaPlayer.getCurrentPosition());
         }
 
         @Override
         public void stop() {
             if (mMediaPlayer != null) {
-                if (mMediaPlayer.isPlaying()) {
-                    mMediaPlayer.stop();
-                }
-                mMediaPlayer.release();
+                MediaPlayer player = mMediaPlayer;
                 mMediaPlayer = null;
+                try {
+                    if (player.isPlaying()) player.stop();
+                } catch (RuntimeException e) {
+                    LOGGER.e("MediaPlayer stop failed", e);
+                } finally {
+                    try {
+                        player.release();
+                    } catch (RuntimeException e) {
+                        LOGGER.e("MediaPlayer release failed", e);
+                    }
+                }
             }
 
             mCrescendoDuration = 0;

@@ -203,11 +203,6 @@ public class RingtoneUtils {
 
         MediaPlayer player = new MediaPlayer();
 
-        player.setAudioAttributes(new AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build());
-
         for (Uri uri : ringtoneUris) {
             if (uri == null) {
                 continue;
@@ -216,6 +211,10 @@ public class RingtoneUtils {
             try {
                 LogUtils.d("Trying to prepare MediaPlayer for URI: " + uri);
                 player.reset();
+                player.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
 
                 // If it is the default URI, resolve its real URI
                 if (Objects.equals(uri, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))) {
@@ -229,7 +228,8 @@ public class RingtoneUtils {
                 String safeUriId = stableUri.toString().replaceAll("[^a-zA-Z0-9.\\-]", "_");
                 File expectedLocalCopy = new File(storageContext.getFilesDir(), FILE_SYSTEM_RINGTONE + safeUriId);
 
-                if (expectedLocalCopy.exists() && expectedLocalCopy.length() > 0) {
+                if (!ContentResolver.SCHEME_ANDROID_RESOURCE.equals(uri.getScheme())
+                    && expectedLocalCopy.exists() && expectedLocalCopy.length() > 0) {
                     LogUtils.d("Direct Boot: Using local copied ringtone: " + expectedLocalCopy.getName());
                     player.setDataSource(storageContext, Uri.fromFile(expectedLocalCopy));
                 } else {

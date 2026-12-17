@@ -40,7 +40,8 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Gestion centralisée des autorisations nécessaires aux réveils.
 - Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
 - Flux audio Internet et webradios via URL HTTPS directe, avec vérification du signal et sonnerie locale de secours.
-- Diagnostics et export des journaux, y compris les événements Spotify et les décisions de secours des flux.
+- Sécurité audio à plusieurs niveaux pour les réveils : sonnerie locale, son embarqué et tonalité synthétisée en dernier recours.
+- Diagnostics et export des journaux, y compris les événements Spotify et les décisions de secours audio.
 
 ### Sauvegarde et restauration
 
@@ -94,6 +95,12 @@ Dans la sonnerie d'un réveil, choisir **Flux audio Internet / webradio**, puis 
 - La sonnerie locale prend définitivement le relais en cas d'erreur, après 15 secondes sans démarrage audible, après 5 secondes de blocage ou après 10 secondes de silence prolongé. Une modification ou incompatibilité du routage audio entraîne également le secours. Si la sortie externe est indisponible ou muette, le secours privilégie le haut-parleur. Le démarrage avant le premier déverrouillage utilise directement la sonnerie locale.
 - Le flux respecte le routage automatique lorsqu'il est activé dans la lecture avancée ; sinon, un périphérique externe connecté déclenche le secours pour privilégier le haut-parleur du téléphone. Le volume progressif reste disponible.
 - La détection du signal numérique ne peut pas garantir que le haut-parleur émet physiquement du son. Tester la configuration sur son propre appareil, écran verrouillé, avant de compter sur un réveil important.
+
+### Sonnerie de secours ultime
+
+Pour tout réveil sonore, Horloge surveille également le lecteur local. En cas d'erreur ou après environ 8 secondes sans progression, elle utilise la sonnerie OGG embarquée dans l'APK, sans dépendre d'un fichier utilisateur, de Spotify ou d'Internet. Si cette lecture échoue à son tour, une tonalité Android est générée et répétée jusqu'à l'arrêt ou au report du réveil. Les secours ultimes utilisent le canal de volume des alarmes, sans crescendo ; si ce volume est à zéro, il est temporairement réglé à environ la moitié du maximum, puis le volume et l'état muet sont restaurés à l'arrêt. La sonnerie embarquée privilégie le haut-parleur à partir d'Android 9 lorsque le système le permet ; le routage de la tonalité finale reste géré par Android.
+
+Les réveils volontairement silencieux ne sont pas concernés. La surveillance locale vérifie les erreurs et la progression de la lecture, pas le contenu sonore d'un fichier silencieux ni le son réellement émis. Aucune protection logicielle ne garantit le réveil si Android, le matériel audio ou le téléphone est hors service.
 
 ### Autorisations et dépannage
 
@@ -165,7 +172,8 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Centralized permission management.
 - Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
 - Internet audio and web radio via direct HTTPS URLs, with signal checks and a local fallback ringtone.
-- Diagnostic logs, including Spotify events and stream fallback decisions.
+- Multi-stage alarm audio safeguards: local ringtone, bundled sound and synthesized tone as a last resort.
+- Diagnostic logs, including Spotify events and audio fallback decisions.
 
 ### Backup and restore
 
@@ -219,6 +227,12 @@ In an alarm's ringtone picker, select **Internet audio / radio** and enter a dir
 - The local fallback permanently takes over on an error, after 15 seconds without audible startup, 5 seconds of stalled playback or 10 seconds of prolonged silence. A routing change or conflict also triggers fallback. If the external output is unavailable or muted, the fallback prioritizes the speaker. Before the first unlock, the local ringtone is used directly.
 - The stream uses automatic routing when enabled in advanced audio playback; otherwise a connected external device triggers the fallback to prioritize the phone speaker. Crescendo remains available.
 - Digital signal detection cannot prove that the speaker physically emits sound. Test on your own locked device before relying on an important alarm.
+
+### Ultimate fallback ringtone
+
+For every audible alarm, Horloge also monitors the local player. On a playback error or after approximately 8 seconds with no progress, it switches to an OGG ringtone bundled in the APK, independent of user files, Spotify and Internet access. If that playback also fails, an Android-generated tone repeats until the alarm is dismissed or snoozed. The final fallbacks use the alarm volume stream without crescendo; if the volume is zero, it is temporarily raised to about half the maximum, and the previous volume and mute state are restored when the alarm stops. The bundled ringtone prefers the phone speaker on Android 9 and later when supported; the final tone's routing is managed by Android.
+
+Intentionally silent alarms are unaffected. Local monitoring checks playback errors and progression, not whether a file contains silence or whether sound physically reaches the listener. No software safeguard can guarantee an alarm if Android, the audio hardware or the phone itself is unavailable.
 
 ### Permissions and troubleshooting
 
