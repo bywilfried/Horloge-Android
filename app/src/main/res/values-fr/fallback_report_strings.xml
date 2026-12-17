@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fallback_report_title">Sonnerie de secours utilisée</string>
+    <string name="fallback_report_preview_title">Sonnerie de secours utilisée pendant l’aperçu</string>
+    <string name="fallback_report_channel">Diagnostic des sonneries</string>
+    <string name="fallback_report_open">Touchez pour connaître la cause et les solutions proposées</string>
+    <string name="fallback_report_embedded">Sonnerie de secours intégrée</string>
+    <string name="fallback_report_tone">Tonalité de dernier recours</string>
+    <string name="fallback_report_test_again">Après ces vérifications, testez à nouveau le réveil avec le téléphone verrouillé. Si le problème persiste, exportez les journaux de diagnostic de l’application.</string>
+    <string name="fallback_reason_locked">Le téléphone n’avait pas encore été déverrouillé depuis son redémarrage. Déverrouillez-le une première fois après chaque redémarrage avant d’utiliser un réveil Internet.</string>
+    <string name="fallback_reason_external">Un périphérique audio externe était connecté alors que le haut-parleur du téléphone était imposé. Déconnectez le Bluetooth ou le casque, ou activez le routage audio automatique si vous souhaitez utiliser ce périphérique.</string>
+    <string name="fallback_reason_route">La sortie audio demandée était indisponible ou a changé. Vérifiez le Bluetooth, le casque filaire et le routage audio automatique.</string>
+    <string name="fallback_reason_telephone">Un appel téléphonique était en cours et empêchait la lecture Internet normale. Vérifiez l’état de l’appel et testez le réveil en dehors d’un appel.</string>
+    <string name="fallback_reason_audio">Le système audio Android était indisponible ou une opération audio a échoué. Vérifiez le son dans une autre application et redémarrez le téléphone si nécessaire.</string>
+    <string name="fallback_reason_focus">Android a refusé ou retiré la priorité audio. Fermez les applications multimédias susceptibles d’interférer, terminez tout appel et réessayez.</string>
+    <string name="fallback_reason_volume">Le canal audio était muet ou à un volume nul. Vérifiez le volume des alarmes et des médias ainsi que la sortie audio choisie.</string>
+    <string name="fallback_reason_spotify_link">Le lien Spotify est invalide. Copiez à nouveau le lien d’une playlist, d’un album ou d’un titre depuis Spotify.</string>
+    <string name="fallback_reason_spotify_client">Aucun Client ID Spotify n’était configuré. Ouvrez les paramètres d’Horloge, puis Spotify, saisissez votre Client ID et validez la connexion.</string>
+    <string name="fallback_reason_spotify_connection">La connexion à Spotify a échoué. Vérifiez que Spotify est installé, que votre compte est connecté, que le fonctionnement en arrière-plan et le réseau sont disponibles, puis revalidez la connexion dans Horloge.</string>
+    <string name="fallback_reason_spotify_timeout">La lecture Spotify n’a pas pu être confirmée dans les 30 secondes. Vérifiez la lecture du contenu dans Spotify, le réseau, l’accès au compte et les restrictions de batterie.</string>
+    <string name="fallback_reason_spotify_playback">Spotify n’a pas confirmé le contenu demandé ou n’a plus répondu aux commandes de lecture. Vérifiez le lien, la disponibilité du titre ou de la playlist, le compte et la connexion.</string>
+    <string name="fallback_reason_spotify_audio">La sortie audio ou la progression de Spotify n’a plus pu être confirmée. Vérifiez les volumes des médias et des alarmes, le routage audio et le fonctionnement de Spotify.</string>
+    <string name="fallback_reason_stream_link">Le lien audio HTTPS direct est invalide. Saisissez une URL directe de flux audio, et non une page web de la radio.</string>
+    <string name="fallback_reason_stream_network">La connexion au flux audio a échoué ou a expiré. Vérifiez le Wi-Fi ou les données mobiles, puis testez la même URL dans un navigateur.</string>
+    <string name="fallback_reason_stream_http">Le serveur a refusé la requête ou renvoyé une erreur HTTP. Vérifiez que l’URL est toujours valide, accessible et compatible avec la lecture HTTPS directe.</string>
+    <string name="fallback_reason_stream_format">Le format audio ou le décodeur n’a pas pu être utilisé. Essayez un flux direct MP3, AAC ou HLS de la station.</string>
+    <string name="fallback_reason_stream_timeout">Aucun signal audible n’a été confirmé dans les 15 secondes. Vérifiez le débit du réseau, l’URL et la disponibilité du flux audio.</string>
+    <string name="fallback_reason_stream_stalled">La progression ou l’audio décodé s’est interrompu pendant environ 5 secondes. Vérifiez la stabilité du réseau et essayez un autre flux de la station.</string>
+    <string name="fallback_reason_stream_silent">Aucun signal audio décodé non silencieux n’a été détecté pendant environ 10 secondes. Vérifiez que la radio diffuse effectivement du son.</string>
+    <string name="fallback_reason_stream_ended">Le flux s’est terminé de manière inattendue. Vérifiez le lien et qu’il s’agit toujours d’un flux audio en direct.</string>
+    <string name="fallback_reason_stream_error">Le lecteur Internet a rencontré une erreur. Testez l’URL directe dans un navigateur, vérifiez le réseau et essayez un autre flux ou format compatible.</string>
+    <string name="fallback_reason_local_error">La lecture de la sonnerie locale a échoué. Vérifiez que le fichier sélectionné existe toujours, est accessible et lisible ; choisissez une autre sonnerie si nécessaire.</string>
+    <string name="fallback_reason_local_stalled">La lecture de la sonnerie locale n’a pas progressé pendant environ 8 secondes. Testez une autre sonnerie locale ou système et vérifiez la sortie audio.</string>
+    <string name="fallback_reason_embedded_error">La sonnerie intégrée n’a pas pu être lue. Une tonalité générée a été tentée à la place. Vérifiez le système audio Android et redémarrez le téléphone si nécessaire.</string>
+    <string name="fallback_reason_embedded_stalled">La sonnerie intégrée n’a pas progressé pendant environ 8 secondes. Une tonalité générée a été tentée à la place. Vérifiez le système audio Android.</string>
+    <string name="fallback_reason_tone_error">Android a également signalé un échec de la tonalité de dernier recours. La diffusion sonore n’est pas garantie ; vérifiez le système audio du téléphone et utilisez un réveil indépendant en attendant la résolution du problème.</string>
+    <string name="fallback_reason_in_call_sound">Android a remplacé le son choisi par la sonnerie prévue pour un appel en cours. Testez à nouveau en dehors d’un appel.</string>
+</resources>

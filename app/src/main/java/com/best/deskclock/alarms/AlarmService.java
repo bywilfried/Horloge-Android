@@ -195,6 +195,7 @@ public class AlarmService extends Service {
 
     private final Queue<Long> mPendingAlarmIds = new LinkedList<>();
     private AlarmInstance mCurrentAlarm = null;
+    private AlarmFallbackReport mFallbackReport;
     // Cover screen launch still waiting for the hinge angle or display state, null if none.
     @Nullable
     private CoverScreenAlarmLauncher.PendingLaunch mCoverScreenLaunch;
@@ -647,7 +648,7 @@ public class AlarmService extends Service {
             playerConfig
         );
 
-        AlarmKlaxon.start(klaxonConfig, mCurrentAlarm);
+        mFallbackReport = AlarmKlaxon.start(klaxonConfig, mCurrentAlarm);
 
         if (mCurrentAlarm.mFlash) {
             setupFlashIfNeeded();
@@ -815,6 +816,18 @@ public class AlarmService extends Service {
         stopFlash();
 
         stopAlarmKlaxon();
+
+        AlarmFallbackReport report = mFallbackReport;
+        mFallbackReport = null;
+        if (report != null) {
+            try {
+                Context localized = Utils.getLocalizedContext(this, SettingsDAO.getLanguageCode(mPrefs));
+                report.publish(localized, mCurrentAlarm.getLabelOrDefault(localized) + " · "
+                    + AlarmUtils.getFormattedTime(localized, mCurrentAlarm.getAlarmTime()), false);
+            } catch (RuntimeException error) {
+                LogUtils.e("Unable to publish alarm fallback report", error);
+            }
+        }
 
         // Internal: AlarmActivity is guaranteed to close (RECEIVER_NOT_EXPORTED)
         Intent internalDoneIntent = new Intent(ALARM_DONE_INTERNAL_ACTION)

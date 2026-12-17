@@ -18,6 +18,8 @@ import android.text.format.DateUtils;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.DeskClockApplication;
+import com.best.deskclock.alarms.AlarmFallbackReport.Reason;
+import com.best.deskclock.alarms.AlarmFallbackReport.Source;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.provider.AlarmInstance;
@@ -45,6 +47,7 @@ public final class AlarmKlaxon {
     private StreamAlarmPlayer mStream;
     private boolean mStarted = false;
     private PlaybackSound mPlaybackSound;
+    private AlarmFallbackReport mFallbackReport;
     private long mMutedInstanceId = -1;
 
     /** Current source selected by the klaxon, including a change to the local fallback. */
@@ -152,6 +155,11 @@ public final class AlarmKlaxon {
         return instance.mSpotify.getNowPlaying();
     }
 
+    public static AlarmFallbackReport getPreviewFallbackReport(Object owner) {
+        AlarmKlaxon k = getInstance();
+        return owner != null && k.mPreviewOwner == owner ? k.mFallbackReport : null;
+    }
+
     public static boolean startPreview(Object owner, Config config, AlarmInstance alarm) {
         AlarmKlaxon instance = getInstance();
         if (instance.mStarted && instance.mPreviewOwner == null) return false;
@@ -248,7 +256,7 @@ public final class AlarmKlaxon {
         }
     }
 
-    public static void start(@NonNull Config config, @NonNull AlarmInstance alarmInstance) {
+    public static AlarmFallbackReport start(@NonNull Config config, @NonNull AlarmInstance alarmInstance) {
         // An alarm takes priority over previously continued radio playback.
         StreamPlaybackService.stopPlayback();
         // Make sure we are stopped before starting
@@ -258,6 +266,8 @@ public final class AlarmKlaxon {
         Context appContext = DeskClockApplication.getAppContext();
         AlarmKlaxon instance = getInstance();
         instance.mPlayingInstanceId = alarmInstance.mId;
+        AlarmFallbackReport report = new AlarmFallbackReport();
+        instance.mFallbackReport = report;
         instance.mPlaybackSound = new PlaybackSound(alarmInstance.mRingtone, false);
         instance.mStarted = true;
         final long generation = instance.mPlaybackGeneration;
@@ -276,13 +286,16 @@ public final class AlarmKlaxon {
                 instance.mSpotify = new com.best.deskclock.ringtone.SpotifyAlarmPlayer(appContext, sound,
                     config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : -1, alarmInstance.mCrescendoDuration,
                     config.isAdvancedAudio && !config.ringtonePlayerConfig().isAutoRoutingEnabled(),
-                    () -> {
-                        if (instance.mStarted && instance.mPlaybackGeneration == generation)
+                    reason -> {
+                        if (instance.mStarted && instance.mPlaybackGeneration == generation) {
+                            report.add(Source.SPOTIFY, reason);
                             playLocal(config, alarmInstance, fallback);
+                        }
                     });
                 instance.mSpotify.start();
             } else {
                 com.best.deskclock.ringtone.SpotifyDiagnostics.record(appContext, "Fallback: credential storage locked");
+                report.add(Source.SPOTIFY, Reason.LOCKED);
                 playLocal(config, alarmInstance, fallback);
             }
         } else if (StreamSound.isStream(sound)) {
@@ -297,14 +310,16 @@ public final class AlarmKlaxon {
                 instance.mStream = new StreamAlarmPlayer(appContext, sound, config.ringtonePlayerConfig(),
                     config.isAdvancedAudio && config.ringtonePlayerConfig().isAutoRoutingEnabled(),
                     config.isPerAlarmVolume ? alarmInstance.mAlarmVolume : -1,
-                    alarmInstance.mCrescendoDuration, source -> {
-                        if (instance.mStream != source || !instance.mStarted) return;
+                    alarmInstance.mCrescendoDuration, (source, reason) -> {
+                        if (instance.mStream != source || !instance.mStarted || instance.mPlaybackGeneration != generation) return;
+                        report.add(Source.STREAM, reason);
                         instance.mStream = null;
                         playStreamFallback(config, alarmInstance, fallback);
                     });
                 instance.mStream.start();
             } else {
                 LogUtils.i("Internet alarm: using local fallback before first unlock");
+                report.add(Source.STREAM, Reason.LOCKED);
                 playStreamFallback(config, alarmInstance, fallback);
             }
         } else if (!isRingtoneSilent) {
@@ -341,6 +356,7 @@ public final class AlarmKlaxon {
             }
         }
 
+        return report;
     }
 
     private static void playStreamFallback(Config config, AlarmInstance alarmInstance, android.net.Uri local) {
@@ -365,6 +381,7 @@ public final class AlarmKlaxon {
         } catch (RuntimeException e) {
             LogUtils.e("Could not configure stream fallback routing", e);
             AlarmKlaxon instance = getInstance();
+            instance.mFallbackReport.add(Source.LOCAL, Reason.AUDIO_UNAVAILABLE);
             instance.cancelLocalWatchdog();
             instance.stopLocalPlayers();
             instance.startEmbeddedAlarm();
@@ -382,7 +399,9 @@ public final class AlarmKlaxon {
         AlarmKlaxon instance = getInstance();
         instance.mPlaybackSound = new PlaybackSound(localUri != null ? localUri : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), false);
         instance.cancelLocalWatchdog();
-        AlarmPlaybackHealth health = new AlarmPlaybackHealth();
+        AlarmFallbackReport report = instance.mFallbackReport;
+        AlarmPlaybackHealth health = new AlarmPlaybackHealth(
+            () -> report.add(Source.LOCAL, Reason.IN_CALL_SOUND));
         instance.mLocalHealth = health;
         try {
             // Crescendo duration always in milliseconds
@@ -449,6 +468,10 @@ public final class AlarmKlaxon {
                 if (!mStarted || mLocalHealth != health) return;
                 if (!emergency && mRingtonePlayer != null) mRingtonePlayer.sampleAlarmPlayback();
                 if (health.hasFailed()) {
+                    boolean explicitFailure = health.hasExplicitFailure();
+                    mFallbackReport.add(emergency ? Source.EMBEDDED : Source.LOCAL,
+                        emergency ? (explicitFailure ? Reason.EMBEDDED_ERROR : Reason.EMBEDDED_STALLED)
+                            : (explicitFailure ? Reason.LOCAL_ERROR : Reason.LOCAL_STALLED));
                     cancelLocalWatchdog();
                     if (emergency) {
                         LogUtils.e("Built-in alarm audio failed; using synthesized emergency tone");
@@ -503,7 +526,9 @@ public final class AlarmKlaxon {
         mPlaybackSound = new PlaybackSound(null, true);
         ensureEmergencyVolume();
         Context context = DeskClockApplication.getAppContext();
-        AlarmPlaybackHealth health = new AlarmPlaybackHealth();
+        AlarmFallbackReport report = mFallbackReport;
+        AlarmPlaybackHealth health = new AlarmPlaybackHealth(
+            () -> report.add(Source.EMBEDDED, Reason.IN_CALL_SOUND));
         mLocalHealth = health;
         try {
             // Separate worker and platform decoder, even when the primary player used MediaPlayer.
@@ -521,11 +546,14 @@ public final class AlarmKlaxon {
         ensureEmergencyVolume();
         Context context = DeskClockApplication.getAppContext();
         try {
+            AlarmFallbackReport report = mFallbackReport;
             mEmergencyTone = new EmergencyTonePlayer(
-                RingtoneUtils.isInTelephoneCall(context.getSystemService(AudioManager.class)));
+                RingtoneUtils.isInTelephoneCall(context.getSystemService(AudioManager.class)),
+                () -> report.add(Source.TONE, Reason.TONE_ERROR));
             mEmergencyTone.start();
         } catch (RuntimeException e) {
             LogUtils.e("Could not start emergency tone generator", e);
+            mFallbackReport.add(Source.TONE, Reason.TONE_ERROR);
         }
     }
 

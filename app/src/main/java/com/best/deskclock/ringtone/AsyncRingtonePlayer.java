@@ -213,6 +213,7 @@ public final class AsyncRingtonePlayer {
 
             if (inCall) {
                 ringtoneUri = RingtoneUtils.getInCallRingtoneUri(context);
+                if (health != null) health.reportInCallFallback();
             }
 
             Uri defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
@@ -377,3 +378,4 @@ public final class AsyncRingtonePlayer {
     }
 
 }
+

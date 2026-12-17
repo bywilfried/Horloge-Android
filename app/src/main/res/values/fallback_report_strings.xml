@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fallback_report_title">Backup alarm sound used</string>
+    <string name="fallback_report_preview_title">Backup sound used during preview</string>
+    <string name="fallback_report_channel">Alarm audio diagnostics</string>
+    <string name="fallback_report_open">Tap for the cause and suggested fixes</string>
+    <string name="fallback_report_embedded">Bundled backup sound</string>
+    <string name="fallback_report_tone">Last-resort generated tone</string>
+    <string name="fallback_report_test_again">After checking these points, test the alarm again with the phone locked. If the problem persists, export the diagnostic logs from the app.</string>
+    <string name="fallback_reason_locked">The phone had not been unlocked since restarting. Unlock it once after each restart before relying on an Internet alarm.</string>
+    <string name="fallback_reason_external">An external audio device was connected while the phone speaker was required. Disconnect Bluetooth or wired headphones, or enable automatic audio routing if you want to use that device.</string>
+    <string name="fallback_reason_route">The required audio output was unavailable or changed. Check Bluetooth, wired headphones and automatic audio routing.</string>
+    <string name="fallback_reason_telephone">A telephone call was in progress and prevented normal Internet playback. Check the call state and test the alarm outside a call.</string>
+    <string name="fallback_reason_audio">Android audio was unavailable or an audio operation failed. Check sound playback in another app and restart the phone if necessary.</string>
+    <string name="fallback_reason_focus">Android denied or withdrew audio focus. Close conflicting media apps, end any call and test again.</string>
+    <string name="fallback_reason_volume">The audio stream was muted or at zero volume. Check alarm and media volume and the selected audio output.</string>
+    <string name="fallback_reason_spotify_link">The Spotify link is invalid. Copy a playlist, album or track link again from Spotify.</string>
+    <string name="fallback_reason_spotify_client">No Spotify Client ID was configured. Open Clock settings, then Spotify, enter your Client ID and validate the connection.</string>
+    <string name="fallback_reason_spotify_connection">The connection to Spotify failed. Check that Spotify is installed, logged in and allowed to run in the background, that the network is available, and revalidate the connection in Clock settings.</string>
+    <string name="fallback_reason_spotify_timeout">Spotify playback could not be confirmed within 30 seconds. Check that the selected content plays in Spotify, network access, account access and battery restrictions.</string>
+    <string name="fallback_reason_spotify_playback">Spotify did not confirm the requested content or stopped responding to playback commands. Check the link, availability of the track or playlist, account and connection.</string>
+    <string name="fallback_reason_spotify_audio">Spotify audio output or progress could no longer be confirmed. Check media and alarm volumes, the audio route and whether Spotify still plays normally.</string>
+    <string name="fallback_reason_stream_link">The direct HTTPS audio link is invalid. Enter a valid direct stream URL, not a station web page.</string>
+    <string name="fallback_reason_stream_network">The Internet audio connection failed or timed out. Check Wi-Fi or mobile data, and whether the same URL plays in a browser.</string>
+    <string name="fallback_reason_stream_http">The server refused the request or returned an HTTP error. Check that the URL is still valid, publicly accessible and supports direct HTTPS playback.</string>
+    <string name="fallback_reason_stream_format">The audio format or decoder could not be used. Try a direct MP3, AAC or HLS stream from the station.</string>
+    <string name="fallback_reason_stream_timeout">No audible signal was confirmed within 15 seconds. Check network speed, the URL and availability of the audio stream.</string>
+    <string name="fallback_reason_stream_stalled">Progress or decoded audio stopped for about 5 seconds. Check network stability and try another stream from the station.</string>
+    <string name="fallback_reason_stream_silent">No non-silent decoded audio was detected for about 10 seconds. Check whether the station is transmitting sound.</string>
+    <string name="fallback_reason_stream_ended">The stream ended unexpectedly. Check the link and whether it is still a live audio stream.</string>
+    <string name="fallback_reason_stream_error">The Internet player encountered an error. Check the direct URL in a browser, the network and try another compatible stream or format.</string>
+    <string name="fallback_reason_local_error">The local sound failed to play. Check that the selected file still exists, is accessible and can be played; choose a different ringtone if necessary.</string>
+    <string name="fallback_reason_local_stalled">Local sound playback did not progress for about 8 seconds. Test another local or system ringtone and check the audio output.</string>
+    <string name="fallback_reason_embedded_error">The bundled sound could not be played. A generated tone was attempted instead. Check Android audio and restart the phone if needed.</string>
+    <string name="fallback_reason_embedded_stalled">The bundled sound did not progress for about 8 seconds. A generated tone was attempted instead. Check Android audio.</string>
+    <string name="fallback_reason_tone_error">Android also reported a failure of the last-resort tone. Sound output cannot be guaranteed; check the phone audio and use an independent alarm until this is resolved.</string>
+    <string name="fallback_reason_in_call_sound">Android substituted the sound intended for an ongoing telephone call. Test again outside a call.</string>
+</resources>

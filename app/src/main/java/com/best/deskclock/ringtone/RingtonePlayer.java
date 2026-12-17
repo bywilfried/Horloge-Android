@@ -232,6 +232,7 @@ public final class RingtonePlayer {
 
         if (inCall) {
             ringtoneUri = RingtoneUtils.getInCallRingtoneUri(mContext);
+            if (health != null) health.reportInCallFallback();
         }
 
         if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(ringtoneUri)) {
@@ -628,3 +629,4 @@ public final class RingtonePlayer {
     }
 
 }
+

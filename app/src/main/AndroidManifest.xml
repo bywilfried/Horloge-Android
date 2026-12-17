@@ -216,6 +216,11 @@
             android:theme="@android:style/Theme.NoDisplay" />
 
         <activity
+            android:name="com.best.deskclock.alarms.AlarmFallbackDetailsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <activity
             android:name="com.best.deskclock.settings.AlarmDisplayPreviewActivity"
             android:excludeFromRecents="true"
             android:taskAffinity=""

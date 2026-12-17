@@ -14,11 +14,17 @@ import java.util.concurrent.TimeUnit;
 public final class EmergencyTonePlayer {
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
     private final int volume;
+    private final Runnable onFailure;
     private volatile boolean stopped;
     private ToneGenerator tone;
 
     public EmergencyTonePlayer(boolean inCall) {
+        this(inCall, () -> {});
+    }
+
+    public EmergencyTonePlayer(boolean inCall, Runnable onFailure) {
         volume = inCall ? 14 : 100;
+        this.onFailure = onFailure;
     }
 
     public void start() {
@@ -28,10 +34,12 @@ public final class EmergencyTonePlayer {
                 if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_ALARM, volume);
                 if (!stopped && !tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1000)) {
                     LogUtils.e("Emergency alarm tone rejected; will retry");
+                    if (!stopped) onFailure.run();
                     releaseTone();
                 }
             } catch (RuntimeException e) {
                 LogUtils.e("Emergency alarm tone failed; will retry", e);
+                if (!stopped) onFailure.run();
                 releaseTone();
             }
         }, 0, 1300, TimeUnit.MILLISECONDS);
@@ -61,3 +69,4 @@ public final class EmergencyTonePlayer {
         }
     }
 }
+

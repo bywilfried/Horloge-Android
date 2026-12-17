@@ -104,6 +104,8 @@ Pour tout réveil sonore, Horloge surveille également le lecteur local. En cas 
 
 Les réveils volontairement silencieux ne sont pas concernés. La surveillance locale vérifie les erreurs et la progression de la lecture, pas le contenu sonore d'un fichier silencieux ni le son réellement émis. Aucune protection logicielle ne garantit le réveil si Android, le matériel audio ou le téléphone est hors service.
 
+Lorsqu’une sonnerie de remplacement a été nécessaire, une notification silencieuse s’affiche à la fin de la sonnerie. Touchez-la pour consulter la cause détectée, les différentes étapes de secours (y compris les échecs du son local ou intégré) et les vérifications proposées. Ce rapport est également disponible après l’arrêt ou le report explicite d’un aperçu avec simulation audio. L’autorisation de notification est nécessaire ; les détails techniques restent dans les journaux de diagnostic.
+
 ### Autorisations et dépannage
 
 - Vérifier les autorisations dans **Paramètres → Gestion des autorisations** : alarmes exactes, notifications, affichage plein écran et restrictions de batterie, selon la version d'Android.
@@ -237,6 +239,8 @@ In an alarm's ringtone picker, select **Internet audio / radio** and enter a dir
 For every audible alarm, Horloge also monitors the local player. On a playback error or after approximately 8 seconds with no progress, it switches to an OGG ringtone bundled in the APK, independent of user files, Spotify and Internet access. If that playback also fails, an Android-generated tone repeats until the alarm is dismissed or snoozed. The final fallbacks use the alarm volume stream without crescendo; if the volume is zero, it is temporarily raised to about half the maximum, and the previous volume and mute state are restored when the alarm stops. The bundled ringtone prefers the phone speaker on Android 9 and later when supported; the final tone's routing is managed by Android.
 
 Intentionally silent alarms are unaffected. Local monitoring checks playback errors and progression, not whether a file contains silence or whether sound physically reaches the listener. No software safeguard can guarantee an alarm if Android, the audio hardware or the phone itself is unavailable.
+
+A notification is posted when a ringing attempt ends if a backup sound was required. Tap it to read the detected cause, the sequence of replacement sounds (including failures of the local or bundled sound), and troubleshooting suggestions. The report is also available after explicitly stopping or snoozing an audio preview. It is silent and requires notification permission; technical details remain in the diagnostic logs.
 
 ### Permissions and troubleshooting
 

@@ -64,6 +64,7 @@ import androidx.lifecycle.Lifecycle;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmActivity;
 import com.best.deskclock.alarms.AlarmKlaxon;
+import com.best.deskclock.alarms.AlarmFallbackReport;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.base.BaseActivity;
@@ -92,6 +93,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
     private AlarmActivityBinding mBinding;
     private boolean mSimulateAudio;
+    private AlarmFallbackReport mSimulationReport;
 
     private void startSimulationAudio() {
         String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
@@ -108,7 +110,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         var config = new com.best.deskclock.alarms.AlarmKlaxon.Config(SettingsDAO.isAdvancedAudioPlaybackEnabled(getPrefs()),
             SettingsDAO.getAlarmFeaturesToDisplay(getPrefs()).contains(PreferencesDefaultValues.VISIBLE_VOLUME),
             SettingsDAO.getVibrationStartDelay(getPrefs()), false, SettingsDAO.getVibrationPattern(getPrefs()), playerConfig);
-        if (!com.best.deskclock.alarms.AlarmKlaxon.startPreview(this, config, alarm)) finish();
+        if (!com.best.deskclock.alarms.AlarmKlaxon.startPreview(this, config, alarm)) {
+            finish();
+            return;
+        }
+        mSimulationReport = AlarmKlaxon.getPreviewFallbackReport(this);
     }
     private void stopSimulationAudio() {
         mHandler.removeCallbacks(mSoundTitleRefresh);
@@ -117,6 +123,12 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             com.best.deskclock.ringtone.SpotifyDiagnostics.record(this, "Simulation audio stopped; handled=" + mIsActionPerformed);
             com.best.deskclock.alarms.AlarmKlaxon.stopPreview(this);
         }
+    }
+
+    private void publishSimulationReport() {
+        AlarmFallbackReport report = mSimulationReport;
+        mSimulationReport = null;
+        if (report != null) report.publish(this, getString(R.string.preview_title), true);
     }
 
     private String mAlarmFontPath;
@@ -1238,6 +1250,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (isCurrentSnoozeDisabled()) { performDismiss(); return; }
         mIsActionPerformed = true;
         stopSimulationAudio();
+        publishSimulationReport();
 
         stopFlash();
 
@@ -1304,6 +1317,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         }
         mIsActionPerformed = true;
         stopSimulationAudio();
+        publishSimulationReport();
 
         stopFlash();
 

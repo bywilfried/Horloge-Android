@@ -29,6 +29,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 
 import com.best.deskclock.utils.LogUtils;
+import com.best.deskclock.alarms.AlarmFallbackReport.Reason;
 import com.best.deskclock.utils.RingtoneUtils;
 
 import java.io.IOException;
@@ -43,7 +44,7 @@ public final class StreamAlarmPlayer {
     private static final long SILENCE_TIMEOUT = 10000L;
     private static final long POLL_INTERVAL = 500L;
 
-    public interface Fallback { void onFailure(StreamAlarmPlayer source); }
+    public interface Fallback { void onFailure(StreamAlarmPlayer source, Reason reason); }
 
     private final Context context;
     private final String url;
@@ -91,18 +92,20 @@ public final class StreamAlarmPlayer {
             active = true;
             started = lastProgress = lastAudible = SystemClock.elapsedRealtime();
             try {
-                if (url == null || audio == null || RingtoneUtils.isInTelephoneCall(audio)) {
-                    fail("Invalid stream or audio unavailable"); return;
+                if (url == null) { fail(Reason.STREAM_LINK, "Invalid stream URL"); return; }
+                if (audio == null) { fail(Reason.AUDIO_UNAVAILABLE, "Audio unavailable"); return; }
+                if (RingtoneUtils.isInTelephoneCall(audio)) {
+                    fail(Reason.TELEPHONE, "Telephone call in progress"); return;
                 }
                 boolean connected = RingtoneUtils.hasExternalAudioDeviceConnected(context, true);
-                if (connected && !allowExternal) { fail("Speaker required; external output connected"); return; }
+                if (connected && !allowExternal) { fail(Reason.EXTERNAL_DEVICE, "Speaker required; external output connected"); return; }
                 AudioDeviceInfo device = selectDevice(connected);
-                if (device == null) { fail("Requested output unavailable"); return; }
+                if (device == null) { fail(Reason.ROUTE_CHANGED, "Requested output unavailable"); return; }
                 routeId = device.getId();
                 external = connected;
                 streamType = external ? AudioManager.STREAM_MUSIC : AudioManager.STREAM_ALARM;
                 prepareVolume();
-                if (!requestFocus()) { fail("Audio focus denied"); return; }
+                if (!requestFocus()) { fail(Reason.FOCUS, "Audio focus denied"); return; }
 
                 // A custom PCM sink allows measurement without microphone permission.
                 DefaultRenderersFactory renderers = new DefaultRenderersFactory(context) {
@@ -135,10 +138,10 @@ public final class StreamAlarmPlayer {
                 player.setVolume(crescendoSeconds > 0 ? 0.05f : 1f);
                 player.addListener(new Player.Listener() {
                     @Override public void onPlaybackStateChanged(int state) {
-                        if (mediaMode && state == Player.STATE_ENDED) fail("Stream ended");
+                        if (mediaMode && state == Player.STATE_ENDED) fail(Reason.STREAM_ENDED, "Stream ended");
                     }
                     @Override public void onPlayerError(PlaybackException error) {
-                        fail("Player error " + error.errorCode);
+                        fail(playerErrorReason(error), "Player error " + error.errorCode);
                     }
                 });
                 player.addAnalyticsListener(new AnalyticsListener() {
@@ -156,7 +159,7 @@ public final class StreamAlarmPlayer {
                 handler.postDelayed(watchdog, POLL_INTERVAL);
                 diagnostic("Preparing HTTPS stream");
             } catch (RuntimeException error) {
-                fail("Startup failure: " + error.getClass().getSimpleName());
+                fail(Reason.STREAM_ERROR, "Startup failure: " + error.getClass().getSimpleName());
             }
         });
     }
@@ -186,7 +189,7 @@ public final class StreamAlarmPlayer {
         focusListener = change -> {
             if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
                 handler.post(() -> {
-                    if (generation == focusGeneration) fail("Audio focus lost");
+                    if (generation == focusGeneration) fail(Reason.FOCUS, "Audio focus lost");
                 });
         };
         if (Build.VERSION.SDK_INT >= 26) {
@@ -243,7 +246,7 @@ public final class StreamAlarmPlayer {
             restoreAlarmVolume();
             abandonFocus();
             streamType = AudioManager.STREAM_MUSIC;
-            if (!requestFocus()) { fail("Media focus denied"); return false; }
+            if (!requestFocus()) { fail(Reason.FOCUS, "Media focus denied"); return false; }
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), false);
             player.setPreferredAudioDevice(null);
@@ -258,7 +261,7 @@ public final class StreamAlarmPlayer {
             diagnostic("Continued as media");
             return active;
         } catch (RuntimeException error) {
-            fail("Media handoff failed: " + error.getClass().getSimpleName());
+            fail(Reason.STREAM_ERROR, "Media handoff failed: " + error.getClass().getSimpleName());
             return false;
         }
     }
@@ -269,12 +272,17 @@ public final class StreamAlarmPlayer {
             long now = SystemClock.elapsedRealtime();
             boolean connected = RingtoneUtils.hasExternalAudioDeviceConnected(context, true);
             AudioDeviceInfo device = selectDevice(connected && allowExternal);
-            if ((connected && !allowExternal) || connected != external || device == null || device.getId() != routeId
-                || RingtoneUtils.isInTelephoneCall(audio)) {
-                fail("Audio route changed or unavailable"); return;
+            if (RingtoneUtils.isInTelephoneCall(audio)) {
+                fail(Reason.TELEPHONE, "Telephone call in progress"); return;
+            }
+            if (connected && !allowExternal) {
+                fail(Reason.EXTERNAL_DEVICE, "Speaker required; external output connected"); return;
+            }
+            if (connected != external || device == null || device.getId() != routeId) {
+                fail(Reason.ROUTE_CHANGED, "Audio route changed or unavailable"); return;
             }
             if (audio.getStreamVolume(streamType) <= 0 || audio.isStreamMute(streamType)) {
-                fail("Audio volume muted"); return;
+                fail(Reason.VOLUME, "Audio volume muted"); return;
             }
 
             long position = player.getCurrentPosition();
@@ -294,16 +302,16 @@ public final class StreamAlarmPlayer {
             }
 
             if (!confirmed && now - started >= START_TIMEOUT) {
-                fail("No audible playback within 15 seconds"); return;
+                fail(Reason.STREAM_TIMEOUT, "No audible playback within 15 seconds"); return;
             }
             if (confirmed && (now - lastProgress >= STALL_TIMEOUT || now - signal.lastPcmAt >= STALL_TIMEOUT)) {
-                fail("Playback stalled for 5 seconds"); return;
+                fail(Reason.STREAM_STALLED, "Playback stalled for 5 seconds"); return;
             }
             if (confirmed && now - lastAudible >= SILENCE_TIMEOUT) {
-                fail("No audible PCM for 10 seconds"); return;
+                fail(Reason.STREAM_SILENT, "No audible PCM for 10 seconds"); return;
             }
             if (player.getPlaybackState() == Player.STATE_ENDED) {
-                fail("Stream ended"); return;
+                fail(Reason.STREAM_ENDED, "Stream ended"); return;
             }
             if (confirmed && crescendoSeconds > 0 && rampStart >= 0) {
                 float gain = Math.min(1f, (now - rampStart) / (crescendoSeconds * 1000f));
@@ -311,11 +319,25 @@ public final class StreamAlarmPlayer {
             }
             handler.postDelayed(watchdog, POLL_INTERVAL);
         } catch (RuntimeException error) {
-            fail("Playback monitor error: " + error.getClass().getSimpleName());
+            fail(Reason.STREAM_ERROR, "Playback monitor error: " + error.getClass().getSimpleName());
         }
     }
 
-    private void fail(String reason) {
+    private static Reason playerErrorReason(PlaybackException error) {
+        return switch (error.errorCode) {
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> Reason.STREAM_NETWORK;
+            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> Reason.STREAM_HTTP;
+            case PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
+                 PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+                 PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
+                 PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+                 PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> Reason.STREAM_FORMAT;
+            default -> Reason.STREAM_ERROR;
+        };
+    }
+
+    private void fail(Reason cause, String reason) {
         if (!active) return;
         diagnostic((mediaMode ? "Media stopped: " : "Fallback: ") + reason);
         Runnable ended = mediaEnded;
@@ -323,7 +345,7 @@ public final class StreamAlarmPlayer {
         if (mediaMode) {
             if (ended != null) ended.run();
         } else {
-            fallback.onFailure(this);
+            fallback.onFailure(this, cause);
         }
     }
 
