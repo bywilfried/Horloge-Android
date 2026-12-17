@@ -2,13 +2,15 @@
 
 [Français](#français) | [English](#english) | [Screenshots / Captures d’écran](#screenshots--captures-décran)
 
-[GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
+[Site web / Website](https://bywilfried.fr) · [GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
 
 ## Français
 
 Horloge est une application Android de réveil et d'horloge personnalisable, basée sur le projet open source [Clock de BlackyHawky](https://github.com/BlackyHawky/Clock), lui-même issu d'AOSP Clock.
 
-Ce fork indépendant ajoute notamment une intégration expérimentale de Spotify pour les réveils. Les alarmes classiques restent utilisables sans Spotify ni compte Spotify.
+Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimentale), des flux audio Internet et des webradios, ainsi que des mécanismes de secours audio. Les alarmes classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
+
+**Version du code : 1.1.0.** Les APK publiés sont disponibles dans GitHub Releases.
 
 ### Téléchargement
 
@@ -41,7 +43,8 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
 - Flux audio Internet et webradios via URL HTTPS directe, avec vérification du signal, sonnerie locale de secours et possibilité de continuer l’écoute après le réveil.
 - Sécurité audio à plusieurs niveaux pour les réveils : sonnerie locale, son embarqué et tonalité synthétisée en dernier recours.
-- Diagnostics et export des journaux, y compris les événements Spotify et les décisions de secours audio.
+- Rapport de diagnostic après utilisation d'une sonnerie de secours, icône de la source réellement jouée sur l'écran de réveil et export des journaux techniques.
+- Interface de sélection de la source audio avec pages dédiées Spotify et webradio, adaptée au thème actif, aux couleurs d'accentuation et aux options d'arrière-plan.
 
 ### Sauvegarde et restauration
 
@@ -75,8 +78,8 @@ Documentation officielle : [configuration du SDK Android](https://developer.spot
 #### Utiliser Spotify pour un réveil
 
 1. Dans Spotify, partager une playlist, un album ou une chanson et copier son lien direct (`https://open.spotify.com/playlist/…`, `/album/…` ou `/track/…`). Les URI `spotify:playlist:…`, `spotify:album:…` et `spotify:track:…` sont également acceptées.
-2. Dans Horloge, modifier la sonnerie du réveil et choisir Spotify, puis renseigner le lien Spotify.
-3. Configurer la lecture aléatoire pour une playlist ou un album si souhaité. Pour une chanson, cette option est désactivée : le titre redémarre du début et se répète pendant le réveil. Conserver une sonnerie locale de secours.
+2. Dans Horloge, modifier la sonnerie du réveil, choisir Spotify et ouvrir **Paramètres Spotify · Lien et lecture** pour renseigner le lien Spotify.
+3. Configurer la lecture aléatoire pour une playlist ou un album si souhaité. Pour une chanson, cette option est désactivée : le titre redémarre du début et se répète pendant le réveil. Choisir le comportement après l'arrêt (arrêter Spotify, demander ou continuer l'écoute) et, si souhaité, conserver le volume atteint. Enregistrer et choisir une sonnerie locale de secours dans la liste.
 4. Tester un réveil quelques minutes à l'avance, téléphone verrouillé, avec le volume et les périphériques audio habituels.
 
 La page de gestion des autorisations donne également accès à la configuration et indique si une connexion Spotify a déjà été validée. Ce statut ne garantit pas que Spotify sera joignable au déclenchement du réveil.
@@ -88,9 +91,9 @@ La page de gestion des autorisations donne également accès à la configuration
 
 ### Flux audio Internet et webradio
 
-Dans la sonnerie d'un réveil, choisir **Flux audio Internet / webradio**, puis saisir une adresse HTTPS directe vers un fichier ou un flux audio (par exemple MP3, AAC, OGG, ou HLS avec une URL `.m3u8`). Les pages web (YouTube, pages de stations), les liens HTTP non chiffrés et les fichiers de listes de stations M3U/PLS ne sont pas pris en charge. Aucun compte ni application tierce n'est nécessaire.
+Dans la sonnerie d'un réveil, choisir **Flux audio Internet / webradio**, ouvrir **Paramètres du flux audio**, puis saisir une adresse HTTPS directe vers un fichier ou un flux audio (par exemple MP3, AAC, OGG, ou HLS avec une URL `.m3u8`). Les pages web (YouTube, pages de stations), les liens HTTP non chiffrés et les fichiers de listes de stations M3U/PLS ne sont pas pris en charge. Aucun compte ni application tierce n'est nécessaire.
 
-- Sélectionner également une sonnerie locale de secours. Les liens Internet et Spotify restent mémorisés indépendamment, même lorsque la source choisie est locale.
+- Sélectionner également une sonnerie locale de secours dans la liste. La lecture automatique de cette liste sert uniquement à écouter les sons locaux avant de les choisir. Les liens Internet et Spotify restent mémorisés indépendamment, même lorsque la source choisie est locale.
 - Le lecteur surveille la progression de la sortie audio, le signal PCM décodé (seuil RMS approximatif de −60 dBFS), le volume et les périphériques audio, sans microphone. Les fichiers audio sont joués en boucle ; les webradios restent en direct.
 - La sonnerie locale prend définitivement le relais en cas d'erreur, après 15 secondes sans démarrage audible, après 5 secondes de blocage ou après 10 secondes de silence prolongé. Une modification ou incompatibilité du routage audio entraîne également le secours. Si la sortie externe est indisponible ou muette, le secours privilégie le haut-parleur. Le démarrage avant le premier déverrouillage utilise directement la sonnerie locale.
 - Le flux respecte le routage automatique lorsqu'il est activé dans la lecture avancée ; sinon, un périphérique externe connecté déclenche le secours pour privilégier le haut-parleur du téléphone. Le volume progressif reste disponible.
@@ -148,7 +151,9 @@ Les contributions et signalements concernant ce fork se font sur [GitHub](https:
 
 Horloge is a customizable Android alarm clock based on the open-source [Clock by BlackyHawky](https://github.com/BlackyHawky/Clock), itself derived from AOSP Clock.
 
-This independent fork adds experimental Spotify alarm integration. Conventional alarms remain usable without Spotify or a Spotify account.
+This independent fork adds experimental Spotify alarms, Internet audio and web radio, and multi-stage audio fallback safeguards. Conventional alarms remain usable without Spotify, a Spotify account or Internet access.
+
+**Source version: 1.1.0.** Published APKs are available from GitHub Releases.
 
 ### Download
 
@@ -177,7 +182,8 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
 - Internet audio and web radio via direct HTTPS URLs, with signal checks, a local fallback ringtone and optional continued listening after dismissal.
 - Multi-stage alarm audio safeguards: local ringtone, bundled sound and synthesized tone as a last resort.
-- Diagnostic logs, including Spotify events and audio fallback decisions.
+- Post-alarm fallback reports, an icon showing the actual sound source on the ringing screen, and exportable diagnostic logs.
+- Contextual audio source picker and dedicated Spotify and web radio settings pages that follow the active theme, accent colors and card background preferences.
 
 ### Backup and restore
 
@@ -211,8 +217,8 @@ Official documentation: [Android SDK setup](https://developer.spotify.com/docume
 #### Set a Spotify alarm
 
 1. Copy a playlist, album or track's direct share link in Spotify (`https://open.spotify.com/playlist/…`, `/album/…` or `/track/…`). Spotify URIs (`spotify:playlist:…`, `spotify:album:…`, `spotify:track:…`) are also accepted.
-2. Edit an alarm's ringtone in Horloge, select Spotify and enter the Spotify link.
-3. Set shuffle for playlists or albums if desired. For a single track, shuffle is disabled: the track starts from the beginning and repeats during the alarm. Retain a local fallback ringtone.
+2. Edit an alarm's ringtone in Horloge, select Spotify and open **Spotify settings · Link and playback** to enter the Spotify link.
+3. Set shuffle for playlists or albums if desired. For a single track, shuffle is disabled: the track starts from the beginning and repeats during the alarm. Choose whether to stop Spotify, ask each time or continue listening after dismissal, and optionally keep the reached volume. Save and choose a local fallback ringtone from the list.
 4. Test an alarm a few minutes ahead with your phone locked, using your usual volume and audio devices.
 
 The permissions management page also provides access to Spotify setup and shows whether a connection was previously validated. It does not guarantee that Spotify is currently reachable.
@@ -224,9 +230,9 @@ The permissions management page also provides access to Spotify setup and shows 
 
 ### Internet audio and web radio
 
-In an alarm's ringtone picker, select **Internet audio / radio** and enter a direct HTTPS audio file or stream URL (for example MP3, AAC, OGG, or HLS with an `.m3u8` URL). Web pages (YouTube or station websites), unencrypted HTTP links and M3U/PLS station directory files are not supported. No account or third-party application is required.
+In an alarm's ringtone picker, select **Internet audio / radio**, open **Internet audio settings** and enter a direct HTTPS audio file or stream URL (for example MP3, AAC, OGG, or HLS with an `.m3u8` URL). Web pages (YouTube or station websites), unencrypted HTTP links and M3U/PLS station directory files are not supported. No account or third-party application is required.
 
-- Also select a local fallback ringtone. Internet and Spotify links are remembered separately, even when a local sound is selected.
+- Also select a local fallback ringtone from the list. Automatic preview only applies to local ringtones. Internet and Spotify links are remembered separately, even when a local sound is selected.
 - The player monitors audio output progression, decoded PCM signal (approximately −60 dBFS RMS threshold), volume and audio devices, without the microphone. Audio files are repeated; live radio stays live.
 - The local fallback permanently takes over on an error, after 15 seconds without audible startup, 5 seconds of stalled playback or 10 seconds of prolonged silence. A routing change or conflict also triggers fallback. If the external output is unavailable or muted, the fallback prioritizes the speaker. Before the first unlock, the local ringtone is used directly.
 - The stream uses automatic routing when enabled in advanced audio playback; otherwise a connected external device triggers the fallback to prioritize the phone speaker. Crescendo remains available.
@@ -282,9 +288,9 @@ Contributions and reports for this fork belong in [this repository](https://gith
 
 ## Screenshots / Captures d’écran
 
-These existing screenshots illustrate the inherited Clock interface; they do not yet show the new Spotify integration.
+These existing screenshots illustrate the inherited Clock interface; they do not yet show the Spotify and web radio integration or the updated audio source picker.
 
-Ces captures existantes illustrent l'interface héritée de Clock ; elles ne présentent pas encore la nouvelle intégration Spotify.
+Ces captures existantes illustrent l'interface héritée de Clock ; elles ne présentent pas encore les intégrations Spotify et webradio ni le sélecteur de source sonore actualisé.
 
 <details>
 <summary><b>Screenshots / Captures d’écran</b></summary>
