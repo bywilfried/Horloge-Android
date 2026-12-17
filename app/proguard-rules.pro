@@ -29,3 +29,12 @@
 # Spotify protocol models are deserialized reflectively by Gson. Preserve their fields
 # and names in minified RELEASE builds so that player-state events remain readable.
 -keep class com.spotify.protocol.types.** { *; }
+
+# App Remote instantiates its Spotify locator by reflection (Class.forName + public constructor).
+# R8 can otherwise staticize ReleaseSpotifyLocator and remove its constructor/interface,
+# making the release build fail before it even attempts Spotify authorization.
+# Keep the relatively small App Remote SDK intact; the application remains minified.
+-keep class com.spotify.android.appremote.** { *; }
+
+# Keep SDK exception names readable in production diagnostics.
+-keepnames class com.spotify.** extends java.lang.Throwable

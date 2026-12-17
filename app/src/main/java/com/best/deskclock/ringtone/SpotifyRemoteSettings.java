@@ -57,7 +57,16 @@ public final class SpotifyRemoteSettings {
     public static void connect(android.app.Activity activity, java.util.function.Consumer<String> result) {
         String value = clientId(activity);
         if (!value.matches("[0-9a-fA-F]{32}")) { result.accept(activity.getString(R.string.spotify_invalid_id)); return; }
-        SpotifyDiagnostics.record(activity, "Configuration connection requested");
+        SpotifyDiagnostics.record(activity, "Configuration connection requested; package=" + activity.getPackageName()
+            + "; Android API=" + android.os.Build.VERSION.SDK_INT);
+        try {
+            android.content.pm.PackageInfo spotify = activity.getPackageManager().getPackageInfo("com.spotify.music", 0);
+            SpotifyDiagnostics.record(activity, "Spotify installed; version=" + spotify.versionName);
+        } catch (PackageManager.NameNotFoundException e) {
+            SpotifyDiagnostics.record(activity, "Standard Spotify package not visible or installed");
+        } catch (RuntimeException e) {
+            SpotifyDiagnostics.record(activity, "Spotify package check failed: " + e.getClass().getName());
+        }
         try {
             SpotifyAppRemote.connect(activity, params(activity,true), new Connector.ConnectionListener() {
                 @Override public void onConnected(SpotifyAppRemote remote) {
@@ -67,13 +76,24 @@ public final class SpotifyRemoteSettings {
                     activity.runOnUiThread(() -> result.accept(activity.getString(R.string.spotify_connected)));
                 }
                 @Override public void onFailure(Throwable error) {
-                    SpotifyDiagnostics.record(activity, "Configuration connection failed: " + error);
+                    recordConnectionFailure(activity, error);
                     activity.runOnUiThread(() -> result.accept(activity.getString(R.string.spotify_failed, error.getClass().getSimpleName())));
                 }
             });
         } catch (RuntimeException error) {
+            recordConnectionFailure(activity, error);
             result.accept(activity.getString(R.string.spotify_failed, error.getClass().getSimpleName()));
         }
     }
+    private static void recordConnectionFailure(Context context, Throwable error) {
+        SpotifyDiagnostics.record(context, "Configuration connection failed: " + error);
+        Throwable cause = error.getCause();
+        for (int depth = 0; cause != null && cause != error && depth < 5; depth++) {
+            // Keep nested exception types without dumping tokens or request data.
+            SpotifyDiagnostics.record(context, "Caused by: " + cause.getClass().getName());
+            cause = cause.getCause();
+        }
+    }
+
     public static void showDiagnostics(android.app.Activity activity) { SpotifyDiagnostics.show(activity); }
 }
