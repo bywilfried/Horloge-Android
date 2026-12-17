@@ -503,7 +503,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         mSourcePanel.setPadding(padding, padding, padding, 0);
         mSourcePanel.setSaveFromParentEnabled(false);
 
-        LinearLayout sourceCard = AudioSourceUi.card(mSourcePanel);
+        LinearLayout sourceCard = AudioSourceUi.card(mSourcePanel, getCardStyleConfig());
         mSources = new RadioGroup(this);
         mSources.setOrientation(RadioGroup.VERTICAL);
         var local = AudioSourceUi.radio(this, R.string.spotify_local_sound, getGeneralTypeface());
@@ -519,14 +519,14 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         mSources.check(mStreamSelected ? mStreamSourceId : mSpotifySelected ? mSpotifySourceId : mLocalSourceId);
 
         var spotifySettings = AudioSourceUi.navigation(mSourcePanel, R.string.spotify_settings,
-            R.drawable.ic_spotify, getGeneralTypeface());
+            R.drawable.ic_spotify, getGeneralTypeface(), getCardStyleConfig());
         spotifySettings.setOnClickListener(v -> openAudioSettings(true));
         var setup = AudioSourceUi.navigation(mSourcePanel, R.string.spotify_remote_config,
-            R.drawable.ic_spotify, getGeneralTypeface());
+            R.drawable.ic_spotify, getGeneralTypeface(), getCardStyleConfig());
         setup.setOnClickListener(v -> startActivity(new Intent(this,
             com.best.deskclock.settings.SettingsActivity.class).putExtra("open_spotify", true)));
         var streamSettings = AudioSourceUi.navigation(mSourcePanel, R.string.stream_settings,
-            R.drawable.ic_fab_public, getGeneralTypeface());
+            R.drawable.ic_fab_public, getGeneralTypeface(), getCardStyleConfig());
         streamSettings.setOnClickListener(v -> openAudioSettings(false));
         var status = AudioSourceUi.text(mSourcePanel, R.string.alarm_audio_spotify_not_connected, getGeneralTypeface(), false);
         var fallbackLabel = AudioSourceUi.text(mSourcePanel, R.string.alarm_audio_fallback_heading, getGeneralTypeface(), true);

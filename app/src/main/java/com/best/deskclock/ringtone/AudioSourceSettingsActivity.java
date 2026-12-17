@@ -68,7 +68,7 @@ public final class AudioSourceSettingsActivity extends CollapsingToolbarBaseActi
         });
 
         AudioSourceUi.text(form, R.string.alarm_audio_link, getGeneralTypeface(), true);
-        LinearLayout content = AudioSourceUi.card(form);
+        LinearLayout content = AudioSourceUi.card(form, getCardStyleConfig());
         int fieldPadding = AudioSourceUi.dp(this, 8);
         TextInputLayout input = new TextInputLayout(this);
         input.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
@@ -115,7 +115,7 @@ public final class AudioSourceSettingsActivity extends CollapsingToolbarBaseActi
         AudioSourceUi.text(form, spotify ? R.string.spotify_fallback : R.string.stream_fallback_note,
             getGeneralTypeface(), false);
         AudioSourceUi.text(form, R.string.spotify_after_alarm, getGeneralTypeface(), true);
-        LinearLayout playback = AudioSourceUi.card(form);
+        LinearLayout playback = AudioSourceUi.card(form, getCardStyleConfig());
         modes = new RadioGroup(this);
         modes.setOrientation(RadioGroup.VERTICAL);
         int[] labels = {spotify ? R.string.spotify_always_stop : R.string.stream_always_stop,

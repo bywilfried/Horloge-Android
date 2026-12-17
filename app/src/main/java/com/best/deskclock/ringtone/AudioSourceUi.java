@@ -5,11 +5,14 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.Gravity;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+
+import com.best.deskclock.uidata.UiConfig;
+import com.best.deskclock.utils.ThemeUtils;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.textview.MaterialTextView;
@@ -28,20 +31,19 @@ final class AudioSourceUi {
         return layout;
     }
 
-    static LinearLayout card(LinearLayout parent) {
+    private static android.graphics.drawable.Drawable cardBackground(Context context, UiConfig.CardStyle style) {
+        return ThemeUtils.expressiveCardBackground(context, context.getResources().getDisplayMetrics(),
+            style.isBackgroundDisplayed(), style.isBorderDisplayed(), style.isAmoledDarkMode(), 0, 1);
+    }
+
+    static LinearLayout card(LinearLayout parent, UiConfig.CardStyle style) {
         Context context = parent.getContext();
-        MaterialCardView card = new MaterialCardView(context);
-        card.setRadius(dp(context, 20));
-        card.setCardElevation(0);
-        card.setStrokeWidth(0);
-        card.setCardBackgroundColor(MaterialColors.getColor(parent,
-            com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        LinearLayout content = column(context);
+        content.setBackground(cardBackground(context, style));
+        content.setPadding(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 4));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(context, 8);
-        parent.addView(card, params);
-        LinearLayout content = column(context);
-        content.setPadding(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 4));
-        card.addView(content, new ViewGroup.LayoutParams(-1, -2));
+        parent.addView(content, params);
         return content;
     }
 
@@ -69,24 +71,33 @@ final class AudioSourceUi {
         return view;
     }
 
-    static MaterialButton navigation(LinearLayout parent, int label, int icon, Typeface font) {
+    static MaterialTextView navigation(LinearLayout parent, int label, int icon, Typeface font,
+                                       UiConfig.CardStyle style) {
         Context context = parent.getContext();
-        MaterialButton button = new MaterialButton(context);
-        button.setText(label);
-        button.setTypeface(font);
-        button.setTextSize(16);
-        button.setAllCaps(false);
-        button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        button.setCornerRadius(dp(context, 20));
-        button.setMinHeight(dp(context, 52));
-        int foreground = MaterialColors.getColor(parent, com.google.android.material.R.attr.colorOnSurface);
-        button.setBackgroundTintList(ColorStateList.valueOf(MaterialColors.getColor(parent,
-            com.google.android.material.R.attr.colorSurfaceContainerHighest)));
-        button.setTextColor(foreground);
-        button.setIconResource(icon);
-        button.setIconTint(ColorStateList.valueOf(foreground));
-        button.setIconPadding(dp(context, 16));
-        parent.addView(button, new LinearLayout.LayoutParams(-1, -2));
-        return button;
+        MaterialTextView row = new MaterialTextView(context);
+        row.setText(label);
+        row.setTypeface(font);
+        row.setTextSize(16);
+        row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        row.setMinHeight(dp(context, 56));
+        row.setBackground(ThemeUtils.rippleDrawable(context, cardBackground(context, style)));
+        row.setPaddingRelative(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+        row.setCompoundDrawableTintList(ColorStateList.valueOf(MaterialColors.getColor(parent,
+            com.google.android.material.R.attr.colorOnSurface)));
+        row.setCompoundDrawablePadding(dp(context, 16));
+        row.setClickable(true);
+        row.setFocusable(true);
+        ViewCompat.setAccessibilityDelegate(row, new AccessibilityDelegateCompat() {
+            @Override public void onInitializeAccessibilityNodeInfo(android.view.View host,
+                                                                     AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Button.class.getName());
+            }
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(context, 8);
+        parent.addView(row, params);
+        return row;
     }
 }
