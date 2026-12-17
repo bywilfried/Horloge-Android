@@ -85,19 +85,19 @@ La page de gestion des autorisations donne également accès à la configuration
 
 #### Le réveil sonne mais la fenêtre ne s'affiche pas (écran éteint)
 
-Sur certains appareils Samsung (One UI), le réveil peut sonner normalement sans allumer l'écran ni afficher les commandes d'arrêt et de report. Cela peut arriver avec une sonnerie classique comme avec Spotify.
+Sur certains appareils Android, le réveil peut sonner normalement sans allumer l'écran ni afficher les commandes d'arrêt et de report, notamment lorsque la catégorie de notifications des alarmes est configurée en mode silencieux ou sans affichage contextuel. Cela peut arriver avec une sonnerie classique comme avec Spotify.
 
 Si cela se produit, vérifier la catégorie de notifications des alarmes et minuteurs :
 
 1. Ouvrir les **Paramètres Android → Applications → Horloge** (ou **Clock DEV** si la variante DEV est installée) **→ Notifications → Catégories de notification**.
 2. Ouvrir la catégorie correspondant aux **alarmes et minuteurs en cours**.
 3. Vérifier que les notifications sont autorisées et sélectionner **Alerte**, et non **Silencieux**.
-4. Activer explicitement **Affichage sous forme de pop-up**. Sur One UI, repasser de Silencieux à Alerte peut laisser cette option désactivée.
+4. Si l'option existe, activer explicitement **Affichage sous forme de pop-up** (ou son équivalent). Sur One UI, repasser de Silencieux à Alerte peut laisser cette option désactivée.
 5. Pour ne pas ajouter de son de notification à la sonnerie du réveil, choisir **Aucun** dans le réglage du son si disponible, plutôt que de passer la catégorie en mode Silencieux.
 6. Sur les versions d'Android qui le proposent, vérifier également l'autorisation de notifications plein écran dans Horloge.
 7. Programmer un réveil de test, verrouiller le téléphone et éteindre l'écran pour vérifier que la fenêtre s'affiche.
 
-Ce contournement a été reproduit avec succès sur un téléphone Samsung ; il reste à confirmer sur le Galaxy S20 concerné (Android 13). Les intitulés et chemins peuvent varier selon la version d'Android ou de One UI. Si le problème persiste, exporter les journaux après un essai et joindre le ZIP à un signalement.
+Ce contournement a fonctionné sur plusieurs téléphones Samsung, dont un Galaxy S20 sous Android 13 d'après les derniers essais. Il peut également s'appliquer à d'autres appareils Android. Les intitulés et chemins peuvent varier selon le constructeur et la version du système. Si le problème persiste, exporter les journaux après un essai et joindre le ZIP à un signalement.
 
 Un problème similaire est documenté dans l'[issue #491 du projet d'origine](https://github.com/BlackyHawky/Clock/issues/491).
 
@@ -192,19 +192,19 @@ The permissions management page also provides access to Spotify setup and shows 
 
 #### Alarm rings but the alarm screen does not appear (screen off)
 
-On some Samsung devices (One UI), the alarm may ring normally without waking the screen or displaying the dismiss and snooze controls. This can occur with either a conventional ringtone or Spotify.
+On some Android devices, the alarm may ring normally without waking the screen or displaying the dismiss and snooze controls, particularly when the alarm notification category is set to Silent or pop-up notifications are disabled. This can occur with either a conventional ringtone or Spotify.
 
 If this happens, check the firing alarms and timers notification category:
 
 1. Open **Android Settings → Apps → Horloge** (or **Clock DEV** if using the DEV variant) **→ Notifications → Notification categories**.
 2. Open the category for **firing alarms and timers**.
 3. Ensure notifications are enabled and select **Alert**, not **Silent**.
-4. Explicitly enable **Show as pop-up**. On One UI, switching from Silent back to Alert may leave this option disabled.
+4. If available, explicitly enable **Show as pop-up** (or the equivalent setting). On One UI, switching from Silent back to Alert may leave this option disabled.
 5. To avoid a notification sound in addition to the alarm ringtone, select **None** as the notification sound if available, rather than setting the category to Silent.
 6. On Android versions that offer it, also check the full-screen notification permission in Horloge.
 7. Set a test alarm, lock the phone and turn off the screen to verify that the alarm screen appears.
 
-This workaround has been reproduced successfully on a Samsung phone; it still needs confirmation on the affected Galaxy S20 (Android 13). Setting names and paths may vary by Android or One UI version. If the problem persists, export the diagnostic logs after reproducing it and attach the ZIP to an issue.
+This workaround has worked on multiple Samsung phones, including a Galaxy S20 running Android 13 according to the latest tests. It may also apply to other Android devices. Setting names and paths may vary by manufacturer and OS version. If the problem persists, export the diagnostic logs after reproducing it and attach the ZIP to an issue.
 
 A similar problem is described in [upstream issue #491](https://github.com/BlackyHawky/Clock/issues/491).
 
