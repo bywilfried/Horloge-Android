@@ -262,7 +262,7 @@ public class AlarmService extends Service {
                     }
 
                     case ALARM_MUTE_ACTION -> {
-                        stopAlarmKlaxon();
+                        muteAlarmKlaxon();
                         stopFlash();
                         Events.sendAlarmEvent(R.string.action_mute, R.string.label_intent);
                     }
@@ -553,7 +553,7 @@ public class AlarmService extends Service {
 
             case ALARM_MUTE_ACTION -> {
                 // Stop hardware without changing the alarm state
-                stopAlarmKlaxon();
+                muteAlarmKlaxon();
                 stopFlash();
             }
         }
@@ -858,6 +858,11 @@ public class AlarmService extends Service {
         AlarmKlaxon.releaseResources();
     }
 
+    private void muteAlarmKlaxon() {
+        stopAlarmKlaxon();
+        if (mCurrentAlarm != null) AlarmKlaxon.markMuted(mCurrentAlarm.mId);
+    }
+
     /**
      * Utility method to help stop an alarm properly. Nothing will happen, if alarm is not firing
      * or using a different instance.
@@ -1003,7 +1008,7 @@ public class AlarmService extends Service {
             }
 
             case ALARM_MUTE -> {
-                stopAlarmKlaxon();
+                muteAlarmKlaxon();
                 stopFlash();
             }
         }

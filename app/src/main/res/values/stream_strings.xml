@@ -10,4 +10,5 @@
     <string name="stream_media_channel">Internet audio playback</string>
     <string name="stream_media_title">Internet audio / radio</string>
     <string name="stream_stop_playback">Stop playback</string>
+    <string name="alarm_emergency_sound">Emergency alarm sound</string>
 </resources>

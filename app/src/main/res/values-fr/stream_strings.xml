@@ -10,4 +10,5 @@
     <string name="stream_media_channel">Lecture audio Internet</string>
     <string name="stream_media_title">Flux audio Internet / webradio</string>
     <string name="stream_stop_playback">Arrêter la lecture</string>
+    <string name="alarm_emergency_sound">Sonnerie de secours</string>
 </resources>

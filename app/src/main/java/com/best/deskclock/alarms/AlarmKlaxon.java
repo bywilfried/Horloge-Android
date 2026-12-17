@@ -8,6 +8,8 @@ package com.best.deskclock.alarms;
 
 import android.content.Context;
 import android.media.AudioManager;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Vibrator;
@@ -16,6 +18,7 @@ import android.text.format.DateUtils;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.DeskClockApplication;
+import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.ringtone.AsyncRingtonePlayer;
@@ -41,6 +44,44 @@ public final class AlarmKlaxon {
     private com.best.deskclock.ringtone.SpotifyAlarmPlayer mSpotify;
     private StreamAlarmPlayer mStream;
     private boolean mStarted = false;
+    private PlaybackSound mPlaybackSound;
+    private long mMutedInstanceId = -1;
+
+    /** Current source selected by the klaxon, including a change to the local fallback. */
+    public record PlaybackSound(Uri uri, boolean emergency) {
+        public boolean isSpotify() { return !emergency && SpotifySound.isSpotify(uri); }
+        public boolean isStream() { return !emergency && StreamSound.isStream(uri); }
+        public boolean isSilent() { return !emergency && RingtoneUtils.RINGTONE_SILENT.equals(uri); }
+        public int iconResId() {
+            if (isSpotify()) return R.drawable.ic_spotify;
+            if (isStream()) return R.drawable.ic_fab_public;
+            if (isSilent()) return R.drawable.ic_ringtone_silent;
+            return R.drawable.ic_music_note;
+        }
+        public String sourceDescription(Context context) {
+            if (isSpotify()) return "Spotify";
+            if (isStream()) return context.getString(R.string.stream_source);
+            if (isSilent()) return context.getString(R.string.silent_ringtone_title);
+            if (emergency) return context.getString(R.string.alarm_emergency_sound);
+            return context.getString(R.string.spotify_local_sound);
+        }
+    }
+
+    public static PlaybackSound getPlaybackSound(long id, Object previewOwner, Uri configured) {
+        AlarmKlaxon k = getInstance();
+        if (previewOwner == null && id >= 0 && k.mMutedInstanceId == id)
+            return new PlaybackSound(RingtoneUtils.RINGTONE_SILENT, false);
+        if (k.mStarted && k.mPreviewOwner == previewOwner
+            && (previewOwner != null || k.mPlayingInstanceId == id) && k.mPlaybackSound != null)
+            return k.mPlaybackSound;
+        return new PlaybackSound(configured, false);
+    }
+    /** The service can mute a firing alarm without dismissing its screen. */
+    public static void markMuted(long id) {
+        AlarmKlaxon k = getInstance();
+        if (!k.mStarted && k.mPlayingInstanceId == id) k.mMutedInstanceId = id;
+    }
+
     private static com.best.deskclock.ringtone.SpotifyAlarmPlayer pendingResume;
     public static boolean canResumeSpotify(com.best.deskclock.ringtone.SpotifyAlarmPlayer player) {
         return pendingResume == player && !getInstance().mStarted;
@@ -158,6 +199,8 @@ public final class AlarmKlaxon {
         AlarmKlaxon instance = getInstance();
         Context appContext = DeskClockApplication.getAppContext();
         instance.mPreviewOwner = null;
+        instance.mPlaybackSound = null;
+        instance.mMutedInstanceId = -1;
         instance.mPlaybackGeneration++;
         instance.cancelLocalWatchdog();
         instance.stopEmergency();
@@ -215,6 +258,7 @@ public final class AlarmKlaxon {
         Context appContext = DeskClockApplication.getAppContext();
         AlarmKlaxon instance = getInstance();
         instance.mPlayingInstanceId = alarmInstance.mId;
+        instance.mPlaybackSound = new PlaybackSound(alarmInstance.mRingtone, false);
         instance.mStarted = true;
         final long generation = instance.mPlaybackGeneration;
         boolean isRingtoneSilent = RingtoneUtils.RINGTONE_SILENT.equals(alarmInstance.mRingtone);
@@ -336,6 +380,7 @@ public final class AlarmKlaxon {
     private static void playLocal(Config config, AlarmInstance alarmInstance, android.net.Uri localUri) {
         Context appContext = DeskClockApplication.getAppContext();
         AlarmKlaxon instance = getInstance();
+        instance.mPlaybackSound = new PlaybackSound(localUri != null ? localUri : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), false);
         instance.cancelLocalWatchdog();
         AlarmPlaybackHealth health = new AlarmPlaybackHealth();
         instance.mLocalHealth = health;
@@ -455,6 +500,7 @@ public final class AlarmKlaxon {
     }
 
     private void startEmbeddedAlarm() {
+        mPlaybackSound = new PlaybackSound(null, true);
         ensureEmergencyVolume();
         Context context = DeskClockApplication.getAppContext();
         AlarmPlaybackHealth health = new AlarmPlaybackHealth();
@@ -471,6 +517,7 @@ public final class AlarmKlaxon {
     }
 
     private void startEmergencyTone() {
+        mPlaybackSound = new PlaybackSound(null, true);
         ensureEmergencyVolume();
         Context context = DeskClockApplication.getAppContext();
         try {

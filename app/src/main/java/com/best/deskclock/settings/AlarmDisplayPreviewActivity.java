@@ -63,6 +63,8 @@ import androidx.lifecycle.Lifecycle;
 
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmActivity;
+import com.best.deskclock.alarms.AlarmKlaxon;
+import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.base.BaseActivity;
 import com.best.deskclock.controller.AlarmMathMissionController;
@@ -109,7 +111,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (!com.best.deskclock.alarms.AlarmKlaxon.startPreview(this, config, alarm)) finish();
     }
     private void stopSimulationAudio() {
-        mHandler.removeCallbacks(mSpotifyTitleRefresh);
+        mHandler.removeCallbacks(mSoundTitleRefresh);
         if (mSimulateAudio) {
             getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             com.best.deskclock.ringtone.SpotifyDiagnostics.record(this, "Simulation audio stopped; handled=" + mIsActionPerformed);
@@ -325,12 +327,8 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         if (mSimulateAudio && !mIsActionPerformed) {
             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             startSimulationAudio();
-            String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
-            if (sound != null
-                    && com.best.deskclock.ringtone.SpotifySound.isSpotify(Uri.parse(sound))) {
-                mHandler.removeCallbacks(mSpotifyTitleRefresh);
-                mSpotifyTitleRefresh.run();
-            }
+            mHandler.removeCallbacks(mSoundTitleRefresh);
+            mSoundTitleRefresh.run();
         }
 
         if (mAreVibrationsEnabled && !mIsActionPerformed && mVibrator != null) {
@@ -1003,30 +1001,35 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the ringtone title.
      */
 
-    private final Runnable mSpotifyTitleRefresh = new Runnable() {
+    private AlarmKlaxon.PlaybackSound mDisplayedSound;
+    private String mDefaultSoundTitle;
+    private final Runnable mSoundTitleRefresh = new Runnable() {
         @Override public void run() {
-            if (mBinding == null || isFinishing()) return;
-            String title = com.best.deskclock.alarms.AlarmKlaxon.getSpotifyNowPlaying(-1, AlarmDisplayPreviewActivity.this);
-            if (title == null) title = getDataModel().getRingtoneTitle(Uri.parse(getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE)));
-            mBinding.ringtoneLayout.setVisibility(VISIBLE);
-            mBinding.ringtoneTitle.setSingleLine(false);
-            mBinding.ringtoneTitle.setMaxLines(4);
-            mBinding.ringtoneTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title)) {
-                mBinding.ringtoneTitle.setText(title);
-            }
+            if (mBinding == null || isFinishing() || mIsActionPerformed) return;
+            updateRingtoneDisplay();
             mHandler.postDelayed(this, 1000);
         }
     };
 
     private void initRingtoneTitle() {
-        String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
-        if (SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) || (sound != null && com.best.deskclock.ringtone.SpotifySound.isSpotify(Uri.parse(sound)))) {
-            mBinding.ringtoneLayout.setVisibility(VISIBLE);
+        mDisplayedSound = null;
+        updateRingtoneDisplay();
+    }
 
-            displayRingtoneTitle();
-        } else {
-            mBinding.ringtoneLayout.setVisibility(GONE);
+    private void updateRingtoneDisplay() {
+        String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
+        Uri configured = sound == null ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            : sound.isEmpty() ? RingtoneUtils.RINGTONE_SILENT : Uri.parse(sound);
+        AlarmKlaxon.PlaybackSound current = AlarmKlaxon.getPlaybackSound(-1, this, configured);
+        if (!current.equals(mDisplayedSound)) {
+            mDisplayedSound = current;
+            displayRingtoneTitle(current);
+        }
+        if (current.isSpotify()) {
+            String title = AlarmKlaxon.getSpotifyNowPlaying(-1, this);
+            if (title == null) title = mDefaultSoundTitle;
+            if (!android.text.TextUtils.equals(mBinding.ringtoneTitle.getText(), title))
+                mBinding.ringtoneTitle.setText(title);
         }
     }
 
@@ -1352,28 +1355,20 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     }
 
     /**
-     * Display ringtone title if enabled in <i>"Customize alarm display"</i> settings.
+     * Display the current source icon and the optional ringtone title.
      */
-    private void displayRingtoneTitle() {
-        final String previewRingtoneStr = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
-        final Uri ringtoneUri;
-        String ringtoneTitleText;
-        final Drawable musicIcon;
-
-        if (previewRingtoneStr == null) {
-            ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        } else {
-            ringtoneUri = previewRingtoneStr.isEmpty() ? null : Uri.parse(previewRingtoneStr);
-        }
-
-        if (ringtoneUri == null) {
-            ringtoneTitleText = getString(R.string.silent_ringtone_title);
-            musicIcon = AppCompatResources.getDrawable(this, R.drawable.ic_ringtone_silent);
-        } else {
-            ringtoneTitleText = getDataModel().getRingtoneTitle(ringtoneUri);
-            musicIcon = AppCompatResources.getDrawable(this, R.drawable.ic_music_note);
-        }
-
+    private void displayRingtoneTitle(AlarmKlaxon.PlaybackSound sound) {
+        mDefaultSoundTitle = sound.emergency() || sound.isSilent() || sound.isStream()
+            ? sound.sourceDescription(this) : getDataModel().getRingtoneTitle(sound.uri());
+        final Drawable musicIcon = AppCompatResources.getDrawable(this, sound.iconResId());
+        mBinding.ringtoneLayout.setVisibility(VISIBLE);
+        mBinding.ringtoneIcon.setContentDescription(sound.sourceDescription(this));
+        mBinding.ringtoneTitle.setVisibility(SettingsDAO.isRingtoneTitleDisplayed(getPrefs()) || sound.isSpotify()
+            ? VISIBLE : GONE);
+        mBinding.ringtoneTitle.setSingleLine(!sound.isSpotify());
+        mBinding.ringtoneTitle.setMaxLines(sound.isSpotify() ? 4 : 1);
+        mBinding.ringtoneTitle.setEllipsize(sound.isSpotify()
+            ? android.text.TextUtils.TruncateAt.END : android.text.TextUtils.TruncateAt.MARQUEE);
         int iconSize = (int) dpToPx(24, getDisplayMetrics());
         final int ringtoneTitleColor = SettingsDAO.getRingtoneTitleColor(getPrefs());
 
@@ -1414,7 +1409,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
             }
         }
 
-        mBinding.ringtoneTitle.setText(ringtoneTitleText);
+        mBinding.ringtoneTitle.setText(mDefaultSoundTitle);
         mBinding.ringtoneTitle.setTypeface(getGeneralBoldTypeface());
         mBinding.ringtoneTitle.setTextColor(ringtoneTitleColor);
         // Allow text scrolling (all other attributes are indicated in the "alarm_activity.xml" file)
