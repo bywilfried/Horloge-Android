@@ -778,7 +778,7 @@
     <string name="previous_category_description">Catégorie précédente</string>
     <string name="next_category_description">Catégorie suivante</string>
     <string name="display_category_navigation_buttons_title">Afficher des boutons d\'action flottants pour naviguer entre les catégories</string>
-    <string name="autoplay_ringtone_title">Lecture automatique lors de la sélection</string>
+    <string name="autoplay_ringtone_title">Écouter automatiquement un aperçu du son sélectionné</string>
     <string name="cover_screen_permission_title">AFFICHER LES ALARMES SUR L\'ÉCRAN EXTERNE</string>
     <string name="cover_screen_dialog_title">Afficher les alarmes sur l\'écran externe</string>
     <string name="cover_screen_dialog_text">Sur certains téléphones pliables, l\'écran d\'alarme n\'apparaît pas sur l\'écran externe lorsque le téléphone est fermé. Vous recevez uniquement une notification.\n\nL\'autorisation \"Afficher par-dessus les autres applications\" permet à l\'application d\'ouvrir l\'écran d\'alarme sur l\'écran externe lorsque le téléphone est fermé, ce qui vous permet de répéter ou rejeter l\'alarme sans ouvrir le téléphone.\n\nTouchez cette carte pour ouvrir les paramètres système, puis recherchez cette application dans la liste pour autoriser ou révoquer l\'autorisation.</string>

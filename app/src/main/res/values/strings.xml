@@ -630,7 +630,7 @@
     <!-- Label for adding a new ringtone sound [CHAR LIMIT=30]-->
     <string name="add_new_sound">Add new</string>
     <!-- Title to enable/disable autoplay when a ringtone is selected in the ringtone picker -->
-    <string name="autoplay_ringtone_title">Autoplay when selected</string>
+    <string name="autoplay_ringtone_title">Preview ringtone automatically when selected</string>
     <!-- Tip for the "+" button in the ringtone picker -->
     <string name="button_tip_title">Long press the \"+\" button to add a folder</string>
     <!-- Label for removing a ringtone sound [CHAR LIMIT=30] -->

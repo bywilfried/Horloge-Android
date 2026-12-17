@@ -4,5 +4,5 @@
     <string name="alarm_audio_fallback_heading">Sonnerie locale de secours</string>
     <string name="alarm_audio_save">Enregistrer</string>
     <string name="alarm_audio_spotify_not_connected">Spotify n’est pas connecté. Validez la connexion pour utiliser Spotify ; sinon, la sonnerie locale de secours sera utilisée.</string>
-    <string name="alarm_audio_fallback_explanation">En cas d’échec de Spotify ou de la webradio, la sonnerie locale sélectionnée ci-dessous prend automatiquement le relais. La lecture automatique sert uniquement à écouter un aperçu des sons locaux.</string>
+    <string name="alarm_audio_fallback_explanation">En cas d’échec de Spotify ou de la webradio, la sonnerie locale sélectionnée ci-dessous prend automatiquement le relais.</string>
 </resources>
