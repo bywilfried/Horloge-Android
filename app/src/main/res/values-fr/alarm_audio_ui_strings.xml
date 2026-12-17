@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_audio_link">Lien audio</string>
+    <string name="alarm_audio_fallback_heading">Sonnerie locale de secours</string>
+    <string name="alarm_audio_save">Enregistrer</string>
+    <string name="alarm_audio_spotify_not_connected">Spotify n’est pas connecté. Validez la connexion pour utiliser Spotify ; sinon, la sonnerie locale de secours sera utilisée.</string>
+</resources>
