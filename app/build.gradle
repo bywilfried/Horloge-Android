@@ -37,7 +37,7 @@ android {
 
     def githubRunNumber = System.getenv('GITHUB_RUN_NUMBER') ?: ''
     if (!(githubRunNumber ==~ /[0-9]+/)) githubRunNumber = ''
-    def commitNumber = 18
+    def commitNumber = 24
 
     def buildCommit = providers.exec {
         commandLine('git', 'rev-parse', '--short=7', 'HEAD')
