@@ -362,11 +362,11 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             + AlarmUtils.getAlarmTimeZoneSuffix(mContext, nextAlarmTime);
         String nextAlarmText = mContext.getString(R.string.next_alarm_description, nextDateTime);
 
-        // Preserve the styled weekdays and allow the combined information to wrap.
+        // Keep the next occurrence on its own line, preserving styled weekdays and wrapping.
         CharSequence status = mBinding.daysOfWeek.getText();
         CharSequence description = mBinding.daysOfWeek.getContentDescription();
         mBinding.daysOfWeek.setMaxLines(Integer.MAX_VALUE);
-        mBinding.daysOfWeek.setText(new SpannableStringBuilder(status).append(" · ").append(nextAlarmText));
+        mBinding.daysOfWeek.setText(new SpannableStringBuilder(status).append("\n").append(nextAlarmText));
         mBinding.daysOfWeek.setContentDescription(
             (description != null ? description : status) + ". " + nextAlarmText);
     }
