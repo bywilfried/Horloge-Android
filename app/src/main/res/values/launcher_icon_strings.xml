@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">App icon</string>
+    <string name="launcher_icon_navy">Navy blue</string>
+    <string name="launcher_icon_teal">Teal</string>
+    <string name="launcher_icon_gray">Gray</string>
+    <string name="launcher_icon_white">White</string>
+    <string name="launcher_icon_change_error">Could not change the app icon.</string>
+</resources>

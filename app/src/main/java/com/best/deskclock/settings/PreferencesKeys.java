@@ -47,6 +47,7 @@ public class PreferencesKeys {
     // ***************
 
     public static final String KEY_THEME = "key_theme";
+    public static final String KEY_LAUNCHER_ICON = "key_launcher_icon";
     public static final String KEY_DARK_MODE = "key_dark_mode";
     public static final String KEY_GENERAL_FONT = "key_general_font";
     public static final String KEY_ACCENT_COLOR = "key_accent_color";

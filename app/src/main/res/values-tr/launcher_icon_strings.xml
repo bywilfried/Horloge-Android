@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Uygulama simgesi</string>
+    <string name="launcher_icon_navy">Lacivert</string>
+    <string name="launcher_icon_teal">Turkuaz</string>
+    <string name="launcher_icon_gray">Gri</string>
+    <string name="launcher_icon_white">Beyaz</string>
+    <string name="launcher_icon_change_error">Uygulama simgesi değiştirilemedi.</string>
+</resources>

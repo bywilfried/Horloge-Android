@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Ikona aplikace</string>
+    <string name="launcher_icon_navy">Tmavě modrá</string>
+    <string name="launcher_icon_teal">Tyrkysová</string>
+    <string name="launcher_icon_gray">Šedá</string>
+    <string name="launcher_icon_white">Bílá</string>
+    <string name="launcher_icon_change_error">Ikonu aplikace se nepodařilo změnit.</string>
+</resources>

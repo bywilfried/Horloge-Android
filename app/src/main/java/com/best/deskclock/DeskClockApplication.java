@@ -14,6 +14,7 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.RED_ACCENT_CO
 import static com.best.deskclock.settings.PreferencesDefaultValues.SYSTEM_THEME;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ACCENT_COLOR;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_LANGUAGE_CODE;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_LAUNCHER_ICON;
 
 import android.app.Activity;
 import android.app.Application;
@@ -32,6 +33,7 @@ import com.best.deskclock.controller.Controller;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.LogEventTracker;
+import com.best.deskclock.settings.LauncherIconManager;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
@@ -49,6 +51,14 @@ public class DeskClockApplication extends Application implements Application.Act
     private int mStartedActivities = 0;
     private boolean mIsChangingConfiguration = false;
 
+    // Keep the installed launcher component synchronized after preference import or reset.
+    private final SharedPreferences.OnSharedPreferenceChangeListener mLauncherIconListener = (prefs, key) -> {
+        if (key == null || KEY_LAUNCHER_ICON.equals(key)) {
+            LauncherIconManager.apply(this, LauncherIconManager.getChoice(prefs));
+            Controller.getController().updateShortcuts();
+        }
+    };
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -59,6 +69,7 @@ public class DeskClockApplication extends Application implements Application.Act
         SharedPreferences prefs = getDefaultSharedPreferences(this);
 
         initDebugAndNightlyDefaults(prefs);
+        LauncherIconManager.apply(this, LauncherIconManager.getChoice(prefs));
 
         String theme = SettingsDAO.getTheme(prefs);
         applySystemNightMode(theme);
@@ -68,6 +79,7 @@ public class DeskClockApplication extends Application implements Application.Act
         controller.init(this, prefs);
         controller.addEventTracker(new LogEventTracker());
         controller.updateShortcuts();
+        prefs.registerOnSharedPreferenceChangeListener(mLauncherIconListener);
 
         if (SdkUtils.isAtLeastAndroid8()) {
             NotificationUtils.updateNotificationChannels(this);

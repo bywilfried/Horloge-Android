@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Εικονίδιο εφαρμογής</string>
+    <string name="launcher_icon_navy">Σκούρο μπλε</string>
+    <string name="launcher_icon_teal">Τιρκουάζ</string>
+    <string name="launcher_icon_gray">Γκρι</string>
+    <string name="launcher_icon_white">Λευκό</string>
+    <string name="launcher_icon_change_error">Δεν ήταν δυνατή η αλλαγή του εικονιδίου εφαρμογής.</string>
+</resources>
