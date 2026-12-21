@@ -50,7 +50,6 @@ import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationStartDelayDialogFragment;
 import com.best.deskclock.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.best.deskclock.provider.Alarm;
-import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.ringtone.RingtonePickerActivity;
 import com.best.deskclock.settings.custompreference.AlarmMathHardnessLevelPreference;
 import com.best.deskclock.settings.custompreference.AlarmNotificationReminderPreference;
@@ -74,7 +73,9 @@ import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -164,6 +165,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mEnableAlarmFabLongPressPref;
     ListPreference mWeekStartPref;
     SwitchPreferenceCompat mDisplayDismissButtonPref;
+    SwitchPreferenceCompat mDisplayNextAlarmOccurrencePref;
     SwitchPreferenceCompat mDisplayTimeRemainingUntilNextAlarmPref;
     SwitchPreferenceCompat mAlarmProximitySensorPref;
     SwitchPreferenceCompat mDisableDNDForTriggeredAlarmPref;
@@ -289,6 +291,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         mEnableAlarmFabLongPressPref = findPreference(KEY_ENABLE_ALARM_FAB_LONG_PRESS);
         mWeekStartPref = findPreference(KEY_WEEK_START);
         mDisplayDismissButtonPref = findPreference(KEY_DISPLAY_DISMISS_BUTTON);
+        mDisplayNextAlarmOccurrencePref = findPreference(KEY_DISPLAY_NEXT_ALARM_OCCURRENCE);
         mDisplayTimeRemainingUntilNextAlarmPref = findPreference(KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM);
         mAlarmProximitySensorPref = findPreference(KEY_ENABLE_ALARM_PROXIMITY_SENSOR);
         mDisableDNDForTriggeredAlarmPref = findPreference(KEY_DISABLE_DND_FOR_TRIGGERED_ALARM);
@@ -369,7 +372,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                  KEY_SWITCH_TO_NEW_CATEGORY, KEY_DISPLAY_ENABLED_ALARM_BADGE, KEY_DELETE_ALARMS_WITH_CATEGORY,
                  KEY_DISPLAY_CATEGORY_NAVIGATION_BUTTONS, KEY_ENABLE_ALARM_FAB_LONG_PRESS, KEY_DISPLAY_DISMISS_BUTTON,
                  KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, KEY_ENABLE_ALARM_SORTING_BY_CATEGORY,
-                 KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM, KEY_ENABLE_ALARM_PROXIMITY_SENSOR ->
+                 KEY_DISPLAY_NEXT_ALARM_OCCURRENCE, KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM, KEY_ENABLE_ALARM_PROXIMITY_SENSOR ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_ADVANCED_AUDIO_PLAYBACK, KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, KEY_SYSTEM_MEDIA_VOLUME -> {
@@ -718,8 +721,10 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             case KEY_ALARM_FONT -> selectCustomFile(mAlarmFontPref, fontPickerLauncher, SettingsDAO.getAlarmFont(getPrefs()),
                 KEY_ALARM_FONT, true, false, null);
 
-            case KEY_DEFAULT_ALARM_RINGTONE ->
-                startActivity(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext()));
+            case KEY_DEFAULT_ALARM_RINGTONE -> {
+                final Intent ringtonePickerIntent = RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext());
+                ThemeUtils.startActivityWithFadeTransition(requireContext(), ringtonePickerIntent, isFadeTransitionEnabled());
+            }
         }
 
         return true;
@@ -912,6 +917,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
         mDisplayDismissButtonPref.setOnPreferenceChangeListener(this);
 
+        mDisplayNextAlarmOccurrencePref.setOnPreferenceChangeListener(this);
         mDisplayTimeRemainingUntilNextAlarmPref.setOnPreferenceChangeListener(this);
 
         mAlarmProximitySensorPref.setOnPreferenceChangeListener(this);
@@ -934,6 +940,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         ContentResolver cr = appContext.getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
+            LinkedHashMap<Long, String> categories = Alarm.getCategories(cr);
             List<CharSequence> entriesList = new ArrayList<>();
             List<CharSequence> valuesList = new ArrayList<>();
 
@@ -941,50 +948,39 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             entriesList.add(appContext.getString(R.string.label_default));
             valuesList.add(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
 
-            // Retrieve custom categories
-            try (Cursor cursor = cr.query(
-                ClockContract.CategoryColumns.CONTENT_URI,
-                new String[]{ClockContract.CategoryColumns._ID, ClockContract.CategoryColumns.NAME},
-                null,
-                null,
-                ClockContract.CategoryColumns.SORT_ORDER + " ASC"
-            )) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    int idIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns._ID);
-                    int nameIndex = cursor.getColumnIndexOrThrow(ClockContract.CategoryColumns.NAME);
-
-                    do {
-                        entriesList.add(cursor.getString(nameIndex));
-                        valuesList.add(String.valueOf(cursor.getLong(idIndex)));
-                    } while (cursor.moveToNext());
-                }
+            // Add custom categories.
+            for (Map.Entry<Long, String> entry : categories.entrySet()) {
+                entriesList.add(entry.getValue());
+                valuesList.add(String.valueOf(entry.getKey()));
             }
 
             AppExecutors.getMainThread().post(() -> {
-                if (isAdded() && entriesList.size() > 1) {
-                    CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
-                    CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
+                if (!isAdded() || entriesList.size() <= 1) {
+                    return;
+                }
 
-                    mDefaultCategoryPref.setEntries(entries);
-                    mDefaultCategoryPref.setEntryValues(entryValues);
+                CharSequence[] entries = entriesList.toArray(new CharSequence[0]);
+                CharSequence[] entryValues = valuesList.toArray(new CharSequence[0]);
 
-                    // If the category no longer exists, it reverts to "Default".
-                    String currentValue = mDefaultCategoryPref.getValue();
-                    boolean valueExists = false;
-                    for (CharSequence value : entryValues) {
-                        if (value.toString().equals(currentValue)) {
-                            valueExists = true;
-                            break;
-                        }
+                mDefaultCategoryPref.setEntries(entries);
+                mDefaultCategoryPref.setEntryValues(entryValues);
+
+                // If the category no longer exists, it reverts to "Default".
+                String currentValue = mDefaultCategoryPref.getValue();
+                boolean valueExists = false;
+                for (CharSequence value : entryValues) {
+                    if (value.toString().equals(currentValue)) {
+                        valueExists = true;
+                        break;
                     }
+                }
 
-                    if (!valueExists) {
-                        mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
-                    }
+                if (!valueExists) {
+                    mDefaultCategoryPref.setValue(String.valueOf(CategoryUtils.DEFAULT_CATEGORY_ID));
+                }
 
-                    if (mEnableAlarmSortingByCategoryPref.isChecked()) {
-                        invalidatePreferencesVisibility();
-                    }
+                if (mEnableAlarmSortingByCategoryPref.isChecked()) {
+                    invalidatePreferencesVisibility();
                 }
             });
         });

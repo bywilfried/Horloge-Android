@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Appikon</string>
+    <string name="launcher_icon_navy">Marineblå</string>
+    <string name="launcher_icon_teal">Turkis</string>
+    <string name="launcher_icon_gray">Grå</string>
+    <string name="launcher_icon_white">Hvid</string>
+    <string name="launcher_icon_change_error">Appikonet kunne ikke ændres.</string>
+</resources>

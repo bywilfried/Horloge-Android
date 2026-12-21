@@ -6,7 +6,6 @@
 
 package com.best.deskclock.controller;
 
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -20,7 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.StringRes;
 
-import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
@@ -29,6 +27,7 @@ import com.best.deskclock.data.StopwatchListener;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.events.ShortcutEventTracker;
 import com.best.deskclock.screensaver.ScreensaverActivity;
+import com.best.deskclock.settings.LauncherIconManager;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.DeviceUtils;
@@ -42,7 +41,6 @@ import java.util.List;
 @RequiresApi(Build.VERSION_CODES.N_MR1)
 class ShortcutController {
 
-    private final ComponentName mComponentName;
     private final ShortcutManager mShortcutManager;
     private final Context mContext;
     private final SharedPreferences mPrefs;
@@ -52,7 +50,6 @@ class ShortcutController {
     ShortcutController(@NonNull Context context, @NonNull SharedPreferences prefs) {
         mContext = context;
         mPrefs = prefs;
-        mComponentName = new ComponentName(context, DeskClock.class);
         mShortcutManager = context.getSystemService(ShortcutManager.class);
         mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
@@ -104,7 +101,7 @@ class ShortcutController {
             }
 
             mShortcutManager.enableShortcuts(enabledShortcutIds);
-        } catch (IllegalStateException e) {
+        } catch (IllegalStateException | IllegalArgumentException e) {
             LogUtils.wtf(e);
         }
     }
@@ -121,7 +118,7 @@ class ShortcutController {
 
         return new ShortcutInfo.Builder(localizedContext, setAlarmShortcut)
             .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_new_alarm))
-            .setActivity(mComponentName)
+            .setActivity(LauncherIconManager.getActiveComponent(mContext))
             .setShortLabel(localizedContext.getString(R.string.shortcut_new_alarm_short))
             .setLongLabel(localizedContext.getString(R.string.shortcut_new_alarm_long))
             .setIntent(intent)
@@ -141,7 +138,7 @@ class ShortcutController {
 
         return new ShortcutInfo.Builder(localizedContext, setTimerShortcut)
             .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_new_timer))
-            .setActivity(mComponentName)
+            .setActivity(LauncherIconManager.getActiveComponent(mContext))
             .setShortLabel(localizedContext.getString(R.string.shortcut_new_timer_short))
             .setLongLabel(localizedContext.getString(R.string.shortcut_new_timer_long))
             .setIntent(intent)
@@ -159,7 +156,7 @@ class ShortcutController {
         final String shortcutId = mUiDataModel.getShortcutId(R.string.category_stopwatch, action);
         final ShortcutInfo.Builder shortcut = new ShortcutInfo.Builder(localizedContext, shortcutId)
             .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_stopwatch))
-            .setActivity(mComponentName)
+            .setActivity(LauncherIconManager.getActiveComponent(mContext))
             .setRank(2);
         final Intent intent;
 
@@ -188,7 +185,7 @@ class ShortcutController {
 
         return new ShortcutInfo.Builder(localizedContext, screensaverShortcut)
             .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_screensaver))
-            .setActivity(mComponentName)
+            .setActivity(LauncherIconManager.getActiveComponent(mContext))
             .setShortLabel((localizedContext.getString(R.string.shortcut_start_screensaver_short)))
             .setLongLabel((localizedContext.getString(R.string.shortcut_start_screensaver_long)))
             .setIntent(intent)
@@ -205,7 +202,7 @@ class ShortcutController {
 
             try {
                 mShortcutManager.updateShortcuts(Collections.singletonList(createStopwatchShortcut()));
-            } catch (IllegalStateException e) {
+            } catch (IllegalStateException | IllegalArgumentException e) {
                 LogUtils.wtf(e);
             }
         }

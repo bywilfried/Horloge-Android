@@ -63,6 +63,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     private boolean mHasVibrator;
 
+    Preference mLauncherIconPref;
     ListPreference mThemePref;
     ListPreference mDarkModePref;
     Preference mGeneralFontPref;
@@ -159,6 +160,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
         addPreferencesFromResource(R.xml.settings_interface_customization);
 
+        mLauncherIconPref = findPreference(KEY_LAUNCHER_ICON);
         mThemePref = findPreference(KEY_THEME);
         mDarkModePref = findPreference(KEY_DARK_MODE);
         mGeneralFontPref = findPreference(KEY_GENERAL_FONT);
@@ -177,6 +179,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         mVibrationPref = findPreference(KEY_VIBRATIONS);
         mFadeTransitionsPref = findPreference(KEY_FADE_TRANSITIONS);
         mKeepScreenOnPref = findPreference(KEY_KEEP_SCREEN_ON);
+
+        getChildFragmentManager().setFragmentResultListener(LauncherIconDialogFragment.RESULT_KEY, this,
+            (key, result) -> updateLauncherIconPreference());
 
         setupPreferences();
 
@@ -308,7 +313,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference pref) {
-        if (pref.getKey().equals(KEY_GENERAL_FONT)) {
+        if (pref.getKey().equals(KEY_LAUNCHER_ICON)) {
+            LauncherIconDialogFragment.show(getChildFragmentManager());
+        } else if (pref.getKey().equals(KEY_GENERAL_FONT)) {
             selectCustomFile(mGeneralFontPref, fontPickerLauncher,
                 SettingsDAO.getGeneralFont(getPrefs()), KEY_GENERAL_FONT, true, false, null);
         }
@@ -333,7 +340,16 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     @Override
     protected void onRefreshPreferencesState() {
         updateVibrationState();
+        updateLauncherIconPreference();
         invalidatePreferencesVisibility();
+    }
+
+    private void updateLauncherIconPreference() {
+        if (mLauncherIconPref != null) {
+            LauncherIconManager.Choice choice = LauncherIconManager.getChoice(getPrefs());
+            mLauncherIconPref.setSummary(choice.label);
+            mLauncherIconPref.setIcon(choice.icon);
+        }
     }
 
     private void updateVibrationState() {
@@ -354,6 +370,9 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     private void setupPreferences() {
         Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
+
+        mLauncherIconPref.setOnPreferenceClickListener(this);
+        updateLauncherIconPreference();
 
         mThemePref.setSummary(mThemePref.getEntry());
         mThemePref.setOnPreferenceChangeListener(this);

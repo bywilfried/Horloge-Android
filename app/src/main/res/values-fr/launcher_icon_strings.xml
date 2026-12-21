@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Icône de l’application</string>
+    <string name="launcher_icon_navy">Bleu nuit</string>
+    <string name="launcher_icon_teal">Turquoise</string>
+    <string name="launcher_icon_gray">Gris</string>
+    <string name="launcher_icon_white">Blanc</string>
+    <string name="launcher_icon_change_error">Impossible de modifier l’icône de l’application.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Значок застосунку</string>
+    <string name="launcher_icon_navy">Темно-синій</string>
+    <string name="launcher_icon_teal">Бірюзовий</string>
+    <string name="launcher_icon_gray">Сірий</string>
+    <string name="launcher_icon_white">Білий</string>
+    <string name="launcher_icon_change_error">Не вдалося змінити значок застосунку.</string>
+</resources>

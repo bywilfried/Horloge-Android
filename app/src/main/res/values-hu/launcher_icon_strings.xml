@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">Alkalmazásikon</string>
+    <string name="launcher_icon_navy">Sötétkék</string>
+    <string name="launcher_icon_teal">Türkiz</string>
+    <string name="launcher_icon_gray">Szürke</string>
+    <string name="launcher_icon_white">Fehér</string>
+    <string name="launcher_icon_change_error">Nem sikerült módosítani az alkalmazásikont.</string>
+</resources>

@@ -9,8 +9,8 @@ android {
         applicationId = "com.bywilfried.clock"
         minSdk = 23
         targetSdk = 36
-        versionCode = 2044
-        versionName = '1.1.1'
+        versionCode = 2045
+        versionName = '1.2.0'
         ndk {
             abiFilters = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
         }
@@ -37,7 +37,7 @@ android {
 
     def githubRunNumber = System.getenv('GITHUB_RUN_NUMBER') ?: ''
     if (!(githubRunNumber ==~ /[0-9]+/)) githubRunNumber = ''
-    def commitNumber = 18
+    def commitNumber = 24
 
     def buildCommit = providers.exec {
         commandLine('git', 'rev-parse', '--short=7', 'HEAD')

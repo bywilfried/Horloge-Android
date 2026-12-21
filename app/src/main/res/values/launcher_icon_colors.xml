@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_icon_bg_blue">#2196F3</color>
+    <color name="launcher_icon_bg_navy">#283593</color>
+    <color name="launcher_icon_bg_teal">#00897B</color>
+    <color name="launcher_icon_bg_green">#43A047</color>
+    <color name="launcher_icon_bg_purple">#8E44AD</color>
+    <color name="launcher_icon_bg_pink">#D81B60</color>
+    <color name="launcher_icon_bg_red">#EF5350</color>
+    <color name="launcher_icon_bg_orange">#EF6C00</color>
+    <color name="launcher_icon_bg_yellow">#D4A017</color>
+    <color name="launcher_icon_bg_gray">#757575</color>
+    <color name="launcher_icon_bg_black">#212121</color>
+    <color name="launcher_icon_bg_white">#EEEEEE</color>
+</resources>

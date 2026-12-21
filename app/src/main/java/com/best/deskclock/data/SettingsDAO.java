@@ -521,9 +521,9 @@ public final class SettingsDAO {
     }
 
     /**
-     * @return {@code true} if the fade transitions are enabled. {@code false} otherwise.
+     * @return {@code true} if the fade transition are enabled. {@code false} otherwise.
      */
-    public static boolean isFadeTransitionsEnabled(@NonNull SharedPreferences prefs) {
+    public static boolean isFadeTransitionEnabled(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_interface_customization.xml
         return prefs.getBoolean(KEY_FADE_TRANSITIONS, DEFAULT_FADE_TRANSITIONS);
     }
@@ -1475,6 +1475,11 @@ public final class SettingsDAO {
     public static int getAlarmNotificationReminderTime(@NonNull SharedPreferences prefs) {
         // Default value must match the one in res/xml/settings_alarm.xml
         return prefs.getInt(KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
+    }
+
+    /** Returns whether the next scheduled date and time is displayed on alarm cards. */
+    public static boolean isNextAlarmOccurrenceDisplayed(@NonNull SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_DISPLAY_NEXT_ALARM_OCCURRENCE, DEFAULT_DISPLAY_NEXT_ALARM_OCCURRENCE);
     }
 
     /**

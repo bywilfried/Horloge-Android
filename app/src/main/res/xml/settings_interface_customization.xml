@@ -13,6 +13,13 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
+        <com.best.deskclock.settings.custompreference.LauncherIconPreference
+            android:key="key_launcher_icon"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/launcher_icon_title"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <ListPreference
             android:key="key_theme"
             android:layout="@layout/settings_preference_layout"

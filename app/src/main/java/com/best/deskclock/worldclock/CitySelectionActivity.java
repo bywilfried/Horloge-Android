@@ -17,7 +17,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
@@ -160,17 +159,10 @@ public final class CitySelectionActivity extends BaseActivity {
         applyWindowInsets();
 
         updateFastScrolling();
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                ThemeUtils.finishActivityWithTransition(CitySelectionActivity.this, SettingsDAO.isFadeTransitionsEnabled(getPrefs()));
-            }
-        });
     }
 
     @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putString(KEY_SEARCH_QUERY, mSearchView.getQuery().toString());
@@ -178,7 +170,7 @@ public final class CitySelectionActivity extends BaseActivity {
     }
 
     @Override
-    public void onResume() {
+    protected void onResume() {
         super.onResume();
 
         // Recompute the contents of the adapter before displaying on screen.
@@ -187,7 +179,7 @@ public final class CitySelectionActivity extends BaseActivity {
     }
 
     @Override
-    public void onPause() {
+    protected void onPause() {
         super.onPause();
 
         // Save the selected cities.

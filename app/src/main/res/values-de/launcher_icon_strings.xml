@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">App-Symbol</string>
+    <string name="launcher_icon_navy">Dunkelblau</string>
+    <string name="launcher_icon_teal">Türkis</string>
+    <string name="launcher_icon_gray">Grau</string>
+    <string name="launcher_icon_white">Weiß</string>
+    <string name="launcher_icon_change_error">Das App-Symbol konnte nicht geändert werden.</string>
+</resources>

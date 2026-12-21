@@ -25,7 +25,7 @@ public class PreferencesKeys {
     public static final String KEY_WIDGETS_SETTINGS = "key_widgets_settings";
     public static final String KEY_PERMISSIONS_MANAGEMENT = "key_permissions_management";
     public static final String KEY_BACKUP_RESTORE_PREFERENCES = "key_backup_restore_preferences";
-    public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
+    public static final String KEY_DISPLAY_OVERVIEW_SCREEN = "key_display_overview_screen";
 
     // ***********
     // ** ABOUT **
@@ -47,6 +47,7 @@ public class PreferencesKeys {
     // ***************
 
     public static final String KEY_THEME = "key_theme";
+    public static final String KEY_LAUNCHER_ICON = "key_launcher_icon";
     public static final String KEY_DARK_MODE = "key_dark_mode";
     public static final String KEY_GENERAL_FONT = "key_general_font";
     public static final String KEY_ACCENT_COLOR = "key_accent_color";
@@ -136,6 +137,7 @@ public class PreferencesKeys {
     public static final String KEY_WEEK_START = "key_week_start";
     public static final String KEY_DISPLAY_DISMISS_BUTTON = "key_display_dismiss_button";
     public static final String KEY_ALARM_NOTIFICATION_REMINDER = "key_alarm_notification_reminder";
+    public static final String KEY_DISPLAY_NEXT_ALARM_OCCURRENCE = "key_display_next_alarm_occurrence";
     public static final String KEY_DISPLAY_TIME_REMAINING_UNTIL_NEXT_ALARM = "key_display_time_remaining_until_next_alarm";
     public static final String KEY_VIBRATION_PATTERN = "key_vibration_pattern";
     public static final String KEY_VIBRATION_START_DELAY = "key_vibration_start_delay";
@@ -387,6 +389,7 @@ public class PreferencesKeys {
     public static final String KEY_ANALOG_WIDGET_CLOCK_DIAL = "key_analog_widget_clock_dial";
     public static final String KEY_ANALOG_WIDGET_WITH_SECOND_HAND = "key_analog_widget_with_second_hand";
     public static final String KEY_ANALOG_WIDGET_CLOCK_SECOND_HAND = "key_analog_widget_clock_second_hand";
+    public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
     public static final String KEY_ANALOG_WIDGET_DEFAULT_DIAL_COLOR = "key_analog_widget_default_dial_color";
     public static final String KEY_ANALOG_WIDGET_CUSTOM_DIAL_COLOR = "key_analog_widget_custom_dial_color";
     public static final String KEY_ANALOG_WIDGET_DEFAULT_HOUR_HAND_COLOR = "key_analog_widget_default_hour_hand_color";

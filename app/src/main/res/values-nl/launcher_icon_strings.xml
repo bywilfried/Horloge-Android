@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_icon_title">App-pictogram</string>
+    <string name="launcher_icon_navy">Donkerblauw</string>
+    <string name="launcher_icon_teal">Turkoois</string>
+    <string name="launcher_icon_gray">Grijs</string>
+    <string name="launcher_icon_white">Wit</string>
+    <string name="launcher_icon_change_error">Het app-pictogram kon niet worden gewijzigd.</string>
+</resources>
