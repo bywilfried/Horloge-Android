@@ -1477,6 +1477,11 @@ public final class SettingsDAO {
         return prefs.getInt(KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
     }
 
+    /** Returns whether the next scheduled date and time is displayed on alarm cards. */
+    public static boolean isNextAlarmOccurrenceDisplayed(@NonNull SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_DISPLAY_NEXT_ALARM_OCCURRENCE, DEFAULT_DISPLAY_NEXT_ALARM_OCCURRENCE);
+    }
+
     /**
      * @return {@code true} if the time remaining until the next alarm is displayed. {@code false} otherwise.
      */
