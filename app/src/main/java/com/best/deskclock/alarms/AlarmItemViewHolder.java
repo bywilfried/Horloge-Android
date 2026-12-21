@@ -16,6 +16,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 
 import androidx.annotation.NonNull;
@@ -38,6 +39,7 @@ import com.best.deskclock.utils.Utils;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Locale;
 import java.util.TimeZone;
 
 /**
@@ -267,6 +269,10 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void bindRepeatText(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {
+        // Reset the recycled view before binding a different alarm.
+        mBinding.daysOfWeek.setMaxLines(2);
+        mBinding.daysOfWeek.setContentDescription(null);
+
         // Check if the alarm was recently dismissed to bypass the database synchronization delay.
         final boolean isRecentlyDismissed = AlarmVisualCache.isDismissed(alarm.id);
         final AlarmInstance recentlySnoozedInstance = AlarmVisualCache.getSnoozedAlarm(alarm.id);
@@ -310,7 +316,8 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void bindUpcomingDate(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {
-        if (alarmInstance == null || !alarm.enabled || !alarm.daysOfWeek.isRepeating()) {
+        if (alarmInstance == null || !alarm.enabled || !alarm.daysOfWeek.isRepeating()
+            || isPauseEffectivelyActive(alarm, alarmInstance)) {
             mBinding.upcomingDate.setVisibility(GONE);
             mBinding.digitalClock.applyUserPreferredTextSizeSp(48);
             return;
@@ -420,8 +427,23 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             String dateRangeStr = AlarmUtils.formatPauseDateRange(mContext, alarm.pauseStartDate, alarm.pauseEndDate);
             String pauseText = mContext.getString(R.string.pause_alarm_range, dateRangeStr);
 
-            styledDaysText = pauseText;
-            contentDesc = pauseText;
+            Calendar nextAlarmTime = alarm.getNextAlarmTimeCalendar(alarmInstance);
+            Locale locale = Utils.getLocaleFromContext(mContext);
+            Calendar now = Calendar.getInstance(nextAlarmTime.getTimeZone());
+            boolean differentYear = now.get(Calendar.YEAR) != nextAlarmTime.get(Calendar.YEAR);
+            String skeleton = (differentYear ? "yMMMdEEE" : "MMMdEEE")
+                + (DateFormat.is24HourFormat(mContext) ? "Hm" : "hm");
+            SimpleDateFormat format = new SimpleDateFormat(
+                DateFormat.getBestDateTimePattern(locale, skeleton), locale);
+            format.setTimeZone(nextAlarmTime.getTimeZone());
+            String nextDateTime = format.format(nextAlarmTime.getTime())
+                + AlarmUtils.getAlarmTimeZoneSuffix(mContext, nextAlarmTime);
+            String nextAlarmText = mContext.getString(R.string.next_alarm_description, nextDateTime);
+
+            // Let the information wrap on small screens or with large accessibility fonts.
+            mBinding.daysOfWeek.setMaxLines(Integer.MAX_VALUE);
+            styledDaysText = pauseText + " · " + nextAlarmText;
+            contentDesc = pauseText + ". " + nextAlarmText;
         } else if (alarm.enabled) {
             int nextAlarmDay = alarm.getNextAlarmDayOfWeek(alarmInstance);
 
