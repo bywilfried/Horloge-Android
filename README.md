@@ -288,27 +288,20 @@ Contributions and reports for this fork belong in [this repository](https://gith
 
 ## Screenshots / Captures d’écran
 
-These existing screenshots illustrate the inherited Clock interface; they do not yet show the Spotify and web radio integration or the updated audio source picker.
+Screenshots of this fork, followed by two original Clock widget previews retained to illustrate the inherited widgets.
 
-Ces captures existantes illustrent l'interface héritée de Clock ; elles ne présentent pas encore les intégrations Spotify et webradio ni le sélecteur de source sonore actualisé.
+Captures de ce fork, suivies de deux aperçus des widgets d’origine de Clock, conservés pour illustrer les widgets hérités.
 
 <details>
 <summary><b>Screenshots / Captures d’écran</b></summary>
 <br>
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg" alt="Screenshot 01" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg" alt="Screenshot 02" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" alt="Screenshot 03" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg" alt="Screenshot 04" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" alt="Screenshot 05" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" alt="Screenshot 06" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" alt="Screenshot 07" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" alt="Screenshot 08" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" alt="Screenshot 09" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" alt="Screenshot 10" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" alt="Screenshot 11" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" alt="Screenshot 12" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/01-alarmes.png" alt="Alarmes / Alarms" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/02-horloge.png" alt="Horloge / Clock" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/03-minuteurs.png" alt="Minuteurs / Timers" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/04-chronometre.png" alt="Chronomètre / Stopwatch" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/05-icones.png" alt="Icônes de l’application / App icons" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/06-widgets.jpg" alt="Widgets (original Clock)" width="200" />
+ <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/07-widgets.jpg" alt="Widgets (original Clock)" width="200" />
 </details>
 
 ## License / Licence
