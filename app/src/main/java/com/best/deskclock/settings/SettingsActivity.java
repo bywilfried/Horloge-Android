@@ -149,18 +149,19 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 final Context appContext = requireContext().getApplicationContext();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
+                final String languageCode = getLanguageCode();
 
                 AppExecutors.getBackgroundPool().execute(() -> {
                     try {
                         backupPreferences(appContext, uri);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, R.string.toast_message_for_backup));
+                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_for_backup));
                     } catch (Exception e) {
                         LogUtils.e("Error during backup", e);
 
                         AppExecutors.getMainThread().post(() ->
-                            CustomToast.show(appContext, style, font, R.string.toast_message_backup_error));
+                            CustomToast.show(appContext, style, font, languageCode, R.string.toast_message_backup_error));
                     }
                 });
             });
@@ -181,9 +182,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 }
 
                 final Context appContext = requireContext().getApplicationContext();
+                final SharedPreferences prefs = getPrefs();
                 final int style = getAccentStyle();
                 final Typeface font = getGeneralTypeface();
-                final SharedPreferences prefs = getPrefs();
+                final String languageCode = getLanguageCode();
 
                 BackupAndRestoreManager.isRestoringBackupOrIsResettingApp = true;
 
@@ -201,7 +203,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                                     .setPositiveButton(android.R.string.ok, (dialog, which) -> finishRestore(appContext, prefs))
                                     .show();
                             } else {
-                                if (report.hasWarnings()) CustomToast.show(appContext, style, font,
+                                if (report.hasWarnings()) CustomToast.show(appContext, style, font, languageCode,
                                     R.string.restore_completed_with_warnings);
                                 finishRestore(appContext, prefs);
                             }
@@ -221,12 +223,12 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                                         .setPositiveButton(android.R.string.ok, (dialog, which) -> finishRestore(appContext, prefs))
                                         .show();
                                 } else {
-                                    CustomToast.show(appContext, style, font, R.string.restore_rolled_back_title);
+                                    CustomToast.show(appContext, style, font, languageCode, R.string.restore_rolled_back_title);
                                     finishRestore(appContext, prefs);
                                 }
                             } else {
                                 int message = e instanceof RestoreFailure ? R.string.restore_rollback_failed : R.string.toast_message_restore_error;
-                                CustomToast.show(appContext, style, font, message);
+                                CustomToast.show(appContext, style, font, languageCode, message);
                             }
                         });
                     }
