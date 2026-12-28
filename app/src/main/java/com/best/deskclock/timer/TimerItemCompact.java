@@ -3,6 +3,7 @@
 package com.best.deskclock.timer;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
@@ -20,6 +21,9 @@ import com.google.android.material.progressindicator.BaseProgressIndicator;
 public class TimerItemCompact extends BaseTimerItem {
 
     private TimerItemCompactBinding mBinding;
+    private final Paint mLineHeightPaint = new Paint();
+    private final Paint.FontMetricsInt mLineMetrics = new Paint.FontMetricsInt();
+    private float mNominalTimeTextSize, mNominalEndTimeTextSize;
 
     public TimerItemCompact(@NonNull Context context) {
         this(context, null);
@@ -39,6 +43,9 @@ public class TimerItemCompact extends BaseTimerItem {
         }
 
         mBinding = TimerItemCompactBinding.bind(this);
+        mNominalTimeTextSize = getTimeText().getTextSize();
+        mNominalEndTimeTextSize = getEndTimeText().getTextSize();
+        getTimeText().setMaxLines(1);
 
         onFinishInflateShared();
     }
@@ -85,8 +92,48 @@ public class TimerItemCompact extends BaseTimerItem {
         mBinding.stopButton.setContentDescription(getContext().getString(R.string.timer_stop));
     }
 
+    // Reserve only configured adjustment controls. INVISIBLE keeps their measured
+    // space but does not draw them or make them touchable while inactive.
+    @Override
+    protected void updateAddTimeButtonDisplay(@NonNull Timer.State state) {
+        MaterialButton button = getAddTimeButton();
+        if (mIsAddTimeZero) {
+            button.setVisibility(GONE);
+            return;
+        }
+        if (!mIsLandscapePhone) button.setText(mCachedAddButtonText);
+        button.setContentDescription(mCachedAddButtonContentDesc);
+        button.setVisibility(state == Timer.State.RESET ? INVISIBLE : VISIBLE);
+    }
+
+    @Override
+    protected void updateRemoveTimeButtonDisplay(@NonNull Timer.State state) {
+        MaterialButton button = getRemoveTimeButton();
+        if (mIsRemoveTimeZero) {
+            button.setVisibility(GONE);
+            return;
+        }
+        if (!mIsLandscapePhone) button.setText(mCachedRemoveButtonText);
+        button.setContentDescription(mCachedRemoveButtonContentDesc);
+        boolean hidden = state == Timer.State.RESET || state == Timer.State.EXPIRED || state == Timer.State.MISSED;
+        button.setVisibility(hidden ? INVISIBLE : VISIBLE);
+    }
+
+    // Auto-sizing may shrink the text when it gets longer. Keep the line's
+    // nominal font height so neither counting down nor the end-time label shifts the card.
+    private void reserveLineHeight(TextView text, float nominalSize) {
+        mLineHeightPaint.set(text.getPaint());
+        mLineHeightPaint.setTextSize(nominalSize);
+        mLineHeightPaint.getFontMetricsInt(mLineMetrics);
+        int height = mLineMetrics.descent - mLineMetrics.ascent
+            + text.getCompoundPaddingTop() + text.getCompoundPaddingBottom();
+        if (text.getMinHeight() != height) text.setMinHeight(height);
+    }
+
     @Override
     protected void onTimerTopUpdated() {
+        reserveLineHeight(getTimeText(), mNominalTimeTextSize);
+        reserveLineHeight(getEndTimeText(), mNominalEndTimeTextSize);
         if (!TextUtils.isEmpty(mLastLabel) || mIsIndicatorStateDisplayed || mIsDeleteButtonDisplayed) {
             mBinding.timerTop.setVisibility(VISIBLE);
         } else {
@@ -104,6 +151,6 @@ public class TimerItemCompact extends BaseTimerItem {
     @Override protected View getResetButton() { return mBinding.resetButton; }
     @Override protected View getDeleteButton() { return mBinding.deleteTimerButton; }
     @Override protected MaterialButton getPlayPauseButton() { return mBinding.playPauseButton; }
-    @Override protected int getRemoveTimeHiddenVisibility() { return GONE; }
+    @Override protected int getRemoveTimeHiddenVisibility() { return INVISIBLE; }
 
 }
