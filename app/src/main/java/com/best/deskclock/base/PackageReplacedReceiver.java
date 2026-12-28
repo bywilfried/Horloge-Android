@@ -22,6 +22,7 @@ import android.os.PowerManager;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.alarms.AlarmStateManager;
+import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.LogUtils;
@@ -34,7 +35,7 @@ import java.util.Set;
 /**
  * BroadcastReceiver triggered when the application package is replaced
  * (typically after an update). This receiver is responsible for restoring
- * all scheduled alarms by re-registering every existing AlarmInstance.
+ * scheduled alarms and timer deadlines, and rebuilding timer/stopwatch notifications.
  * <p>
  * Since updating the app invalidates existing PendingIntents, this ensures
  * that all alarms continue to function normally after the update.
@@ -82,13 +83,23 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
                 // Update all the "per timer" keys stored in SharedPreferences
                 updatePerTimerKeys(prefs);
             } finally {
-                result.finish();
+                // TimerModel and StopwatchModel are confined to the main thread.
+                // Keep the receiver alive until restoration completes, even if a migration failed.
+                AppExecutors.getMainThread().post(() -> {
+                    try {
+                        DataModel.getDataModel().restoreAfterPackageReplacement();
+                    } catch (RuntimeException e) {
+                        LogUtils.e("Failed to restore timer/stopwatch state after package replacement", e);
+                    } finally {
+                        result.finish();
 
-                if (wl.isHeld()) {
-                    wl.release();
-                }
+                        if (wl.isHeld()) {
+                            wl.release();
+                        }
 
-                LogUtils.v("PackageReplacedReceiver finished");
+                        LogUtils.v("PackageReplacedReceiver finished");
+                    }
+                });
             }
         });
     }

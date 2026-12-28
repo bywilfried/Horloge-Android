@@ -414,6 +414,39 @@ public final class TimerModel {
     }
 
     /**
+     * Re-arm saved timers after the package has been replaced without changing their time base.
+     * An already ringing timer whose service was stopped by the update becomes missed; a
+     * recently due running timer still uses the normal expiration path.
+     */
+    void restoreAfterPackageReplacement() {
+        final List<Timer> timers = new ArrayList<>(getTimers());
+        for (Timer timer : timers) {
+            if ((timer.isExpired() && mService == null)
+                || (timer.isRunning() && timer.getRemainingTime() < MISSED_THRESHOLD)) {
+                doUpdateTimer(timer.miss(), false);
+            }
+        }
+
+        // Recreate the next expiration even when no persisted timer value changed.
+        try {
+            updateAlarmManager();
+        } catch (SecurityException e) {
+            // On Android versions with a revocable exact-alarm permission, still restore
+            // notifications if scheduling is not permitted.
+            LogUtils.e("Unable to re-arm timer after package replacement", e);
+        }
+
+        for (Timer timer : getTimers()) {
+            try {
+                updateNotificationProgressBar(timer);
+            } catch (SecurityException e) {
+                LogUtils.e("Unable to restore timer notification progress alarms", e);
+            }
+        }
+        updateQuickSettingsTile();
+    }
+
+    /**
      * Update timers after time set.
      */
     void updateTimersAfterTimeSet() {
@@ -675,6 +708,10 @@ public final class TimerModel {
      * @return the state of the timer prior to the update
      */
     private Timer doUpdateTimer(@NonNull Timer timer) {
+        return doUpdateTimer(timer, true);
+    }
+
+    private Timer doUpdateTimer(@NonNull Timer timer, boolean rescheduleExpiration) {
         // Retrieve the cached form of the timer.
         final List<Timer> timers = getMutableTimers();
 
@@ -712,8 +749,10 @@ public final class TimerModel {
             mMissedTimers = null;
         }
 
-        // Update the timer expiration callback.
-        updateAlarmManager();
+        // Bulk restoration re-arms the next expiration once all timers have been reconciled.
+        if (rescheduleExpiration) {
+            updateAlarmManager();
+        }
 
         // Update the timer ringer.
         updateRinger(before, timer);

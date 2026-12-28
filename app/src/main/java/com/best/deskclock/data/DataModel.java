@@ -125,6 +125,20 @@ public final class DataModel {
     }
 
     /**
+     * Restores the timer alarms and notifications removed by an application update.
+     * Elapsed realtime is unchanged by a package replacement, unlike a device reboot.
+     */
+    public void restoreAfterPackageReplacement() {
+        enforceMainLooper();
+        try {
+            mTimerModel.restoreAfterPackageReplacement();
+        } finally {
+            // Includes paused/running timers, missed timers and the stopwatch.
+            updateAllNotifications();
+        }
+    }
+
+    /**
      * Updates all timers and the stopwatch after the device's time has changed.
      */
     public void updateAfterTimeSet() {
