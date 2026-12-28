@@ -959,7 +959,8 @@ public final class AlarmFragment extends DeskClockFragment
         AlarmItemViewHolder alarmHolder = (AlarmItemViewHolder) viewHolder;
         AlarmItemHolder itemHolder = alarmHolder.getItemHolder();
 
-        mItemAdapter.removeItem(itemHolder);
+        removeItem(itemHolder);
+
         final Alarm alarm = itemHolder.item;
         Events.sendAlarmEvent(R.string.action_delete, R.string.label_deskclock);
         mAlarmUpdateHandler.asyncDeleteAlarm(alarm);
@@ -1447,9 +1448,11 @@ public final class AlarmFragment extends DeskClockFragment
         final long expectedCategoryId = mCurrentCategoryId;
 
         Context appContext = requireContext().getApplicationContext();
+        ContentResolver cr = appContext.getContentResolver();
         Context localizedContext = Utils.getLocalizedContext(appContext, SettingsDAO.getLanguageCode(getPrefs()));
 
         AppExecutors.getDiskIO().execute(() -> {
+            Set<String> syncedLabels = Alarm.getSyncedLabels(cr);
             List<Alarm> enabledAlarms = Alarm.getEnabledAlarms(appContext);
             final boolean hasActive = !enabledAlarms.isEmpty();
             final Map<Long, Integer> activeAlarmsCount = getActiveAlarmsCount(enabledAlarms);
@@ -1517,6 +1520,8 @@ public final class AlarmFragment extends DeskClockFragment
                 if (savedAnimator != null) {
                     mBinding.alarmRecyclerView.setItemAnimator(null);
                 }
+
+                mItemAdapter.setSyncedLabels(syncedLabels);
 
                 mItemAdapter.setItems(items);
 
