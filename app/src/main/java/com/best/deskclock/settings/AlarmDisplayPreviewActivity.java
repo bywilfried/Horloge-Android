@@ -97,7 +97,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
     private void startSimulationAudio() {
         String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
         com.best.deskclock.provider.AlarmInstance alarm = new com.best.deskclock.provider.AlarmInstance(java.util.Calendar.getInstance());
-        alarm.mRingtone = sound == null ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        alarm.mRingtone = sound == null ? RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI
             : sound.isEmpty() ? com.best.deskclock.utils.RingtoneUtils.RINGTONE_SILENT : Uri.parse(sound);
         if (com.best.deskclock.utils.RingtoneUtils.isRandomRingtone(alarm.mRingtone)) alarm.mRingtone = com.best.deskclock.utils.RingtoneUtils.getRandomRingtoneUri();
         else if (com.best.deskclock.utils.RingtoneUtils.isRandomCustomRingtone(alarm.mRingtone)) alarm.mRingtone = com.best.deskclock.utils.RingtoneUtils.getRandomCustomRingtoneUri();
@@ -1020,7 +1020,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
     private void updateRingtoneDisplay() {
         String sound = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_RINGTONE);
-        Uri configured = sound == null ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        Uri configured = sound == null ? RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI
             : sound.isEmpty() ? RingtoneUtils.RINGTONE_SILENT : Uri.parse(sound);
         AlarmKlaxon.PlaybackSound current = AlarmKlaxon.getPlaybackSound(-1, this, configured);
         if (!current.equals(mDisplayedSound)) {

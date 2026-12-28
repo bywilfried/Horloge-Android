@@ -32,8 +32,7 @@ final class AudioSourceUi {
     }
 
     private static android.graphics.drawable.Drawable cardBackground(Context context, UiConfig.CardStyle style) {
-        return ThemeUtils.expressiveCardBackground(context, context.getResources().getDisplayMetrics(),
-            style.isBackgroundDisplayed(), style.isBorderDisplayed(), style.isAmoledDarkMode(), 0, 1);
+        return ThemeUtils.expressiveCardBackground(context, style, 0, 1);
     }
 
     static LinearLayout card(LinearLayout parent, UiConfig.CardStyle style) {
@@ -80,7 +79,7 @@ final class AudioSourceUi {
         row.setTextSize(16);
         row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         row.setMinHeight(dp(context, 56));
-        row.setBackground(ThemeUtils.rippleDrawable(context, cardBackground(context, style)));
+        row.setBackground(ThemeUtils.rippleDrawable(cardBackground(context, style), style.rippleColorPrimary()));
         row.setPaddingRelative(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         row.setCompoundDrawableTintList(ColorStateList.valueOf(MaterialColors.getColor(parent,
