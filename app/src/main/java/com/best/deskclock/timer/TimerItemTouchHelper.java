@@ -12,6 +12,9 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.best.deskclock.uicomponents.ItemTouchHelperContract;
+import com.best.deskclock.uicomponents.DragDeleteTarget;
+
+import java.util.function.IntConsumer;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.Utils;
 
@@ -28,16 +31,21 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
 
     private final ItemTouchHelperContract mContract;
     private final UiConfig.Screen mScreen;
+    private final DragDeleteTarget mDragDelete;
+    private final IntConsumer mConfirmDelete;
     private boolean mIsTimerTimeActivated = false;
     private int dragFrom = RecyclerView.NO_POSITION;
     private int dragTo = RecyclerView.NO_POSITION;
     private boolean mIsManualSorting;
 
     public TimerItemTouchHelper(@NonNull ItemTouchHelperContract contract, @NonNull RecyclerView recyclerView,
-                                @NonNull UiConfig.Screen screen, boolean isManualSorting) {
+                                @NonNull UiConfig.Screen screen, boolean isManualSorting,
+                                @NonNull DragDeleteTarget dragDelete, @NonNull IntConsumer confirmDelete) {
 
         mContract = contract;
         mScreen = screen;
+        mDragDelete = dragDelete;
+        mConfirmDelete = confirmDelete;
         mIsManualSorting = isManualSorting;
 
         // Prevent the timer from dragging if the "Add minute" button is long-pressed
@@ -143,6 +151,10 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
 
         if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
             mContract.onRowSelected(viewHolder);
+            if (viewHolder instanceof TimerViewHolder timerHolder) {
+                int timerId = timerHolder.getTimerId();
+                mDragDelete.start(() -> mConfirmDelete.accept(timerId));
+            }
 
             // Maintain timer text color when it's dragging.
             if (mIsTimerTimeActivated && viewHolder instanceof TimerViewHolder timerViewHolder) {
@@ -150,6 +162,9 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
                     timerViewHolder.timerTimeText.setActivated(true);
                 }
             }
+        } else if (actionState == ItemTouchHelper.ACTION_STATE_IDLE) {
+            saveOrder();
+            mDragDelete.finish();
         }
     }
 
@@ -168,6 +183,10 @@ public class TimerItemTouchHelper extends ItemTouchHelper.Callback {
 
         mIsTimerTimeActivated = false;
 
+        saveOrder();
+    }
+
+    private void saveOrder() {
         if (dragFrom != RecyclerView.NO_POSITION && dragTo != RecyclerView.NO_POSITION && dragFrom != dragTo) {
             mContract.onRowSaved();
         }

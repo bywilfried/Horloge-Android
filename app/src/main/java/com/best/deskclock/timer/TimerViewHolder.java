@@ -127,9 +127,15 @@ public class TimerViewHolder extends RecyclerView.ViewHolder {
         if (circleContainer != null) {
             circleContainer.setOnClickListener(playPauseListener);
             circleContainer.setOnTouchListener(new Utils.CircleTouchListener());
-        } else {
-            timerTimeText.setOnClickListener(playPauseListener);
         }
+        timerTimeText.setOnClickListener(v -> {
+            long currentTime = Utils.elapsedRealtime();
+            Timer timer = getTimer();
+            if (timer != null && currentTime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
+                mLastClickTime = currentTime;
+                timerClickHandler.displayDurationDialog(timer);
+            }
+        });
 
         playPauseButton.setOnClickListener(playPauseListener);
 

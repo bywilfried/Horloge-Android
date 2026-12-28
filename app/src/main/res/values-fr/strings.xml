@@ -821,4 +821,7 @@
     <string name="display_active_timer_badge_title">Afficher un badge lorsque les minuteurs sont actifs</string>
     <string name="delete_timers_with_category_title">Supprimer les minuteurs lors de la suppression d\'une catégorie</string>
     <string name="delete_timers_with_category_summary">Si désactivé, les minuteurs seront déplacés vers la catégorie par défaut</string>
+    <string name="drag_delete_target">Déposer ici pour supprimer</string>
+    <string name="drag_delete_timer_title">Supprimer le minuteur ?</string>
+    <string name="drag_delete_alarm_title">Supprimer l\'alarme ?</string>
 </resources>

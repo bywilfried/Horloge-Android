@@ -132,7 +132,7 @@
         app:layout_constraintTop_toTopOf="@+id/alarm_category_tabs_container"
         app:layout_constraintBottom_toBottomOf="@+id/alarm_category_tabs_container" />
 
-    <androidx.recyclerview.widget.RecyclerView
+    <com.best.deskclock.uicomponents.DragDeleteRecyclerView
         android:id="@+id/alarm_recycler_view"
         android:layout_width="0dp"
         android:layout_height="0dp"

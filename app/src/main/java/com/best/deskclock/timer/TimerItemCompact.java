@@ -11,6 +11,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.best.deskclock.R;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.TimerItemCompactBinding;
 import com.google.android.material.button.MaterialButton;
@@ -77,13 +78,11 @@ public class TimerItemCompact extends BaseTimerItem {
             return;
         }
 
-        mBinding.playPauseButton.setVisibility(state == Timer.State.RUNNING
-            || state == Timer.State.PAUSED
-            || state == Timer.State.EXPIRED
-            || state == Timer.State.MISSED ? GONE : VISIBLE
-        );
+        mBinding.playPauseButton.setVisibility(state == Timer.State.EXPIRED
+            || state == Timer.State.MISSED ? GONE : VISIBLE);
 
         mBinding.stopButton.setVisibility(state == Timer.State.EXPIRED || state == Timer.State.MISSED ? VISIBLE : GONE);
+        mBinding.stopButton.setContentDescription(getContext().getString(R.string.timer_stop));
     }
 
     @Override

@@ -95,6 +95,8 @@ import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.uicomponents.CustomTooltip;
+import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.uicomponents.DragDeleteTarget;
 import com.best.deskclock.uicomponents.EmptyViewController;
 import com.best.deskclock.uicomponents.toast.SnackbarManager;
 import com.best.deskclock.uicomponents.toast.ToastManager;
@@ -165,6 +167,8 @@ public final class AlarmFragment extends DeskClockFragment
     private boolean mIs24HourFormat;
     private boolean mIsFabLongPressEnabled;
     private boolean mIsLowAlarmVolumeWarningEnabled;
+    private DragDeleteTarget mDragDelete;
+    private ItemTouchHelper mAlarmItemTouchHelper;
     private boolean mSideButtonsVisible = false;
     private boolean mIsUiTransitioning = false;
     private boolean mGlobalHasActiveAlarms = false;
@@ -496,15 +500,16 @@ public final class AlarmFragment extends DeskClockFragment
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
+        mDragDelete = new DragDeleteTarget(mBinding.alarmRecyclerView, () -> updateFab(FAB_AND_BUTTONS_IMMEDIATE));
         AlarmItemTouchHelper callback = new AlarmItemTouchHelper(
-            requireContext(), this, mBinding.alarmRecyclerView, getFontsConfig(), getScreenConfig(), getHapticsConfig());
+            requireContext(), this, mBinding.alarmRecyclerView, getFontsConfig(), getScreenConfig(), getHapticsConfig(), mDragDelete);
 
-        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
+        mAlarmItemTouchHelper = new ItemTouchHelper(callback);
 
         if (ThemeUtils.areSystemAnimationsDisabled(requireContext())) {
-            itemTouchHelper.attachToRecyclerView(null);
+            mAlarmItemTouchHelper.attachToRecyclerView(null);
         } else {
-            itemTouchHelper.attachToRecyclerView(mBinding.alarmRecyclerView);
+            mAlarmItemTouchHelper.attachToRecyclerView(mBinding.alarmRecyclerView);
         }
 
         mLastSortOrder = mSortingPref + "_enabledFirst=" + mAreEnabledAlarmsFirst + "_lockedFirst=" + mAreLockedAlarmsFirst;
@@ -640,6 +645,7 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onPause() {
+        if (mDragDelete != null) mDragDelete.cancel();
         super.onPause();
 
         // When the user places the app in the background by pressing "home", dismiss the toast bar.
@@ -692,6 +698,11 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onDestroyView() {
+        if (mDragDelete != null) {
+            mDragDelete.release();
+            mDragDelete = null;
+        }
+        if (mAlarmItemTouchHelper != null) mAlarmItemTouchHelper.attachToRecyclerView(null);
         getUiDataModel().removePeriodicCallback(mMidnightUpdater);
 
         getPrefs().unregisterOnSharedPreferenceChangeListener(mPrefListener);
@@ -811,6 +822,7 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onFabClick() {
+        if (mDragDelete != null && mDragDelete.isActive()) return;
         mAlarmUpdateHandler.hideUndoBar();
 
         if (mIsFabLongPressEnabled) {
@@ -823,6 +835,7 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onUpdateFab(@NonNull ImageView fab) {
+        if (mDragDelete != null && mDragDelete.bindFab(fab)) return;
         if (mSearch.isActive()) {
             fab.setVisibility(INVISIBLE);
             return;
@@ -854,6 +867,11 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onUpdateFabButtons(@NonNull ImageView left, @NonNull ImageView right) {
+        if (mDragDelete != null && mDragDelete.isActive()) {
+            left.setVisibility(INVISIBLE);
+            right.setVisibility(INVISIBLE);
+            return;
+        }
         if (mBinding == null) {
             return;
         }
@@ -939,6 +957,14 @@ public final class AlarmFragment extends DeskClockFragment
     public void onRowSelected(@NonNull RecyclerView.ViewHolder viewHolder) {
         // Draw a shadow under the alarm card when it's dragging
         viewHolder.itemView.setTranslationZ(dpToPx(6, getDisplayMetrics()));
+        if (mDragDelete != null && viewHolder instanceof AlarmItemViewHolder alarmHolder) {
+            Alarm alarm = alarmHolder.getItemHolder().item;
+            if (!alarm.lock) {
+                long alarmId = alarm.id;
+                mSideButtonsVisible = false;
+                mDragDelete.start(() -> confirmDragDelete(alarmId));
+            }
+        }
     }
 
     @Override
@@ -963,6 +989,36 @@ public final class AlarmFragment extends DeskClockFragment
         final Alarm alarm = itemHolder.item;
         Events.sendAlarmEvent(R.string.action_delete, R.string.label_deskclock);
         mAlarmUpdateHandler.asyncDeleteAlarm(alarm);
+    }
+
+    private void confirmDragDelete(long alarmId) {
+        if (!isResumed() || !isTabSelected() || mBinding == null || mItemAdapter == null) return;
+        AlarmItemHolder holder = findDeletableAlarm(alarmId);
+        if (holder == null) return;
+        Calendar time = Calendar.getInstance();
+        time.set(Calendar.HOUR_OF_DAY, holder.item.hour);
+        time.set(Calendar.MINUTE, holder.item.minutes);
+        String description = DateFormat.getTimeFormat(requireContext()).format(time.getTime())
+            + " – " + holder.item.getLabelOrDefault(requireContext());
+        CustomDialog.create(requireContext(), null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_delete),
+            getString(R.string.drag_delete_alarm_title), description, null,
+            getString(R.string.delete), (dialog, which) -> {
+                AlarmItemHolder current = findDeletableAlarm(alarmId);
+                if (current == null || mAlarmUpdateHandler == null) return;
+                removeItem(current);
+                Events.sendAlarmEvent(R.string.action_delete, R.string.label_deskclock);
+                mAlarmUpdateHandler.asyncDeleteAlarm(current.item);
+            }, getString(android.R.string.cancel), null, null, null, null,
+            CustomDialog.SoftInputMode.NONE).show();
+    }
+
+    private AlarmItemHolder findDeletableAlarm(long alarmId) {
+        if (mItemAdapter == null) return null;
+        for (AlarmItemHolder holder : mItemAdapter.getAllItems()) {
+            if (holder.item.id == alarmId && !holder.item.lock) return holder;
+        }
+        return null;
     }
 
     @Override
@@ -1816,7 +1872,7 @@ public final class AlarmFragment extends DeskClockFragment
     }
 
     private void saveManualSortOrder() {
-        List<AlarmItemHolder> currentItems = mItemAdapter.getItems();
+        List<AlarmItemHolder> currentItems = new ArrayList<>(mItemAdapter.getItems());
 
         Context context = getContext();
         if (context == null) {

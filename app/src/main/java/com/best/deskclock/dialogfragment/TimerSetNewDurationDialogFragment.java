@@ -26,6 +26,8 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.data.SettingsDAO;
+import com.best.deskclock.data.DataModel;
+import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.TimerDialogEditNewTimeBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
@@ -48,6 +50,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
     private static final String ARG_EDIT_MINUTES = "arg_edit_minutes";
     private static final String ARG_EDIT_SECONDS = "arg_edit_seconds";
     private static final String ARG_TIMER_ID = "arg_timer_id";
+    private static final String ARG_EDIT_FROM_CARD = "arg_edit_from_card";
     public static final String REQUEST_TIMER_DURATION = "request_timer_duration";
     public static final String RESULT_TIMER_DURATION = "result_timer_duration";
 
@@ -76,6 +79,14 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         return frag;
     }
 
+    /** Direct editing from a timer card rather than from the settings sheet. */
+    @NonNull
+    public static TimerSetNewDurationDialogFragment newInstanceForCard(int timerId, long durationMillis) {
+        TimerSetNewDurationDialogFragment fragment = newInstance(timerId, durationMillis);
+        fragment.requireArguments().putBoolean(ARG_EDIT_FROM_CARD, true);
+        return fragment;
+    }
+
     /**
      * Displays {@link TimerSetNewDurationDialogFragment}.
      */
@@ -101,13 +112,13 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
 
         final Bundle args = getArguments() == null ? Bundle.EMPTY : getArguments();
 
-        int editHours = args.getInt(ARG_EDIT_HOURS, 0);
-        int editMinutes = args.getInt(ARG_EDIT_MINUTES, 0);
-        int editSeconds = args.getInt(ARG_EDIT_SECONDS, 0);
+        String editHours = String.valueOf(args.getInt(ARG_EDIT_HOURS, 0));
+        String editMinutes = String.valueOf(args.getInt(ARG_EDIT_MINUTES, 0));
+        String editSeconds = String.valueOf(args.getInt(ARG_EDIT_SECONDS, 0));
         if (savedInstanceState != null) {
-            editHours = savedInstanceState.getInt(ARG_EDIT_HOURS, editHours);
-            editMinutes = savedInstanceState.getInt(ARG_EDIT_MINUTES, editMinutes);
-            editSeconds = savedInstanceState.getInt(ARG_EDIT_SECONDS, editSeconds);
+            editHours = savedInstanceState.getString(ARG_EDIT_HOURS, editHours);
+            editMinutes = savedInstanceState.getString(ARG_EDIT_MINUTES, editMinutes);
+            editSeconds = savedInstanceState.getString(ARG_EDIT_SECONDS, editSeconds);
         }
 
         mBinding = TimerDialogEditNewTimeBinding.inflate(getLayoutInflater());
@@ -234,6 +245,19 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         }
 
         long newLengthMillis = (hours * 3600L + minutes * 60L + seconds) * 1000L;
+
+        if (requireArguments().getBoolean(ARG_EDIT_FROM_CARD)) {
+            DataModel model = DataModel.getDataModel();
+            Timer timer = model.getTimer(requireArguments().getInt(ARG_TIMER_ID));
+            if (timer != null) {
+                String label = timer.getLabel();
+                if (Objects.equals(label, Utils.buildDefaultTimerLabel(requireContext(), timer.getLength()))) {
+                    label = Utils.buildDefaultTimerLabel(requireContext(), newLengthMillis);
+                }
+                model.setNewTimerDurationAndLabel(timer, newLengthMillis, label);
+            }
+            return;
+        }
 
         Bundle result = new Bundle();
         result.putLong(RESULT_TIMER_DURATION, newLengthMillis);

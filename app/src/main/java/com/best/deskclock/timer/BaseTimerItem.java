@@ -298,21 +298,25 @@ public abstract class BaseTimerItem extends ConstraintLayout {
                 case RESET -> {
                     getResetButton().setVisibility(INVISIBLE);
                     getPlayPauseButton().setIcon(mIconPlay);
+                    getPlayPauseButton().setContentDescription(getContext().getString(R.string.timer_start));
                 }
 
                 case PAUSED -> {
                     getResetButton().setVisibility(VISIBLE);
                     getPlayPauseButton().setIcon(mIconPlay);
+                    getPlayPauseButton().setContentDescription(getContext().getString(R.string.timer_start));
                 }
 
                 case RUNNING -> {
                     getResetButton().setVisibility(VISIBLE);
                     getPlayPauseButton().setIcon(mIconPause);
+                    getPlayPauseButton().setContentDescription(getContext().getString(R.string.timer_pause));
                 }
 
                 case EXPIRED, MISSED -> {
                     getResetButton().setVisibility(INVISIBLE);
                     getPlayPauseButton().setIcon(deleteAfterUse ? mIconDelete : mIconStop);
+                    getPlayPauseButton().setContentDescription(getContext().getString(deleteAfterUse ? R.string.delete : R.string.timer_stop));
                 }
             }
         }

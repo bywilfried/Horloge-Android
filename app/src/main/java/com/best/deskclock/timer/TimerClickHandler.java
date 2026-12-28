@@ -17,6 +17,7 @@ import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.TimerStringFormatter;
 import com.best.deskclock.events.Events;
+import com.best.deskclock.dialogfragment.TimerSetNewDurationDialogFragment;
 import com.best.deskclock.utils.LogUtils;
 
 /**
@@ -99,6 +100,12 @@ public record TimerClickHandler(@NonNull TimerFragment mTimerFragment, @NonNull 
                 context, R.string.timer_accessibility_custom_time_removed, buttonTime, currentTime, true)
             );
         }
+    }
+
+    public void displayDurationDialog(@NonNull Timer timer) {
+        Events.sendTimerEvent(R.string.action_set_new_timer_duration, R.string.label_deskclock);
+        TimerSetNewDurationDialogFragment.show(mTimerFragment.getParentFragmentManager(),
+            TimerSetNewDurationDialogFragment.newInstanceForCard(timer.getId(), timer.getLength()));
     }
 
     public void displayBottomSheetDialog(@NonNull Timer timer) {

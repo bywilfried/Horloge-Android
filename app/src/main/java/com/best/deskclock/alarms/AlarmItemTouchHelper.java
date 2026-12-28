@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.best.deskclock.R;
+import com.best.deskclock.uicomponents.DragDeleteTarget;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
@@ -44,6 +45,7 @@ import com.google.android.material.color.MaterialColors;
 public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
 
     private final AlarmTouchContract mContract;
+    private final DragDeleteTarget mDragDelete;
     private final UiConfig.Screen mScreen;
     private final UiConfig.Haptics mHaptics;
     private final int mTouchSlop;
@@ -71,11 +73,13 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
     private boolean mIsTouchingClock = false;
 
     public AlarmItemTouchHelper(@NonNull Context context, @NonNull AlarmTouchContract contract, @NonNull RecyclerView recyclerView,
-                                @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen, @NonNull UiConfig.Haptics haptics) {
+                                @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen, @NonNull UiConfig.Haptics haptics,
+                                @NonNull DragDeleteTarget dragDelete) {
 
         super(ItemTouchHelper.UP | ItemTouchHelper.DOWN, ItemTouchHelper.END);
 
         mContract = contract;
+        mDragDelete = dragDelete;
         mScreen = screen;
         mHaptics = haptics;
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
@@ -388,6 +392,9 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
 
         if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
             mContract.onRowSelected(viewHolder);
+        } else if (actionState == ItemTouchHelper.ACTION_STATE_IDLE) {
+            saveOrder();
+            mDragDelete.finish();
         }
     }
 
@@ -407,6 +414,10 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
 
         mContract.onRowClear(viewHolder);
 
+        saveOrder();
+    }
+
+    private void saveOrder() {
         if (dragFrom != RecyclerView.NO_POSITION && dragTo != RecyclerView.NO_POSITION && dragFrom != dragTo) {
             mContract.onRowSaved();
         }

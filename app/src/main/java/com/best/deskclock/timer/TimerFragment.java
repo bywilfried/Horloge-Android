@@ -78,6 +78,8 @@ import com.best.deskclock.databinding.TimerFragmentBinding;
 import com.best.deskclock.dialogfragment.CategoryDialogFragment;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.uicomponents.CustomTooltip;
+import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.uicomponents.DragDeleteTarget;
 import com.best.deskclock.uicomponents.EmptyViewController;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AnimatorUtils;
@@ -143,6 +145,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
     private TimerAdapter mAdapter;
     private ViewGroup mCurrentView;
     private TimerItemTouchHelper mTouchHelperCallback;
+    private DragDeleteTarget mDragDelete;
     private ItemTouchHelper mItemTouchHelper;
     private EmptyViewController mEmptyViewController;
     private Drawable mToolbarSearchIcon;
@@ -462,7 +465,9 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
         getDataModel().addTimerListener(mTimerWatcher);
 
-        mTouchHelperCallback = new TimerItemTouchHelper(mAdapter, mBinding.timerRecyclerView, getScreenConfig(), mIsManualSorting);
+        mDragDelete = new DragDeleteTarget(mBinding.timerRecyclerView, () -> updateFab(FAB_AND_BUTTONS_IMMEDIATE));
+        mTouchHelperCallback = new TimerItemTouchHelper(mAdapter, mBinding.timerRecyclerView, getScreenConfig(),
+            mIsManualSorting, mDragDelete, this::confirmDragDelete);
         mItemTouchHelper = new ItemTouchHelper(mTouchHelperCallback);
 
         updateLayoutForTimerCount();
@@ -583,6 +588,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onPause() {
+        if (mDragDelete != null) mDragDelete.cancel();
         super.onPause();
 
         stopUpdatingTime();
@@ -607,6 +613,11 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onDestroyView() {
+        if (mDragDelete != null) {
+            mDragDelete.release();
+            mDragDelete = null;
+        }
+        if (mItemTouchHelper != null) mItemTouchHelper.attachToRecyclerView(null);
         getDataModel().removeTimerListener(mAdapter);
         getDataModel().removeTimerListener(mTimerWatcher);
 
@@ -662,6 +673,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onUpdateFab(@NonNull ImageView fab) {
+        if (mDragDelete != null && mDragDelete.bindFab(fab)) return;
         if (mSearch.isActive()) {
             fab.setVisibility(INVISIBLE);
             return;
@@ -677,6 +689,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onMorphFab(@NonNull ImageView fab) {
+        if (mDragDelete != null && mDragDelete.bindFab(fab)) return;
         // Update the fab's drawable to match the current timer state.
         updateFab(fab);
     }
@@ -687,7 +700,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
             return;
         }
 
-        if (mSearch.isActive()) {
+        if ((mDragDelete != null && mDragDelete.isActive()) || mSearch.isActive()) {
             left.setVisibility(INVISIBLE);
             right.setVisibility(INVISIBLE);
             return;
@@ -727,6 +740,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
 
     @Override
     public void onFabClick() {
+        if (mDragDelete != null && mDragDelete.isActive()) return;
         if (mBinding == null) {
             return;
         }
@@ -1067,6 +1081,26 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (isSearchAvailable() != mIsSearchOffered) {
             requireActivity().invalidateOptionsMenu();
         }
+    }
+
+    private void confirmDragDelete(int timerId) {
+        if (!isResumed() || !isTabSelected() || mBinding == null) return;
+        Timer timer = getDataModel().getTimer(timerId);
+        if (timer == null) return;
+        String label = timer.getLabel();
+        if (label == null || label.isEmpty()) {
+            label = Utils.buildDefaultTimerLabel(requireContext(), timer.getLength());
+        }
+        CustomDialog.create(requireContext(), null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_delete),
+            getString(R.string.drag_delete_timer_title), label, null,
+            getString(R.string.delete), (dialog, which) -> {
+                Timer current = getDataModel().getTimer(timerId);
+                if (current != null && isAdded() && mBinding != null) {
+                    mAdapter.getTimerClickHandler().onDeleteClicked(current);
+                }
+            }, getString(android.R.string.cancel), null, null, null, null,
+            CustomDialog.SoftInputMode.NONE).show();
     }
 
     private void updateFab(@NonNull ImageView fab) {

@@ -501,6 +501,13 @@ public final class DataModel {
         mTimerModel.updateTimer(timer.setNewDuration(newLength));
     }
 
+    /** Updates only the configured duration and label, preserving all other timer settings. */
+    public void setNewTimerDurationAndLabel(@NonNull Timer timer, long newLength, @Nullable String label) {
+        enforceMainLooper();
+        Timer updated = timer.setNewDuration(newLength).setLabel(label);
+        if (updated != timer) mTimerModel.updateTimer(updated);
+    }
+
     /**
      * Returns the list of all timer categories.
      */

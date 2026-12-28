@@ -1731,4 +1731,7 @@
     <string name="restore_rolled_back_title">Import cancelled — previous data restored</string>
     <string name="restore_rolled_back_message">A fatal error interrupted the import. Your previous settings and alarms have been restored.</string>
     <string name="restore_rollback_failed">Import failed and rollback could not finish. Check the diagnostic logs.</string>
+    <string name="drag_delete_target">Drop here to delete</string>
+    <string name="drag_delete_timer_title">Delete timer?</string>
+    <string name="drag_delete_alarm_title">Delete alarm?</string>
 </resources>
