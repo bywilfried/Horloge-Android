@@ -235,7 +235,7 @@ public final class RingtonePlayer {
             if (health != null) health.reportInCallFallback();
         }
 
-        if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(ringtoneUri)) {
+        if (RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.equals(ringtoneUri)) {
             ringtoneUri = RingtoneManager.getActualDefaultRingtoneUri(mContext, RingtoneManager.TYPE_ALARM);
         }
 

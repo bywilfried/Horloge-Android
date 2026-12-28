@@ -24,7 +24,6 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.text.TextUtils;
 
@@ -431,7 +430,7 @@ public class BackupAndRestoreManager {
 
             if (isRingtoneKey(key)) {
                 Uri fallback = KEY_DEFAULT_ALARM_RINGTONE.equals(key)
-                    ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ? RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI
                     : RingtoneUtils.getResourceUri(context, R.raw.timer_expire);
                 String title = KEY_DEFAULT_ALARM_RINGTONE.equals(key) ? context.getString(R.string.restore_default_alarm_sound)
                     : KEY_TIMER_RINGTONE.equals(key) ? context.getString(R.string.restore_default_timer_sound)
@@ -647,7 +646,7 @@ public class BackupAndRestoreManager {
         int daysOfWeek = alarmObject.optInt("daysOfWeek", 0);
         String label = alarmObject.optString("label", "");
         boolean syncAlarmByLabel = alarmObject.optBoolean("syncByLabel", false);
-        String alert = alarmObject.optString("alert", RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString());
+        String alert = alarmObject.optString("alert", RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.toString());
         boolean deleteAfterUse = alarmObject.optBoolean("deleteAfterUse", SettingsDAO.isOccasionalAlarmDeletedByDefault(prefs));
         int autoSilenceDuration = alarmObject.optInt("autoSilenceDuration", SettingsDAO.getAlarmTimeout(prefs));
         int snoozeDuration = alarmObject.optInt("snoozeDuration", SettingsDAO.getSnoozeLength(prefs));
@@ -706,7 +705,7 @@ public class BackupAndRestoreManager {
             pauseEndDate = 0;
         }
 
-        Uri defaultSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        Uri defaultSound = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
         String description = context.getString(R.string.restore_alarm_sound, TextUtils.isEmpty(label)
             ? String.format(Locale.getDefault(), "%02d:%02d", hour, minutes) : label + " " + String.format(Locale.getDefault(), "%02d:%02d", hour, minutes));
         String alarmRingtone = restoreSound(context, Uri.parse(alert), restoredRingtones, defaultSound, true, report, description).toString();
@@ -792,7 +791,7 @@ public class BackupAndRestoreManager {
         }
         Uri mapped = restoredRingtones.get(original.toString());
         if (mapped != null && RingtoneUtils.isRingtoneUriReadable(context, mapped)) return mapped;
-        if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(original)) return original;
+        if (RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI.equals(original)) return original;
         if ((RingtoneUtils.isSystemRingtone(original) || ContentResolver.SCHEME_ANDROID_RESOURCE.equals(original.getScheme()))
             && RingtoneUtils.isRingtoneUriReadable(context, original)) return original;
         report.missingSound(description, original.toString());

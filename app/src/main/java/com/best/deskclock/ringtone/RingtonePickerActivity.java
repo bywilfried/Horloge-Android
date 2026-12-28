@@ -428,8 +428,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
 
         boolean isAmoledDarkMode = AMOLED_DARK_MODE.equals(SettingsDAO.getDarkMode(getPrefs()));
 
-        mDialogProgressBinding.dialogProgressText.setTypeface(getGeneralTypeface());
-
         mRingtoneAdapter = new RingtoneAdapter(this, getFontsConfig(), getScreenConfig(), isAmoledDarkMode, mIsAutoPlayEnabled,
             new RingtoneAdapter.OnRingtoneClickListener() {
 
@@ -1032,9 +1030,9 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     private void removeCustomRingtoneAsync(@NonNull Uri removeUri) {
         final Context appContext = getApplicationContext();
         final ContentResolver cr = appContext.getContentResolver();
+        final Uri systemDefaultRingtoneUri = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
 
         AppExecutors.getDiskIO().execute(() -> {
-            final Uri systemDefaultRingtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             AlarmUpdateHandler alarmUpdateHandler = null;
 
             // Update all alarms that use the custom ringtone to use the system default.
@@ -1159,6 +1157,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
 
         final Context appContext = getApplicationContext();
         final ContentResolver cr = appContext.getContentResolver();
+        final Uri systemDefaultRingtoneUri = RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI;
 
         AppExecutors.getDiskIO().execute(() -> {
             final Set<Uri> customUris = new HashSet<>();
@@ -1167,7 +1166,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                 customUris.add(ringtone.getUri());
             }
 
-            final Uri systemDefaultRingtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             AlarmUpdateHandler alarmUpdateHandler = null;
 
             // Update all alarms that use one of these ringtones

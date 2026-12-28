@@ -26,7 +26,6 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.os.LocaleListCompat;
 import androidx.preference.PreferenceManager;
 
 import com.best.deskclock.controller.Controller;
@@ -129,7 +128,6 @@ public class DeskClockApplication extends Application implements Application.Act
         if (!prefs.contains(KEY_LANGUAGE_CODE)) {
             if (Utils.isDebugBuild() || Utils.isNightlyBuild()) {
                 prefs.edit().putString(KEY_LANGUAGE_CODE, DEBUG_LANGUAGE_CODE).apply();
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(DEBUG_LANGUAGE_CODE));
             }
         }
     }

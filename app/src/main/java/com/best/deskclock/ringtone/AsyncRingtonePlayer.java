@@ -216,8 +216,7 @@ public final class AsyncRingtonePlayer {
                 if (health != null) health.reportInCallFallback();
             }
 
-            Uri defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (Objects.equals(defaultAlarmUri, ringtoneUri)) {
+            if (Objects.equals(RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI, ringtoneUri)) {
                 Uri actualDefault = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
                 if (actualDefault != null) {
                     ringtoneUri = actualDefault;
@@ -227,7 +226,7 @@ public final class AsyncRingtonePlayer {
             LOGGER.d("AsyncRingtonePlayer - Playing ringtone URI: " + ringtoneUri);
 
             mMediaPlayer = health == null
-                ? RingtoneUtils.createPreparedMediaPlayer(context, ringtoneUri, defaultAlarmUri,
+                ? RingtoneUtils.createPreparedMediaPlayer(context, ringtoneUri, RingtoneUtils.DEFAULT_ALARM_RINGTONE_URI,
                     RingtoneUtils.getFallbackRingtoneUri(context))
                 : RingtoneUtils.createPreparedMediaPlayer(context, ringtoneUri);
 
