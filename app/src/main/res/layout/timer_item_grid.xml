@@ -20,7 +20,7 @@
         android:id="@+id/timer_top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="6dp"
         android:minHeight="32dp"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -77,12 +77,13 @@
         android:id="@+id/timer_controls_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="4dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/timer_top"
         app:layout_constraintBottom_toTopOf="@+id/timer_end_time"
-        app:layout_goneMarginTop="20dp">
+        app:layout_constraintVertical_bias="0"
+        app:layout_goneMarginTop="10dp">
 
         <com.best.deskclock.uicomponents.AutoSizingTextView
             android:id="@+id/timer_time_text"
@@ -92,6 +93,7 @@
             android:layout_marginEnd="12dp"
             android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
+            android:gravity="center_vertical"
             android:textAlignment="center"
             android:textDirection="locale"
             android:textSize="36sp"
@@ -99,16 +101,18 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-
             app:layout_constrainedWidth="true"
             tools:text="01:23" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/reset_button"
             style="?attr/materialIconButtonFilledStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:padding="0dp"
+            android:layout_marginHorizontal="3dp"
             android:contentDescription="@string/reset"
             app:icon="@drawable/ic_reset"
             app:iconGravity="textStart"
@@ -116,7 +120,6 @@
             app:iconTint="?android:attr/colorBackground"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/timer_time_text"
-
             app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small"
             tools:ignore="TouchTargetSizeCheck" />
 
@@ -125,15 +128,15 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:minHeight="48dp"
+            android:layout_marginHorizontal="2dp"
             android:maxLines="1"
             android:minWidth="0dp"
             android:textSize="12sp"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textDirection="locale"
-
             app:layout_constraintTop_toBottomOf="@id/grid_action_barrier"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/timer_add_time_button"
@@ -148,20 +151,19 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:minHeight="48dp"
+            android:layout_marginHorizontal="2dp"
             android:maxLines="1"
             android:minWidth="0dp"
             android:textSize="12sp"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textDirection="locale"
-
             app:layout_constraintTop_toBottomOf="@id/grid_action_barrier"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/timer_remove_time_button"
             app:layout_constraintBottom_toBottomOf="parent"
-
             app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small"
             app:strokeColor="?attr/colorOnSurfaceVariant"
             tools:text="+ 1:00"
@@ -169,9 +171,13 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/stop_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            style="?attr/materialIconButtonFilledStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:padding="0dp"
+            android:layout_marginHorizontal="3dp"
             android:contentDescription="@string/timer_start"
             android:scaleType="centerInside"
             android:visibility="gone"
@@ -181,14 +187,17 @@
             app:iconTint="?android:attr/colorBackground"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/timer_time_text"
-
-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small" />
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/play_pause_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            style="?attr/materialIconButtonFilledStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:padding="0dp"
+            android:layout_marginHorizontal="3dp"
             android:contentDescription="@string/timer_start"
             android:scaleType="centerInside"
             android:visibility="gone"
@@ -197,8 +206,7 @@
             app:iconTint="?android:attr/colorBackground"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/timer_time_text"
-
-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small"
             tools:icon="@drawable/ic_fab_play" />
 
         <androidx.constraintlayout.widget.Barrier
@@ -215,7 +223,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="3dp"
         android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:gravity="end|center_vertical"
@@ -239,7 +247,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="8dp"
         android:max="1000"
         app:indicatorColor="?attr/colorSecondary"
         app:indicatorDirectionLinear="endToStart"
@@ -251,7 +259,7 @@
         app:layout_constraintTop_toBottomOf="@+id/timer_end_time"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintVertical_bias="1"
-        app:layout_goneMarginTop="16dp"
+        app:layout_goneMarginTop="6dp"
         tools:progress="650" />
 
 </com.best.deskclock.timer.TimerItemCompact>
