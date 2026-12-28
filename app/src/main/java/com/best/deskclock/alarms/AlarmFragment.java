@@ -115,7 +115,6 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -762,7 +761,7 @@ public final class AlarmFragment extends DeskClockFragment
             // Ignore case and respect accents
             collator.setStrength(Collator.SECONDARY);
 
-            Collections.sort(itemHolders, (h1, h2) -> {
+            itemHolders.sort((h1, h2) -> {
                 if (mAreLockedAlarmsFirst && h1.item.lock != h2.item.lock) {
                     return h1.item.lock ? -1 : 1;
                 }
@@ -778,7 +777,7 @@ public final class AlarmFragment extends DeskClockFragment
         } else if (wantsSortByNextAlarmTime) {
             // Sort by next alarm time if requested
             Calendar now = Calendar.getInstance();
-            Collections.sort(itemHolders, (h1, h2) -> {
+            itemHolders.sort((h1, h2) -> {
                 if (mAreLockedAlarmsFirst && h1.item.lock != h2.item.lock) {
                     return h1.item.lock ? -1 : 1;
                 }
@@ -1912,8 +1911,7 @@ public final class AlarmFragment extends DeskClockFragment
             for (Alarm alarm : enabledAlarms) {
                 if (alarm.categoryIds != null) {
                     for (long categoryId : alarm.categoryIds) {
-                        Integer count = activeAlarmsCount.get(categoryId);
-                        activeAlarmsCount.put(categoryId, count == null ? 1 : count + 1);
+                        activeAlarmsCount.compute(categoryId, (k, count) -> count == null ? 1 : count + 1);
                     }
                 }
             }

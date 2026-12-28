@@ -56,7 +56,6 @@ import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.PermissionUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -692,11 +691,9 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             }
 
             // Required to update the tiles
-            if (SdkUtils.isAtLeastAndroid7()) {
-                TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
-                TileService.requestListeningState(context, new ComponentName(context, TimerTileService.class));
-                TileService.requestListeningState(context, new ComponentName(context, StopwatchTileService.class));
-            }
+            TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
+            TileService.requestListeningState(context, new ComponentName(context, TimerTileService.class));
+            TileService.requestListeningState(context, new ComponentName(context, StopwatchTileService.class));
         }
 
     }

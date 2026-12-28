@@ -782,6 +782,9 @@
     <string name="cover_screen_permission_title">AFFICHER LES ALARMES SUR L\'ÉCRAN EXTERNE</string>
     <string name="cover_screen_dialog_title">Afficher les alarmes sur l\'écran externe</string>
     <string name="cover_screen_dialog_text">Sur certains téléphones pliables, l\'écran d\'alarme n\'apparaît pas sur l\'écran externe lorsque le téléphone est fermé. Vous recevez uniquement une notification.\n\nL\'autorisation \"Afficher par-dessus les autres applications\" permet à l\'application d\'ouvrir l\'écran d\'alarme sur l\'écran externe lorsque le téléphone est fermé, ce qui vous permet de répéter ou rejeter l\'alarme sans ouvrir le téléphone.\n\nTouchez cette carte pour ouvrir les paramètres système, puis recherchez cette application dans la liste pour autoriser ou révoquer l\'autorisation.</string>
+    <string name="motorola_cover_screen_access_title">Autoriser l\'application sur l\'écran externe</string>
+    <string name="motorola_cover_screen_access_dialog_title">Accès à l\'écran externe (Motorola)</string>
+    <string name="motorola_cover_screen_access_dialog_text">Sur les téléphones pliables Motorola, une application ne peut s\'ouvrir sur l\'écran externe que si elle est autorisée dans les paramètres Motorola. Sinon, l\'écran d\'alarme ne s\'ouvre pas, même avec l\'autorisation d\'affichage par-dessus les autres applications, et les boutons d\'alimentation et de volume ne peuvent pas reporter ni arrêter l\'alarme.\n\nTouchez cette carte pour ouvrir les paramètres Motorola, puis activez cette application dans la liste.</string>
     <string name="display_date_and_next_alarm_uppercase_title">Afficher la date et la prochaine alarme en majuscules</string>
     <string name="date_size_title">Taille de la date</string>
     <string name="city_name_size_title">Taille du nom des villes</string>
