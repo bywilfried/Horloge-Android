@@ -9,6 +9,7 @@ import android.view.ViewConfiguration;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.R;
 import com.google.android.material.color.MaterialColors;
@@ -77,8 +78,8 @@ public final class DragDeleteTarget {
         if (mHover == hover) return;
         mHover = hover;
         if (mFab instanceof FloatingActionButton button) {
-            button.setBackgroundTintList(hover ? ColorStateList.valueOf(MaterialColors.getColor(
-                button, com.google.android.material.R.attr.colorError)) : mFabBackgroundTint);
+            button.setBackgroundTintList(hover ? ColorStateList.valueOf(ContextCompat.getColor(
+                button.getContext(), R.color.colorAlert)) : mFabBackgroundTint);
             button.setSupportImageTintList(hover ? ColorStateList.valueOf(MaterialColors.getColor(
                 button, com.google.android.material.R.attr.colorOnError)) : mFabIconTint);
         }
