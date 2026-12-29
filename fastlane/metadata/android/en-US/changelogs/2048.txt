@@ -1,0 +1,4 @@
+• Optional customizable launcher icons for Alarm, Timer and Stopwatch, with direct tab access.
+• New compact grid alongside the existing square grid; tighter compact list and grid spacing, with stable card heights.
+• Edit timers with up to 3-digit hours; clear calendar dates for deadlines a week or more away.
+• Updated bilingual README, screenshot gallery, privacy policy and APK signature verification.

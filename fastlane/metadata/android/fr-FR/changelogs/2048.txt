@@ -1,0 +1,4 @@
+• Icônes de lancement personnalisables pour les réveils, minuteurs et chronomètre, avec accès direct.
+• Nouvelle grille compacte distincte de la grille carrée ; espaces réduits en liste et grille compactes, hauteur stable.
+• Durées jusqu’à 3 chiffres pour les heures ; date de fin précise à partir de 7 jours calendaires.
+• README bilingue, captures, politique de confidentialité et vérification de signature APK.
