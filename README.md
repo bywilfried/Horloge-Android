@@ -10,7 +10,7 @@ Horloge est une application Android de réveil et d'horloge personnalisable, bas
 
 Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimentale), des flux audio Internet et des webradios, ainsi que des mécanismes de secours audio. Les alarmes classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
 
-**Version du code : 1.1.1.** Les APK publiés sont disponibles dans GitHub Releases.
+**Version du code : 1.3.0.** Les APK publiés sont disponibles dans GitHub Releases.
 
 ### Téléchargement
 
@@ -23,7 +23,7 @@ Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimenta
 
 Les distributions F-Droid et IzzyOnDroid du projet d'origine ne distribuent pas ce fork.
 
-Android 6.0 (API 23) ou supérieur. La compatibilité de Spotify dépend également de l'application Spotify installée.
+Android 7.0 (API 24) ou supérieur. La compatibilité de Spotify dépend également de l'application Spotify installée.
 
 | Variante | Identifiant Android | Usage |
 | --- | --- | --- |
@@ -37,7 +37,8 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Réveils : dates précises, répétition, sonneries personnalisées ou aléatoires, volume et méthodes de report ou d'arrêt (boutons, gestes, calculs).
 - Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
 - Horloge mondiale, minuteur et chronomètre.
-- Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec réorganisation par glisser-déposer en mode de tri manuel.
+- Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec cartes de hauteur stable en mode compact, modification directe de la durée au toucher et réorganisation par glisser-déposer en mode de tri manuel.
+- Suppression des réveils et minuteurs par glisser-déposer vers la corbeille (confirmation requise) ; restauration des notifications des minuteurs et du chronomètre après une mise à jour.
 - Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
 - Gestion centralisée des autorisations nécessaires aux réveils.
 - Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
@@ -153,7 +154,7 @@ Horloge is a customizable Android alarm clock based on the open-source [Clock by
 
 This independent fork adds experimental Spotify alarms, Internet audio and web radio, and multi-stage audio fallback safeguards. Conventional alarms remain usable without Spotify, a Spotify account or Internet access.
 
-**Source version: 1.1.1.** Published APKs are available from GitHub Releases.
+**Source version: 1.3.0.** Published APKs are available from GitHub Releases.
 
 ### Download
 
@@ -163,7 +164,7 @@ This independent fork adds experimental Spotify alarms, Internet audio and web r
 
 The upstream F-Droid and IzzyOnDroid listings do not distribute this fork.
 
-Requires Android 6.0 (API 23) or later. Spotify compatibility also depends on the installed Spotify app.
+Requires Android 7.0 (API 24) or later. Spotify compatibility also depends on the installed Spotify app.
 
 | Variant | Android application ID | Purpose |
 | --- | --- | --- |
@@ -177,7 +178,8 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
 - Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
 - World clock, timer, stopwatch, quick settings tiles and backup/restore of settings, alarms, timers and custom ringtone files.
-- Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with drag-and-drop reordering when manual sorting is enabled.
+- Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with stable compact card heights, tap-to-edit duration and drag-and-drop reordering when manual sorting is enabled.
+- Drag alarms and timers onto a trash target to delete them with confirmation; timer and stopwatch notifications are restored after app updates.
 - Centralized permission management.
 - Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
 - Internet audio and web radio via direct HTTPS URLs, with signal checks, a local fallback ringtone and optional continued listening after dismissal.

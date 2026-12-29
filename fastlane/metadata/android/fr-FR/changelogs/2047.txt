@@ -1,0 +1,6 @@
+• Cartes de minuteurs plus compactes, stables et barres de progression alignées.
+• Durée modifiable au toucher ; suppression confirmée des réveils et minuteurs par glisser-déposer.
+• Restauration des échéances et notifications après mise à jour.
+• Panneaux d'édition optimisés, cache des sonneries amélioré, indicateurs de synchronisation et messages localisés.
+• Accès aux réglages de l'écran externe Motorola compatible.
+• Android 7.0 minimum.

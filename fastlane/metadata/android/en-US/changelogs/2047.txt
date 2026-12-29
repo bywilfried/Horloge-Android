@@ -1,0 +1,6 @@
+• More compact timer cards with stable heights and aligned progress bars.
+• Tap the duration to edit it directly; drag alarms and timers to the trash to delete with confirmation.
+• Restore timer deadlines and timer/stopwatch notifications after updates.
+• Faster editing panels, improved ringtone caching, synchronized alarm indicators and localized feedback.
+• Motorola cover screen settings on compatible devices.
+• Android 7.0+ required.

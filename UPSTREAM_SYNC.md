@@ -13,7 +13,7 @@ Branche de travail du fork : [dev/next-version](https://github.com/bywilfried/Ho
 - Checkpoint upstream audité : `49889d4610b47a52900ae73a3d9ccb55bfc507d7` (9 commits depuis l'ancêtre commun).
 - Build de validation : [DEV #55](https://github.com/bywilfried/Horloge-Android/actions/runs/52313468311), réussi (compilation, signature et génération de l'APK). Aucun test sur appareil dans cet audit.
 
-La fusion historique de type `ours` enregistre le checkpoint upstream dans l'ascendance du fork **sans importer son arbre de fichiers**. Les modifications applicatives sont déjà présentes via les portages identifiés ci-dessous. Le compteur « behind » ne signifie pas que tous les changements ont été implémentés : les écarts intentionnels et les reports restent suivis ici. La branche main du fork n'est pas modifiée par ce checkpoint.
+La fusion historique de type `ours` enregistre le checkpoint upstream dans l'ascendance du fork **sans importer son arbre de fichiers**. Les modifications applicatives sont déjà présentes via les portages identifiés ci-dessous. Le compteur « behind » ne signifie pas que tous les changements ont été implémentés : les écarts intentionnels et les reports restent suivis ici. La branche main du fork n'a pas été modifiée lors de la création de ce checkpoint ; son intégration est prévue avec la version 1.3.0.
 
 ## Statuts et méthode
 
@@ -55,3 +55,9 @@ Les incréments upstream de version/build sont écartés : le versionnement, les
 Le [premier build DEV #54](https://github.com/bywilfried/Horloge-Android/actions/runs/52313011307) a échoué sur des signatures graphiques modifiées et deux références à RingtoneManager dans l'aperçu audio du fork. Le correctif [0bcbd45](https://github.com/bywilfried/Horloge-Android/commit/0bcbd45264a699b9baf46f8fa1fe21928eefb57b) adapte ces appels ; le build #55 est réussi. Les tests fonctionnels restent à effectuer : fluidité des panneaux, répétition et synchronisation des alarmes, alarmes locales/Spotify/WebRadio, secours en cas d'échec, après redémarrage, état téléphone verrouillé, import/export et rollback, grille des minuteurs et thèmes, notifications et changement de langue. Priorité au Galaxy S10 (Android 11) et à des modèles Android plus récents, dont un pliable si disponible.
 
 Règle produit durable : Horloge Android est la référence fonctionnelle du fork. Ne pas remplacer ses sources audio, mécanismes de secours et diagnostics, options par alarme, icônes, grille des minuteurs, import/export ou intégration F-Droid sans justifier le bénéfice et préserver les comportements existants.
+
+## Préparation de la version 1.3.0 — 29 décembre 2026
+
+- La version du fork passe à 1.3.0 (versionCode 2047) ; les choix et reports upstream ci-dessus restent inchangés.
+- Compléments propres au fork : édition directe des durées, suppression confirmée par glisser-déposer, cartes compactes stables et restauration des notifications/échéances après mise à jour.
+- [DEV #61](https://github.com/bywilfried/Horloge-Android/actions/runs/52367933130) et [DEV #62](https://github.com/bywilfried/Horloge-Android/actions/runs/52370263773) réussis. L'utilisateur a confirmé les deux dispositions compactes et la restauration des notifications sur son appareil. Les autres scénarios de validation upstream ne sont pas déclarés testés.
