@@ -364,21 +364,46 @@ Consulter le [guide de contribution](CONTRIBUTING.md). Pour les prochaines fonct
 
 ## Screenshots / Captures d’écran
 
-Screenshots of this fork, followed by two original Clock widget previews retained to illustrate the inherited widgets.
+Screenshots of this fork (French interface, dark theme), followed by two original Clock widget previews.
 
-Captures de ce fork, suivies de deux aperçus des widgets d’origine de Clock, conservés pour illustrer les widgets hérités.
+Captures de ce fork (interface française, thème sombre), suivies de deux aperçus des widgets d’origine de Clock.
 
-<details>
-<summary><b>Screenshots / Captures d’écran</b></summary>
-<br>
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/01-alarmes.png" alt="Alarmes / Alarms" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/02-horloge.png" alt="Horloge / Clock" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/03-minuteurs.png" alt="Minuteurs / Timers" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/04-chronometre.png" alt="Chronomètre / Stopwatch" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/05-icones.png" alt="Icônes de l’application / App icons" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/06-widgets.jpg" alt="Widgets (original Clock)" width="200" />
- <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/07-widgets.jpg" alt="Widgets (original Clock)" width="200" />
-</details>
+### Main screens / Écrans principaux
+
+<p align="center">
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/01-alarmes.png" alt="Alarms / Réveils" width="180" />
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/02-horloge.png" alt="Clock / Horloge" width="180" />
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/03-minuteurs.png" alt="Timers / Minuteurs" width="180" />
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/04-chronometre.png" alt="Stopwatch / Chronomètre" width="180" />
+</p>
+
+### Compact timers / Minuteurs compacts
+
+<p align="center">
+  <img src="images/screenshots/timers-compact-idle.webp" alt="Compact timers at rest / Minuteurs compacts au repos" width="200" />
+  <img src="images/screenshots/timers-compact-running.webp" alt="Running compact timer and end time / Minuteur compact actif et heure de fin" width="200" />
+</p>
+
+### Customizable launcher icons / Icônes de lancement personnalisables
+
+<p align="center">
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/05-icones.png" alt="App icon colors / Couleurs de l’icône principale" width="200" />
+  <img src="images/screenshots/launcher-icons.webp" alt="Direct launcher icons for alarm, timer and stopwatch / Icônes de lancement direct pour les réveils, minuteurs et chronomètre" width="200" />
+</p>
+
+### Spotify alarms / Réveils Spotify
+
+<p align="center">
+  <img src="images/screenshots/spotify-alarm-ringing.webp" alt="Spotify alarm with track information / Réveil Spotify avec informations du titre" width="200" />
+  <img src="images/screenshots/spotify-continue-listening.webp" alt="Continue listening on Spotify after dismissing the alarm / Continuer l’écoute sur Spotify après l’arrêt du réveil" width="200" />
+</p>
+
+### Widgets (original Clock) / Widgets (Clock d’origine)
+
+<p align="center">
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/06-widgets.jpg" alt="Original Clock widgets / Widgets d’origine de Clock" width="200" />
+  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/07-widgets.jpg" alt="Original Clock widgets / Widgets d’origine de Clock" width="200" />
+</p>
 
 ## APK signature verification
 
