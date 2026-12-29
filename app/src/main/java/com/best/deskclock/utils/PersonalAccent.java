@@ -3,6 +3,8 @@
  */
 package com.best.deskclock.utils;
 
+import static com.best.deskclock.settings.PreferencesDefaultValues.BLACK_ACCENT_COLOR;
+
 import android.content.Context;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -131,6 +133,12 @@ public final class PersonalAccent {
     }
 
     private static Drawable swatch(Context base, int color) {
+        // The monochrome theme uses black in light mode and white in dark mode.
+        // Show both rather than making the palette appear to be named incorrectly.
+        if (BLACK_ACCENT_COLOR.equals(String.valueOf(normalize(color)))) {
+            Drawable monochrome = ContextCompat.getDrawable(base, R.drawable.ic_accent_monochrome_swatch);
+            if (monochrome != null) return monochrome;
+        }
         Context themed = context(base, color);
         int size = Math.round(22 * base.getResources().getDisplayMetrics().density);
         GradientDrawable dot = new GradientDrawable();
