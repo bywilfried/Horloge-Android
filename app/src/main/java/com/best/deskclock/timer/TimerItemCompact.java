@@ -254,6 +254,14 @@ public class TimerItemCompact extends BaseTimerItem {
     protected void onTimerTopUpdated() {
         reserveLineHeight(getTimeText(), mNominalTimeTextSize);
         reserveLineHeight(getEndTimeText(), mNominalEndTimeTextSize);
+        // Only the compact list uses a shorter title row. Reserve the indicator slot
+        // even when it is hidden for a reset timer, so starting it cannot grow the card.
+        if (!"timer_grid".equals(getTag()) && !"timer_grid_compact".equals(getTag())) {
+            int titleHeight = dp(mIsIndicatorStateDisplayed ? 24 : 18);
+            if (mBinding.timerTop.getMinimumHeight() != titleHeight) {
+                mBinding.timerTop.setMinimumHeight(titleHeight);
+            }
+        }
         if (!TextUtils.isEmpty(mLastLabel) || mIsIndicatorStateDisplayed || mIsDeleteButtonDisplayed) {
             mBinding.timerTop.setVisibility(VISIBLE);
         } else {
