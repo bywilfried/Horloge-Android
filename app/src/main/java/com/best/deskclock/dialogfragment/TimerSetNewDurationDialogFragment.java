@@ -10,10 +10,8 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
-import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
@@ -55,10 +53,6 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
     public static final String RESULT_TIMER_DURATION = "result_timer_duration";
 
     private TimerDialogEditNewTimeBinding mBinding;
-
-    private boolean mMaxLengthReduce;
-
-    private final TextWatcher mTextWatcher = new TextChangeListener();
 
     @NonNull
     public static TimerSetNewDurationDialogFragment newInstance(int timerId, long durationMillis) {
@@ -136,7 +130,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         });
         mBinding.editHours.selectAll();
         mBinding.editHours.requestFocus();
-        mBinding.editHours.addTextChangedListener(mTextWatcher);
+
         mBinding.editHours.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mBinding.editHours.selectAll();
@@ -148,7 +142,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         mBinding.editMinutes.setTypeface(typeFace);
         mBinding.editMinutes.selectAll();
         mBinding.editMinutes.setInputType(InputType.TYPE_CLASS_NUMBER);
-        mBinding.editMinutes.addTextChangedListener(mTextWatcher);
+
         mBinding.editMinutes.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mBinding.editMinutes.selectAll();
@@ -160,7 +154,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         mBinding.editSeconds.selectAll();
         mBinding.editSeconds.setInputType(InputType.TYPE_CLASS_NUMBER);
         mBinding.editSeconds.setOnEditorActionListener(new ImeDoneListener());
-        mBinding.editSeconds.addTextChangedListener(mTextWatcher);
+
         mBinding.editSeconds.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mBinding.editSeconds.selectAll();
@@ -212,15 +206,15 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
     public void onDestroyView() {
         // Stop callbacks from the IME since there is no view to process them.
         mBinding.editHours.setOnEditorActionListener(null);
-        mBinding.editHours.removeTextChangedListener(mTextWatcher);
+
         mBinding.editHours.setOnFocusChangeListener(null);
 
         mBinding.editMinutes.setOnEditorActionListener(null);
-        mBinding.editMinutes.removeTextChangedListener(mTextWatcher);
+
         mBinding.editMinutes.setOnFocusChangeListener(null);
 
         mBinding.editSeconds.setOnEditorActionListener(null);
-        mBinding.editSeconds.removeTextChangedListener(mTextWatcher);
+
         mBinding.editSeconds.setOnFocusChangeListener(null);
 
         mBinding = null;
@@ -262,38 +256,6 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
         Bundle result = new Bundle();
         result.putLong(RESULT_TIMER_DURATION, newLengthMillis);
         getParentFragmentManager().setFragmentResult(REQUEST_TIMER_DURATION, result);
-    }
-
-    /**
-     * Alters the UI to indicate when input is valid or invalid.
-     * Note: In the hours field, if the hours are equal to 24, the entry can be validated with
-     * the enter key, otherwise the enter key will switch to the seconds field.
-     */
-    private class TextChangeListener implements TextWatcher {
-
-        @Override
-        public void onTextChanged(@Nullable CharSequence charSequence, int start, int before, int count) {
-            if (!mMaxLengthReduce) {
-                mBinding.editHours.setFilters(new InputFilter[]{
-                    new InputFilter.LengthFilter(2)
-                });
-
-                mMaxLengthReduce = true;
-            }
-
-            String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
-            if ("100".equals(hoursText)) {
-                mBinding.editHours.setText(String.valueOf(99));
-            }
-        }
-
-        @Override
-        public void beforeTextChanged(@Nullable CharSequence charSequence, int start, int count, int after) {
-        }
-
-        @Override
-        public void afterTextChanged(@Nullable Editable editable) {
-        }
     }
 
     /**
