@@ -1090,6 +1090,10 @@ public class DeskClock extends BaseActivity implements FabContainer {
             }
         }
         getUiDataModel().setSelectedTab(tab);
+        // A task brought to the foreground can have a restored ViewPager page even
+        // when the model already reports this tab (and therefore emits no callback).
+        updateCurrentTab();
+        updateKeepScreenOn();
     }
 
     /**

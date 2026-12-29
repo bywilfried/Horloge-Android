@@ -287,6 +287,8 @@
             android:name="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
             android:exported="false"
             android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
         <activity-alias
@@ -462,6 +464,8 @@
             android:name="com.best.deskclock.controller.SectionLauncherActivity$Timer"
             android:exported="false"
             android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
         <activity-alias
@@ -637,6 +641,8 @@
             android:name="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
             android:exported="false"
             android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
         <activity-alias

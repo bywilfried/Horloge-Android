@@ -19,7 +19,10 @@ public abstract class SectionLauncherActivity extends Activity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The trampoline has no task affinity. Always deliver a fresh request to the
+        // real (singleTask) DeskClock task instead of making the trampoline its root.
         startActivity(new Intent(this, DeskClock.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .setAction(SectionLauncherIconManager.ACTION_OPEN_SECTION)
             .putExtra(SectionLauncherIconManager.EXTRA_SECTION, section().name()));
         finish();
