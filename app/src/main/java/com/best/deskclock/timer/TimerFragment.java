@@ -1316,6 +1316,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         mSettings.isSingleTimerMode = SettingsDAO.isSingleTimerModeEnabled(getPrefs());
         mSettings.isCompactTimersDisplayed = SettingsDAO.isCompactTimersDisplayed(getPrefs());
         mSettings.isGridTimersDisplayed = !mSettings.isSingleTimerMode && SettingsDAO.isGridTimersDisplayed(getPrefs());
+        mSettings.isCompactGridTimersDisplayed = mSettings.isGridTimersDisplayed && SettingsDAO.isCompactGridTimersDisplayed(getPrefs());
         mSettings.savedTimerOrder = getPrefs().getString(KEY_TIMER_ORDER, null);
         mSettings.isDeleteButtonDisplayed = SettingsDAO.isTimerDeleteButtonDisplayed(getPrefs());
         mSettings.isTimerEndTimeDisplayed = SettingsDAO.isTimerEndTimeDisplayed(getPrefs());

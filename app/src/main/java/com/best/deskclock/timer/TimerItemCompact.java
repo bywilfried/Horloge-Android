@@ -55,7 +55,7 @@ public class TimerItemCompact extends BaseTimerItem {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (mBinding != null && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
-            boolean grid = "timer_grid".equals(getTag());
+            boolean grid = "timer_grid".equals(getTag()) || "timer_grid_compact".equals(getTag());
             int width = MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight();
             boolean dense = fitsDenseLayout(width, grid);
             if (dense != mDenseLayout) {
@@ -65,7 +65,7 @@ public class TimerItemCompact extends BaseTimerItem {
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        // Keep grid cards square where their content fits; allow extra height for large fonts.
+        // Keep regular grid cards square; the compact grid wraps its reserved content.
         if ("timer_grid".equals(getTag()) && getMeasuredHeight() < getMeasuredWidth()
             && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
             int height = getMeasuredWidth();

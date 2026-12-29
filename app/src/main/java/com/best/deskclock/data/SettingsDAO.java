@@ -1066,7 +1066,11 @@ public final class SettingsDAO {
     }
 
     public static boolean isGridTimersDisplayed(@NonNull SharedPreferences prefs) {
-        return "grid".equals(getTimerDisplayMode(prefs));
+        return "grid".equals(getTimerDisplayMode(prefs)) || isCompactGridTimersDisplayed(prefs);
+    }
+
+    public static boolean isCompactGridTimersDisplayed(@NonNull SharedPreferences prefs) {
+        return "grid_compact".equals(getTimerDisplayMode(prefs));
     }
 
     /**

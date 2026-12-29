@@ -321,7 +321,9 @@ public class TimerDisplayPreviewActivity extends BaseActivity {
 
         if (useCompactLayout) {
             TimerItemCompactBinding compactBinding = useGrid
-                ? TimerItemCompactBinding.bind(getLayoutInflater().inflate(R.layout.timer_item_grid, mBinding.expiredTimersList, false))
+                ? TimerItemCompactBinding.bind(getLayoutInflater().inflate(
+                    SettingsDAO.isCompactGridTimersDisplayed(getPrefs()) ? R.layout.timer_item_grid_compact : R.layout.timer_item_grid,
+                    mBinding.expiredTimersList, false))
                 : TimerItemCompactBinding.inflate(getLayoutInflater(), mBinding.expiredTimersList, false);
             if (useGrid) compactBinding.getRoot().getLayoutParams().width = getDisplayMetrics().widthPixels / 2 - 2 * mMargin10;
 

@@ -227,8 +227,9 @@ public class TimerDisplayCustomizationFragment extends BaseSettingsScreenFragmen
 
     private void setupPreferences() {
         mDisplayCompactTimersPref.setEntries(new CharSequence[]{
-            getString(R.string.timer_display_normal), getString(R.string.timer_display_compact), getString(R.string.timer_display_grid)});
-        mDisplayCompactTimersPref.setEntryValues(new CharSequence[]{"normal", "compact", "grid"});
+            getString(R.string.timer_display_normal), getString(R.string.timer_display_compact),
+            getString(R.string.timer_display_grid), getString(R.string.timer_display_grid_compact)});
+        mDisplayCompactTimersPref.setEntryValues(new CharSequence[]{"normal", "compact", "grid", "grid_compact"});
         mDisplayCompactTimersPref.setValue(SettingsDAO.getTimerDisplayMode(getPrefs()));
         mDisplayCompactTimersPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         mDisplayCompactTimersPref.setOnPreferenceChangeListener(this);
