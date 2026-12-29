@@ -20,15 +20,20 @@
 
 ## Français
 
-Horloge est une application Android de réveil et d'horloge personnalisable, basée sur le projet open source [Clock de BlackyHawky](https://github.com/BlackyHawky/Clock), lui-même issu d'AOSP Clock.
+**Horloge** réunit quatre outils du quotidien dans une application Android libre et personnalisable : réveils, horloge mondiale, minuteurs et chronomètre. Elle permet de gérer plusieurs alarmes et minuteurs, de personnaliser leur affichage et leurs commandes, et d'accéder rapidement à chaque fonction depuis l'écran d'accueil.
 
-Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimentale), des flux audio Internet et des webradios, ainsi que des mécanismes de secours audio. Les alarmes classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
+Ce fork indépendant est issu du projet open source [Clock de BlackyHawky](https://github.com/BlackyHawky/Clock), lui-même basé sur AOSP Clock. Il enrichit notamment les réveils avec Spotify (intégration expérimentale), les flux audio Internet et les webradios, des mécanismes de secours audio, des modes d'affichage supplémentaires et des icônes de lancement personnalisables. Les fonctions classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
+
+[Installation](#versions-et-installation) · [Fonctionnalités](#fonctionnalités) · [Sauvegarde](#sauvegarde-et-restauration) · [Spotify](#configurer-spotify) · [Webradio](#flux-audio-internet-et-webradio) · [Dépannage](#autorisations-et-dépannage)
 
 ### Versions et installation
 
-- **[GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions)** : retrouver les APK des builds DEV et RELEASE dans les artefacts des exécutions réussies, tant qu'ils sont disponibles. Une connexion à GitHub peut être nécessaire. Ces artefacts ne sont pas des releases.
+- **Version stable** : utiliser les liens de téléchargement GitHub, Obtainium ou du dépôt F-Droid personnel de l'en-tête. Les versions publiées sont disponibles dans les releases GitHub.
+- **Version DEV** : retrouver les APK dans les artefacts des exécutions réussies de [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions), tant qu'ils sont disponibles. Une connexion à GitHub peut être nécessaire. Les artefacts de compilation ne sont pas des releases.
 
-Les distributions F-Droid et IzzyOnDroid du projet d'origine ne distribuent pas ce fork.
+Ce README décrit les fonctionnalités de la branche consultée : celles présentes dans `dev/next-version` peuvent ne pas encore être disponibles dans la dernière release stable. Horloge nécessite Android 7.0 (API 24) ou une version ultérieure ; certaines options dépendent de la version d'Android et du lanceur.
+
+Les distributions F-Droid et IzzyOnDroid du projet d'origine ne distribuent pas ce fork ; utiliser le dépôt personnel indiqué en haut de page.
 
 La compatibilité de Spotify dépend également de l'application Spotify installée.
 
@@ -41,18 +46,49 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 
 ### Fonctionnalités
 
-- Réveils : dates précises, répétition, sonneries personnalisées ou aléatoires, volume et méthodes de report ou d'arrêt (boutons, gestes, calculs).
-- Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
-- Horloge mondiale, minuteur et chronomètre.
-- Minuteurs sur mobile : quatre modes d’affichage (normal, compact, grille et grille compacte à deux colonnes en mode portrait), avec cartes de hauteur stable en modes compacts, modification directe de la durée au toucher et réorganisation par glisser-déposer en mode de tri manuel.
-- Suppression des réveils et minuteurs par glisser-déposer vers la corbeille (confirmation requise) ; restauration des notifications des minuteurs et du chronomètre après une mise à jour.
-- Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
-- Gestion centralisée des autorisations nécessaires aux réveils.
-- Spotify : playlists, albums ou chansons par réveil, lecture aléatoire des playlists et albums, répétition d’une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
-- Flux audio Internet et webradios via URL HTTPS directe, avec vérification du signal, sonnerie locale de secours et possibilité de continuer l’écoute après le réveil.
-- Sécurité audio à plusieurs niveaux pour les réveils : sonnerie locale, son embarqué et tonalité synthétisée en dernier recours.
-- Rapport de diagnostic après utilisation d'une sonnerie de secours, icône de la source réellement jouée sur l'écran de réveil et export des journaux techniques.
-- Interface de sélection de la source audio avec pages dédiées Spotify et webradio, adaptée au thème actif, aux couleurs d'accentuation et aux options d'arrière-plan.
+#### Réveils
+
+- Alarmes ponctuelles ou récurrentes, dates précises et périodes de pause programmées, avec titres personnalisés.
+- Recherche, catégories, tri automatique ou manuel, verrouillage des réveils et réorganisation par glisser-déposer ; dépôt dans la corbeille pour supprimer un réveil avec confirmation.
+- Affichage de la prochaine alarme, de la prochaine occurrence de chaque réveil et du temps restant, selon les réglages choisis.
+- Sonneries système, fichiers audio locaux ou sonneries aléatoires ; réglage du volume, crescendo, vibration et routage audio avancé.
+- Report (snooze) et arrêt personnalisables : boutons physiques, gestes, secousses, retournement du téléphone ou défi de calcul, selon les options activées.
+- Écran de sonnerie personnalisable : horloge analogique ou numérique, couleurs, image de fond, polices et commandes, avec aperçu.
+
+#### Minuteurs
+
+- Plusieurs minuteurs indépendants, avec durée et nom personnalisés, catégories, recherche et tri manuel ou automatique ; mode minuteur unique disponible.
+- Quatre modes d'affichage sur téléphone : **Normal**, **Compact**, **Grille** carrée et **Grille compacte** rectangulaire (deux colonnes en portrait pour les deux grilles). Les modes compacts réduisent les espaces et réservent la place des commandes pour éviter les variations de hauteur au démarrage ou à l'arrêt.
+- Toucher la durée affichée pour ouvrir son éditeur ; possibilité de saisir jusqu'à trois chiffres pour les heures (par exemple 333:25:00).
+- Démarrage, pause, remise à zéro, ajout et retrait de temps avec intervalles configurables ; barre de progression, indicateurs d'état et heure de fin facultative. Pour les longues durées, la date de fin devient numérique à partir de sept jours calendaires afin de lever l'ambiguïté du seul jour de la semaine.
+- Réorganisation manuelle par glisser-déposer et suppression via la corbeille, avec confirmation.
+- Sonnerie, volume, vibration, actions physiques et notifications configurables ; restauration des notifications des minuteurs en cours après une mise à jour.
+
+#### Horloge mondiale
+
+- Horloge mondiale avec villes et fuseaux horaires, décalage horaire, drapeaux et notes facultatives ; fuseau de résidence automatique.
+- Horloge numérique ou analogique avec cadrans, aiguilles, secondes, polices et tailles personnalisables ; affichage de la prochaine alarme.
+#### Chronomètre
+
+- Chronomètre avec pause, reprise, remise à zéro, temps intermédiaires, temps par tour et partage des résultats ; millisecondes facultatives et commandes via les boutons de volume.
+- Notifications du chronomètre et restauration après une mise à jour. Tuiles de paramètres rapides pour les fonctions prises en charge.
+
+#### Interface et widgets
+
+- Thèmes clair, sombre et AMOLED, couleurs dynamiques ou personnalisées, accentuation nocturne, arrière-plans et bordures de cartes, polices et tailles de boutons.
+- Choix des onglets visibles, de l'onglet au démarrage, de l'affichage des titres et des animations de navigation ; interface multilingue.
+- Icône principale personnalisable avec **13 variantes** et aperçu visuel.
+- Dans **Paramètres → Interface**, icônes facultatives de lancement direct pour **Alarme**, **Minuteur** et **Chronomètre**. Chaque icône reprend le pictogramme de son onglet, dispose du même sélecteur visuel de couleurs et peut suivre la couleur principale, adopter une couleur indépendante ou être désactivée. Les entrées apparaissent dans le lanceur Android compatible et ouvrent l'onglet correspondant sans lancer automatiquement un minuteur ou le chronomètre.
+- Quatre types de widgets personnalisables : horloge analogique, numérique, numérique verticale et prochaine alarme. Réglages de style, couleurs, polices et arrière-plans selon le widget.
+- Économiseur d'écran configurable.
+
+#### Audio des réveils, fiabilité et gestion des données
+
+- **Spotify (expérimental)** : playlist, album ou chanson par réveil, lecture aléatoire des playlists et albums, répétition d'une chanson, sonnerie locale de secours, options de poursuite de la musique et de volume après l'arrêt de l'alarme.
+- **Flux audio Internet et webradios** : URL HTTPS directe, vérification du signal, sonnerie locale de secours et possibilité de continuer l'écoute après le réveil.
+- Sélection des sources audio avec pages dédiées Spotify et webradio, adaptées au thème actif et aux options d'apparence.
+- Secours audio à plusieurs niveaux : sonnerie locale, son embarqué et tonalité synthétisée en dernier recours. Rapports de secours, icône de la source réellement jouée et export des journaux techniques.
+- Page centralisée des autorisations, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers personnalisés.
 
 ### Sauvegarde et restauration
 
@@ -150,21 +186,26 @@ Indiquer la version et le numéro de build (pour DEV), le modèle du téléphone
 
 ### Contribuer
 
-Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
+Consulter le [guide de contribution](CONTRIBUTING.md). Pour les prochaines fonctionnalités et corrections, la branche de développement est [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 
 ## English
 
-Horloge is a customizable Android alarm clock based on the open-source [Clock by BlackyHawky](https://github.com/BlackyHawky/Clock), itself derived from AOSP Clock.
+**Horloge** brings four everyday timekeeping tools together in one free, open-source and customizable Android app: alarms, world clock, timers and stopwatch. Manage multiple alarms and timers, personalize their appearance and controls, and quickly access each tool from your home screen.
 
-This independent fork adds experimental Spotify alarms, Internet audio and web radio, and multi-stage audio fallback safeguards. Conventional alarms remain usable without Spotify, a Spotify account or Internet access.
+This independent fork is based on the open-source [Clock by BlackyHawky](https://github.com/BlackyHawky/Clock), itself derived from AOSP Clock. It adds experimental Spotify alarms, Internet audio and web radio, multi-stage audio fallback safeguards, additional display modes and customizable launcher icons. Conventional features remain usable without Spotify, a Spotify account or Internet access.
+
+[Installation](#builds-and-installation) · [Features](#features) · [Backup](#backup-and-restore) · [Spotify](#spotify-setup) · [Web radio](#internet-audio-and-web-radio) · [Troubleshooting](#permissions-and-troubleshooting)
 
 ### Builds and installation
 
-- [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions): download available APK artifacts from successful DEV or RELEASE workflow runs. GitHub sign-in may be necessary. These artifacts are not releases.
+- **Stable version**: use the GitHub download, Obtainium or personal F-Droid repository links at the top of this page. Published versions are available in GitHub Releases.
+- **DEV version**: download available APK artifacts from successful [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions) workflow runs. GitHub sign-in may be necessary. Build artifacts are not releases.
 
-The upstream F-Droid and IzzyOnDroid listings do not distribute this fork.
+This README describes the branch being viewed: features in `dev/next-version` may not yet be available in the latest stable release. Horloge requires Android 7.0 (API 24) or later; some options depend on the Android version and launcher.
+
+The upstream F-Droid and IzzyOnDroid listings do not distribute this fork; use the personal repository linked at the top of this page.
 
 Spotify compatibility also depends on the installed Spotify app.
 
@@ -177,17 +218,49 @@ Both variants can coexist. Updating requires the same application ID and signing
 
 ### Features
 
-- Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
-- Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
-- World clock, timer, stopwatch, quick settings tiles and backup/restore of settings, alarms, timers and custom ringtone files.
-- Timers on phones: four display modes (normal, compact, grid and compact grid with two columns in portrait orientation), with stable compact card heights, tap-to-edit duration and drag-and-drop reordering when manual sorting is enabled.
-- Drag alarms and timers onto a trash target to delete them with confirmation; timer and stopwatch notifications are restored after app updates.
-- Centralized permission management.
-- Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
-- Internet audio and web radio via direct HTTPS URLs, with signal checks, a local fallback ringtone and optional continued listening after dismissal.
-- Multi-stage alarm audio safeguards: local ringtone, bundled sound and synthesized tone as a last resort.
-- Post-alarm fallback reports, an icon showing the actual sound source on the ringing screen, and exportable diagnostic logs.
-- Contextual audio source picker and dedicated Spotify and web radio settings pages that follow the active theme, accent colors and card background preferences.
+#### Alarms
+
+- One-time and recurring alarms, specific dates and scheduled pause periods, with custom labels.
+- Search, categories, automatic or manual sorting, alarm locking and drag-and-drop reordering; drop an alarm onto the trash target to delete it with confirmation.
+- Display the next alarm, each alarm's next occurrence and the remaining time, depending on the selected settings.
+- System ringtones, local audio files or random ringtones; volume control, crescendo, vibration and advanced audio routing.
+- Customizable snooze and dismissal: physical buttons, gestures, shaking, flipping the phone or math challenges, depending on enabled options.
+- Customizable ringing screen with digital or analog clock, colors, background image, fonts and controls, with a preview.
+
+#### Timers
+
+- Multiple independent timers with custom names and durations, categories, search and manual or automatic sorting; single-timer mode available.
+- Four display modes on phones: **Normal**, **Compact**, square **Grid** and rectangular **Compact grid** (both grids use two columns in portrait orientation). Compact modes reduce visual spacing and reserve room for controls to keep cards stable when timers start or stop.
+- Tap the displayed duration to open its editor; up to three digits for hours (for example 333:25:00).
+- Start, pause, reset, add or remove time with configurable intervals; progress bar, state indicators and optional end time. For long durations, the end date is shown numerically from seven calendar days ahead to avoid ambiguous weekday-only labels.
+- Manual drag-and-drop reordering and deletion via the trash target, with confirmation.
+- Configurable ringtone, volume, vibration, physical actions and notifications; restoration of running timer notifications after an app update.
+
+#### World clock
+
+- World clock with cities and time zones, time differences, optional flags and notes; automatic home time zone.
+- Digital or analog clock with customizable dials, hands, seconds, fonts and sizes; next-alarm display.
+#### Stopwatch
+
+- Stopwatch with pause, resume, reset, split times, lap times and result sharing; optional milliseconds and volume-button controls.
+- Stopwatch notifications and restoration after an app update. Quick Settings tiles for supported features.
+
+#### Interface and widgets
+
+- Light, dark and AMOLED themes, dynamic or custom colors, night accent colors, card backgrounds and borders, fonts and button sizes.
+- Choose visible tabs, the startup tab, tab label visibility and navigation animations; multilingual interface.
+- Customizable main app icon with **13 variants** and visual previews.
+- Under **Settings → Interface**, optional direct-launch icons for **Alarm**, **Timer** and **Stopwatch**. Each uses its navigation-tab symbol and the same visual color picker; it can match the main icon color, use an independent color or be disabled. These entries appear in compatible Android launchers and open the corresponding tab without automatically starting a timer or stopwatch.
+- Four customizable widget types: analog clock, digital clock, vertical digital clock and next alarm. Style, colors, fonts and background settings vary by widget.
+- Configurable screensaver.
+
+#### Alarm audio, reliability and data management
+
+- **Spotify (experimental)**: playlist, album or track per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and continued playback and volume options after dismissal.
+- **Internet audio and web radio**: direct HTTPS URLs, signal checks, local fallback ringtone and optional continued listening after dismissal.
+- Audio source picker with dedicated Spotify and web radio pages that follow the active theme and appearance preferences.
+- Multi-stage alarm audio fallbacks: local ringtone, bundled sound and synthesized tone as a last resort. Fallback reports, an icon for the sound source actually played and exportable diagnostic logs.
+- Centralized permissions page, backup and restore of settings, alarms, timers and custom files.
 
 ### Backup and restore
 
@@ -285,7 +358,7 @@ Include the app version and build number (for DEV), phone model, Android version
 
 ### Contributing
 
-See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
+See the [contribution guide](CONTRIBUTING.md). Development of upcoming features and fixes takes place on [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 
