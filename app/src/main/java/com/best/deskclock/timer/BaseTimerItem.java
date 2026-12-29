@@ -9,6 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.view.View;
@@ -31,6 +32,7 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.BaseProgressIndicator;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -62,6 +64,7 @@ public abstract class BaseTimerItem extends ConstraintLayout {
 
     protected CharSequence mTimerEndTimeFormatPattern;
     protected SimpleDateFormat mTimeFormat, mDayFormat;
+    private SimpleDateFormat mShortDateFormat, mShortDateWithYearFormat;
 
     public BaseTimerItem(@NonNull Context context) {
         super(context);
@@ -132,7 +135,10 @@ public abstract class BaseTimerItem extends ConstraintLayout {
     }
 
     public void setLocale(@NonNull Locale locale) {
-        mLocale = locale;
+        if (!mLocale.equals(locale)) {
+            mLocale = locale;
+            refreshFormatters();
+        }
     }
 
     public void setTimerEndTimeFormatPattern(@NonNull CharSequence formatPattern) {
@@ -407,20 +413,39 @@ public abstract class BaseTimerItem extends ConstraintLayout {
 
             CharSequence formattedTime;
 
-            if (mTimeFormat == null || mDayFormat == null) {
+            if (mTimeFormat == null || mDayFormat == null || mShortDateFormat == null || mShortDateWithYearFormat == null) {
                 refreshFormatters();
             }
 
             Date endDate = new Date(endTimeMillis);
             String timeString = mTimeFormat.format(endDate);
 
-            if (!DateUtils.isToday(endTimeMillis)) {
-                String dayString = mDayFormat.format(endDate);
-                String capitalizedDay = FormattedTextUtils.capitalizeFirstLetter(dayString, mLocale);
-
-                formattedTime = TextUtils.concat(capitalizedDay, ", ", timeString);
-            } else {
+            // A weekday alone becomes ambiguous as soon as the target date is at least
+            // seven calendar days away. Use a localized, numeric date to stay on one line.
+            if (DateUtils.isToday(endTimeMillis)) {
                 formattedTime = timeString;
+            } else {
+                Calendar cutoff = Calendar.getInstance();
+                cutoff.setTimeInMillis(Utils.currentTimeMillis());
+                cutoff.set(Calendar.HOUR_OF_DAY, 0);
+                cutoff.set(Calendar.MINUTE, 0);
+                cutoff.set(Calendar.SECOND, 0);
+                cutoff.set(Calendar.MILLISECOND, 0);
+                cutoff.add(Calendar.DATE, 7);
+
+                if (endTimeMillis >= cutoff.getTimeInMillis()) {
+                    // A year is unnecessary for ordinary long timers (up to 999h), but
+                    // include it for exceptionally long timers at least a year away.
+                    cutoff.add(Calendar.DATE, -7);
+                    cutoff.add(Calendar.YEAR, 1);
+                    SimpleDateFormat dateFormat = endTimeMillis >= cutoff.getTimeInMillis()
+                        ? mShortDateWithYearFormat : mShortDateFormat;
+                    formattedTime = TextUtils.concat(dateFormat.format(endDate), ", ", timeString);
+                } else {
+                    String dayString = mDayFormat.format(endDate);
+                    String capitalizedDay = FormattedTextUtils.capitalizeFirstLetter(dayString, mLocale);
+                    formattedTime = TextUtils.concat(capitalizedDay, ", ", timeString);
+                }
             }
 
             CharSequence expandedText = TextUtils.expandTemplate(getContext().getText(R.string.timer_end_time_label), formattedTime);
@@ -443,6 +468,8 @@ public abstract class BaseTimerItem extends ConstraintLayout {
 
         String dayPattern = getContext().getString(R.string.abbrev_wday_only);
         mDayFormat = new SimpleDateFormat(dayPattern, mLocale);
+        mShortDateFormat = new SimpleDateFormat(DateFormat.getBestDateTimePattern(mLocale, "ddMM"), mLocale);
+        mShortDateWithYearFormat = new SimpleDateFormat(DateFormat.getBestDateTimePattern(mLocale, "ddMMyy"), mLocale);
     }
 
 }
