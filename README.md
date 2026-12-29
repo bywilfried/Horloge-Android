@@ -76,6 +76,7 @@ Both variants can coexist. Updating requires the same application ID and signing
 #### Interface and widgets
 
 - Light, dark and AMOLED themes, dynamic or custom colors, night accent colors, card backgrounds and borders, fonts and button sizes.
+- Independent accent colors for each alarm and timer: choose any of the 11 app palettes or follow the general theme. Colors apply to cards, controls and individual settings, and are preserved when duplicating or backing up items. A shared compact picker shows color previews in both general and individual settings.
 - Choose visible tabs, the startup tab, tab label visibility and navigation animations; multilingual interface.
 - Customizable main app icon with **13 variants** and visual previews.
 - Under **Settings → Interface**, optional direct-launch icons for **Alarm**, **Timer** and **Stopwatch**. Each uses its navigation-tab symbol and the same visual color picker; it can match the main icon color, use an independent color or be disabled. These entries appear in compatible Android launchers and open the corresponding tab without automatically starting a timer or stopwatch.
@@ -248,6 +249,7 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 #### Interface et widgets
 
 - Thèmes clair, sombre et AMOLED, couleurs dynamiques ou personnalisées, accentuation nocturne, arrière-plans et bordures de cartes, polices et tailles de boutons.
+- Couleur d’accent indépendante pour chaque alarme et minuteur : choix parmi les 11 palettes de l’application ou suivi du thème général. La couleur s’applique aux cartes, commandes et réglages individuels, et est conservée lors des duplications et sauvegardes. Un sélecteur compact commun affiche les aperçus des palettes dans les réglages généraux et individuels.
 - Choix des onglets visibles, de l'onglet au démarrage, de l'affichage des titres et des animations de navigation ; interface multilingue.
 - Icône principale personnalisable avec **13 variantes** et aperçu visuel.
 - Dans **Paramètres → Interface**, icônes facultatives de lancement direct pour **Alarme**, **Minuteur** et **Chronomètre**. Chaque icône reprend le pictogramme de son onglet, dispose du même sélecteur visuel de couleurs et peut suivre la couleur principale, adopter une couleur indépendante ou être désactivée. Les entrées apparaissent dans le lanceur Android compatible et ouvrent l'onglet correspondant sans lancer automatiquement un minuteur ou le chronomètre.

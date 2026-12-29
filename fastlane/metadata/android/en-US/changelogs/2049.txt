@@ -1,0 +1,4 @@
+• Individual accent colors for alarms and timers: 11 palettes or the app default.
+• Colors apply to cards, controls, progress bars, item settings, alarm ringing screens and audio settings.
+• Unified compact color picker with palette previews, including a black-and-white monochrome swatch.
+• Personal colors are preserved when duplicating, backing up or restoring items.

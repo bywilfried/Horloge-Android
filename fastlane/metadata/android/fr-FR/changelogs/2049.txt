@@ -1,0 +1,4 @@
+• Couleurs d’accent individuelles pour alarmes et minuteurs : 11 palettes ou couleur générale.
+• Couleurs appliquées aux cartes, commandes, progression, réglages individuels, écrans de sonnerie et réglages audio.
+• Sélecteur de couleurs compact et unifié, avec pastilles et aperçu noir et blanc du thème monochrome.
+• Couleurs conservées lors des duplications, sauvegardes et restaurations.
