@@ -14,7 +14,7 @@
 
 [Explore the source](https://github.com/bywilfried/Horloge-Android/tree/main) · [Releases](https://github.com/bywilfried/Horloge-Android/releases) · [Report an issue](https://github.com/bywilfried/Horloge-Android/issues) · [☕ Support development](https://buymeacoffee.com/bywilfried)
 
-[Other apps](https://apps.bywilfried.fr)
+[Verify APK](#apk-signature-verification) · [Privacy policy](PRIVACY.md) · [Other apps](https://apps.bywilfried.fr)
 
 </div>
 
@@ -306,6 +306,28 @@ Captures de ce fork, suivies de deux aperçus des widgets d’origine de Clock, 
  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/06-widgets.jpg" alt="Widgets (original Clock)" width="200" />
  <img src="fdroid/metadata/android/en-US/images/phoneScreenshots/07-widgets.jpg" alt="Widgets (original Clock)" width="200" />
 </details>
+
+## APK signature verification
+
+**Official release package:** `com.bywilfried.clock`
+
+**SHA-256 signing certificate fingerprint:**
+
+```text
+CB:D0:15:A5:33:52:E1:C7:C3:D7:D0:D1:13:C4:88:ED:E8:7A:93:85:0B:E2:EE:60:C9:42:27:1E:D3:32:A6:EF
+```
+
+With the Android SDK Build Tools installed, check the signature of your downloaded APK (replace the example filename with its actual local filename):
+
+```bash
+apksigner verify --verbose --print-certs "app.apk"
+```
+
+Verify that the command succeeds and that the SHA-256 certificate digest matches the expected value above. The signing certificate fingerprint remains the same while the same signing key is used; the SHA-256 checksum of the APK file itself generally changes with each build. This fingerprint is for the official release package, not the F-Droid repository signing certificate. Debug builds may have different signing keys.
+
+Reference: [Release build v1.3.0](https://github.com/bywilfried/Horloge-Android/actions/runs/52416353733).
+
+**Français :** vérifiez la signature de l'APK téléchargé avec la commande ci-dessus (en remplaçant le nom du fichier). Le résultat doit être valide et l'empreinte SHA-256 du certificat doit correspondre à la valeur indiquée. Elle reste identique tant que la même clé de signature est utilisée, contrairement à la somme SHA-256 du fichier APK, qui change généralement à chaque compilation. Il s'agit du certificat de la version RELEASE, et non de la signature du dépôt F-Droid.
 
 ## License / Licence
 
