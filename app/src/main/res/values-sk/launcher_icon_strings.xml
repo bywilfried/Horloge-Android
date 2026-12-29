@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Sivá</string>
     <string name="launcher_icon_white">Biela</string>
     <string name="launcher_icon_change_error">Ikonu aplikácie sa nepodarilo zmeniť.</string>
+    <string name="launcher_section_icon_title">Ikona: %1$s</string>
+    <string name="launcher_section_disabled">Vypnutá</string>
+    <string name="launcher_section_follow_main">Rovnaká farba ako ikona aplikácie</string>
 </resources>

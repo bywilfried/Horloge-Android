@@ -32,6 +32,7 @@ import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.LogEventTracker;
 import com.best.deskclock.settings.LauncherIconManager;
+import com.best.deskclock.settings.SectionLauncherIconManager;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
@@ -55,6 +56,14 @@ public class DeskClockApplication extends Application implements Application.Act
             LauncherIconManager.apply(this, LauncherIconManager.getChoice(prefs));
             Controller.getController().updateShortcuts();
         }
+        if (key == null || KEY_LAUNCHER_ICON.equals(key)) {
+            SectionLauncherIconManager.applyConfigured(this, prefs);
+        } else {
+            SectionLauncherIconManager.Section section = SectionLauncherIconManager.Section.fromPreferenceKey(key);
+            if (section != null) {
+                SectionLauncherIconManager.apply(this, prefs, section, SectionLauncherIconManager.getValue(prefs, section));
+            }
+        }
     };
 
     @Override
@@ -67,6 +76,7 @@ public class DeskClockApplication extends Application implements Application.Act
 
         initDebugAndNightlyDefaults(prefs);
         LauncherIconManager.apply(this, LauncherIconManager.getChoice(prefs));
+        SectionLauncherIconManager.applyConfigured(this, prefs);
 
         applySystemNightMode(SettingsDAO.getTheme(prefs));
 

@@ -282,6 +282,532 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Optional section launchers. Their targets remain independent of alarm and timer services. -->
+        <activity
+            android:name="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmDEFAULT"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_default"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmBLUE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_blue"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmNAVY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_navy"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmTEAL"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_teal"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmGREEN"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_green"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmPURPLE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_purple"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmPINK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_pink"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmRED"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_red"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmORANGE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_orange"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmYELLOW"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_yellow"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmGRAY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_gray"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmBLACK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_black"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionAlarmWHITE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Alarm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_alarm_white"
+            android:label="@string/menu_alarm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerDEFAULT"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_default"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerBLUE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_blue"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerNAVY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_navy"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerTEAL"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_teal"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerGREEN"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_green"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerPURPLE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_purple"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerPINK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_pink"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerRED"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_red"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerORANGE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_orange"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerYELLOW"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_yellow"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerGRAY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_gray"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerBLACK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_black"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionTimerWHITE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Timer"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_timer_white"
+            android:label="@string/menu_timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchDEFAULT"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_default"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchBLUE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_blue"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchNAVY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_navy"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchTEAL"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_teal"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchGREEN"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_green"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchPURPLE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_purple"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchPINK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_pink"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchRED"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_red"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchORANGE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_orange"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchYELLOW"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_yellow"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchGRAY"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_gray"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchBLACK"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_black"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherSectionStopwatchWHITE"
+            android:targetActivity="com.best.deskclock.controller.SectionLauncherActivity$Stopwatch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_section_stopwatch_white"
+            android:label="@string/menu_stopwatch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name="com.best.deskclock.ringtone.RingtonePickerActivity"
             android:excludeFromRecents="true"

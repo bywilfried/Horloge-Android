@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Grå</string>
     <string name="launcher_icon_white">Vit</string>
     <string name="launcher_icon_change_error">Det gick inte att ändra appikonen.</string>
+    <string name="launcher_section_icon_title">Ikon: %1$s</string>
+    <string name="launcher_section_disabled">Inaktiverad</string>
+    <string name="launcher_section_follow_main">Samma färg som appikonen</string>
 </resources>

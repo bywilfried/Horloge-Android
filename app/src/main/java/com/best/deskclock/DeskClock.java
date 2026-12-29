@@ -75,6 +75,7 @@ import com.best.deskclock.databinding.DeskClockBinding;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.settings.PermissionsManagementActivity;
 import com.best.deskclock.settings.SettingsActivity;
+import com.best.deskclock.settings.SectionLauncherIconManager;
 import com.best.deskclock.setup.FirstLaunch;
 import com.best.deskclock.stopwatch.StopwatchFragment;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
@@ -1019,6 +1020,14 @@ public class DeskClock extends BaseActivity implements FabContainer {
             if (action != null) {
                 int label = intent.getIntExtra(Events.EXTRA_EVENT_LABEL, R.string.label_intent);
                 switch (action) {
+                    case SectionLauncherIconManager.ACTION_OPEN_SECTION -> {
+                        SectionLauncherIconManager.Section section = SectionLauncherIconManager.Section.fromName(
+                            intent.getStringExtra(SectionLauncherIconManager.EXTRA_SECTION));
+                        if (section != null) showLauncherTab(section.tab, section.visibleTab);
+                        intent.setAction(null);
+                        intent.removeExtra(SectionLauncherIconManager.EXTRA_SECTION);
+                    }
+
                     case ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET -> {
                         // If the Alarm tab is hidden in the settings, re-enable it.
                         if (!getUiDataModel().isTabVisible(UiDataModel.Tab.ALARMS)) {
@@ -1064,6 +1073,23 @@ public class DeskClock extends BaseActivity implements FabContainer {
                 }
             }
         }
+    }
+
+    /** Explicit launcher entry: restore its tab if the user previously hid it. */
+    private void showLauncherTab(UiDataModel.Tab tab, String visibleTab) {
+        if (!getUiDataModel().isTabVisible(tab)) {
+            Set<String> newTabs = new HashSet<>(SettingsDAO.getVisibleTabs(getPrefs()));
+            newTabs.add(visibleTab);
+            getPrefs().edit().putStringSet(KEY_VISIBLE_TABS, newTabs).apply();
+            if (getUiDataModel().updateActiveTabs()) {
+                mFragmentTabPagerAdapter.clearCache();
+                mFragmentTabPagerAdapter.notifyDataSetChanged();
+                mBinding.deskClockPager.setPageTransformer(false, null);
+                updatePageTransformer();
+                refreshTabsVisibility(getUiDataModel().getSelectedTab(), true);
+            }
+        }
+        getUiDataModel().setSelectedTab(tab);
     }
 
     /**

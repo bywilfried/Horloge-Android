@@ -310,7 +310,10 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference pref) {
-        if (pref.getKey().equals(KEY_LAUNCHER_ICON)) {
+        SectionLauncherIconManager.Section section = SectionLauncherIconManager.Section.fromPreferenceKey(pref.getKey());
+        if (section != null) {
+            LauncherIconDialogFragment.show(getChildFragmentManager(), section);
+        } else if (pref.getKey().equals(KEY_LAUNCHER_ICON)) {
             LauncherIconDialogFragment.show(getChildFragmentManager());
         } else if (pref.getKey().equals(KEY_GENERAL_FONT)) {
             selectCustomFile(mGeneralFontPref, fontPickerLauncher,
@@ -347,6 +350,15 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
             mLauncherIconPref.setSummary(choice.label);
             mLauncherIconPref.setIcon(choice.icon);
         }
+        for (SectionLauncherIconManager.Section section : SectionLauncherIconManager.Section.values()) {
+            Preference pref = findPreference(section.preferenceKey);
+            if (pref != null) {
+                String value = SectionLauncherIconManager.getValue(getPrefs(), section);
+                pref.setTitle(getString(R.string.launcher_section_icon_title, getString(section.label)));
+                pref.setSummary(SectionLauncherIconManager.getLabel(value));
+                pref.setIcon(SectionLauncherIconManager.getIcon(getPrefs(), section, value));
+            }
+        }
     }
 
     private void updateVibrationState() {
@@ -369,6 +381,10 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
 
         mLauncherIconPref.setOnPreferenceClickListener(this);
+        for (SectionLauncherIconManager.Section section : SectionLauncherIconManager.Section.values()) {
+            Preference pref = findPreference(section.preferenceKey);
+            if (pref != null) pref.setOnPreferenceClickListener(this);
+        }
         updateLauncherIconPreference();
 
         mThemePref.setSummary(mThemePref.getEntry());

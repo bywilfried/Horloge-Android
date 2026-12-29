@@ -20,6 +20,27 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <com.best.deskclock.settings.custompreference.LauncherIconPreference
+            android:key="key_launcher_section_alarm"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/menu_alarm"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.best.deskclock.settings.custompreference.LauncherIconPreference
+            android:key="key_launcher_section_timer"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/menu_timer"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.best.deskclock.settings.custompreference.LauncherIconPreference
+            android:key="key_launcher_section_stopwatch"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/menu_stopwatch"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <ListPreference
             android:key="key_theme"
             android:layout="@layout/settings_preference_layout"

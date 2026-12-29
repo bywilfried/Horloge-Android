@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Harmaa</string>
     <string name="launcher_icon_white">Valkoinen</string>
     <string name="launcher_icon_change_error">Sovelluskuvaketta ei voitu vaihtaa.</string>
+    <string name="launcher_section_icon_title">Kuvake: %1$s</string>
+    <string name="launcher_section_disabled">Ei käytössä</string>
+    <string name="launcher_section_follow_main">Sama väri kuin sovelluskuvakkeessa</string>
 </resources>

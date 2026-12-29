@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Gris</string>
     <string name="launcher_icon_white">Blanco</string>
     <string name="launcher_icon_change_error">No se pudo cambiar el icono de la aplicación.</string>
+    <string name="launcher_section_icon_title">Icono: %1$s</string>
+    <string name="launcher_section_disabled">Desactivado</string>
+    <string name="launcher_section_follow_main">Mismo color que el icono de la aplicación</string>
 </resources>

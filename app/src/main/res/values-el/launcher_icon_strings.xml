@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Γκρι</string>
     <string name="launcher_icon_white">Λευκό</string>
     <string name="launcher_icon_change_error">Δεν ήταν δυνατή η αλλαγή του εικονιδίου εφαρμογής.</string>
+    <string name="launcher_section_icon_title">Εικονίδιο: %1$s</string>
+    <string name="launcher_section_disabled">Απενεργοποιημένο</string>
+    <string name="launcher_section_follow_main">Ίδιο χρώμα με το εικονίδιο της εφαρμογής</string>
 </resources>

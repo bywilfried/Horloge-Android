@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Grau</string>
     <string name="launcher_icon_white">Weiß</string>
     <string name="launcher_icon_change_error">Das App-Symbol konnte nicht geändert werden.</string>
+    <string name="launcher_section_icon_title">Symbol: %1$s</string>
+    <string name="launcher_section_disabled">Deaktiviert</string>
+    <string name="launcher_section_follow_main">Farbe des App-Symbols übernehmen</string>
 </resources>

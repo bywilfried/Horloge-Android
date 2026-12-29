@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Gri</string>
     <string name="launcher_icon_white">Alb</string>
     <string name="launcher_icon_change_error">Pictograma aplicației nu a putut fi schimbată.</string>
+    <string name="launcher_section_icon_title">Pictogramă: %1$s</string>
+    <string name="launcher_section_disabled">Dezactivată</string>
+    <string name="launcher_section_follow_main">Aceeași culoare ca pictograma aplicației</string>
 </resources>

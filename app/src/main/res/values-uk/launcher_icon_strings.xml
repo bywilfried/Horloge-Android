@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Сірий</string>
     <string name="launcher_icon_white">Білий</string>
     <string name="launcher_icon_change_error">Не вдалося змінити значок застосунку.</string>
+    <string name="launcher_section_icon_title">Піктограма: %1$s</string>
+    <string name="launcher_section_disabled">Вимкнено</string>
+    <string name="launcher_section_follow_main">Колір піктограми застосунку</string>
 </resources>

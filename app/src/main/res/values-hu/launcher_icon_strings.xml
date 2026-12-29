@@ -6,4 +6,7 @@
     <string name="launcher_icon_gray">Szürke</string>
     <string name="launcher_icon_white">Fehér</string>
     <string name="launcher_icon_change_error">Nem sikerült módosítani az alkalmazásikont.</string>
+    <string name="launcher_section_icon_title">Ikon: %1$s</string>
+    <string name="launcher_section_disabled">Kikapcsolva</string>
+    <string name="launcher_section_follow_main">Az alkalmazásikon színe</string>
 </resources>
