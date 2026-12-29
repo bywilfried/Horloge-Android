@@ -2,7 +2,21 @@
 
 [Français](#français) | [English](#english) | [Screenshots / Captures d’écran](#screenshots--captures-décran)
 
-[Site développeur / Developer website](https://apps.bywilfried.fr) · [GitHub – bywilfried](https://github.com/bywilfried) · [☕ Soutenir le développement / Support development](https://buymeacoffee.com/bywilfried)
+<div align="center">
+
+[![Latest release](https://img.shields.io/github/v/release/bywilfried/Horloge-Android?label=Latest%20release)](https://github.com/bywilfried/Horloge-Android/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download-APK-blue)](https://github.com/bywilfried/Horloge-Android/releases/latest)
+![Android 7.0+ (API 24)](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
+
+[![Add to Obtainium](https://img.shields.io/badge/Obtainium-Add%20app-3949ab)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bywilfried/Horloge-Android)
+[![Add F-Droid / Neo Store repository](https://img.shields.io/badge/F--Droid%20%2F%20Neo%20Store-Add%20repository-287b45)](https://fdroid.link/#https://bywilfried-fdroid.netlify.app/fdroid/repo?fingerprint=45856715E3E255BF1C2347FD9AE9C6E660208785635F514634787F944B843C1F)
+
+[Explore the source](https://github.com/bywilfried/Horloge-Android/tree/main) · [Releases](https://github.com/bywilfried/Horloge-Android/releases) · [Report an issue](https://github.com/bywilfried/Horloge-Android/issues) · [☕ Support development](https://buymeacoffee.com/bywilfried)
+
+[Other apps](https://apps.bywilfried.fr)
+
+</div>
 
 ## Français
 
@@ -10,20 +24,13 @@ Horloge est une application Android de réveil et d'horloge personnalisable, bas
 
 Ce fork indépendant ajoute des réveils avec Spotify (intégration expérimentale), des flux audio Internet et des webradios, ainsi que des mécanismes de secours audio. Les alarmes classiques restent utilisables sans Spotify, sans compte Spotify et sans Internet.
 
-**Version du code : 1.3.0.** Les APK publiés sont disponibles dans GitHub Releases.
+### Versions et installation
 
-### Téléchargement
-
-[<img src="images/badge_github.png" alt="GitHub Releases" height="70">](https://github.com/bywilfried/Horloge-Android/releases)
-[<img src="images/badge_obtainium.png" alt="Ajouter à Obtainium" height="70">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bywilfried/Horloge-Android/releases)
-
-- **[GitHub Releases](https://github.com/bywilfried/Horloge-Android/releases)** : télécharger les APK lorsqu'une version est publiée.
-- **Obtainium** : ajouter la source `https://github.com/bywilfried/Horloge-Android` pour suivre les versions publiées avec un APK. Les artefacts GitHub Actions ne sont pas des releases.
-- **[GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions)** : retrouver les APK des builds DEV et RELEASE dans les artefacts des exécutions réussies, tant qu'ils sont disponibles. Une connexion à GitHub peut être nécessaire.
+- **[GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions)** : retrouver les APK des builds DEV et RELEASE dans les artefacts des exécutions réussies, tant qu'ils sont disponibles. Une connexion à GitHub peut être nécessaire. Ces artefacts ne sont pas des releases.
 
 Les distributions F-Droid et IzzyOnDroid du projet d'origine ne distribuent pas ce fork.
 
-Android 7.0 (API 24) ou supérieur. La compatibilité de Spotify dépend également de l'application Spotify installée.
+La compatibilité de Spotify dépend également de l'application Spotify installée.
 
 | Variante | Identifiant Android | Usage |
 | --- | --- | --- |
@@ -116,7 +123,6 @@ Lorsqu’une sonnerie de remplacement a été nécessaire, une notification sile
 - Sur certains appareils (MIUI, HyperOS, ZTE…), autoriser le fonctionnement en arrière-plan et le démarrage automatique si nécessaire.
 - Après un redémarrage, certaines fonctions peuvent attendre le premier déverrouillage. La prise en charge du Direct Boot et des alarmes téléphone éteint dépend du matériel et du système. Ne pas supposer que Spotify fonctionne avant le déverrouillage ou sans réseau.
 - En cas d'échec Spotify, vérifier le Client ID, le package, le SHA-1, l'URI de redirection et le compte Spotify, puis relancer la connexion dans Horloge.
-- Signaler les bugs et proposer des améliorations sur les [issues de ce fork](https://github.com/bywilfried/Horloge-Android/issues).
 
 #### Le réveil sonne mais la fenêtre ne s'affiche pas (écran éteint)
 
@@ -144,7 +150,7 @@ Indiquer la version et le numéro de build (pour DEV), le modèle du téléphone
 
 ### Contribuer
 
-Les contributions et signalements concernant ce fork se font sur [GitHub](https://github.com/bywilfried/Horloge-Android). Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
+Consulter le [guide de contribution](CONTRIBUTING.md). Pour les modifications liées à Spotify, la branche de développement est [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 
@@ -154,17 +160,13 @@ Horloge is a customizable Android alarm clock based on the open-source [Clock by
 
 This independent fork adds experimental Spotify alarms, Internet audio and web radio, and multi-stage audio fallback safeguards. Conventional alarms remain usable without Spotify, a Spotify account or Internet access.
 
-**Source version: 1.3.0.** Published APKs are available from GitHub Releases.
+### Builds and installation
 
-### Download
-
-- [GitHub Releases](https://github.com/bywilfried/Horloge-Android/releases): download APKs when releases are published.
-- [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bywilfried/Horloge-Android/releases): use `https://github.com/bywilfried/Horloge-Android` as the source for releases containing APKs. GitHub Actions artifacts are not releases.
-- [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions): download available APK artifacts from successful DEV or RELEASE workflow runs. GitHub sign-in may be necessary.
+- [GitHub Actions](https://github.com/bywilfried/Horloge-Android/actions): download available APK artifacts from successful DEV or RELEASE workflow runs. GitHub sign-in may be necessary. These artifacts are not releases.
 
 The upstream F-Droid and IzzyOnDroid listings do not distribute this fork.
 
-Requires Android 7.0 (API 24) or later. Spotify compatibility also depends on the installed Spotify app.
+Spotify compatibility also depends on the installed Spotify app.
 
 | Variant | Android application ID | Purpose |
 | --- | --- | --- |
@@ -256,7 +258,6 @@ A notification is posted when a ringing attempt ends if a backup sound was requi
 - On devices with aggressive battery management, including MIUI, HyperOS and ZTE devices, allow background operation and auto-start if necessary.
 - Some features may require the first unlock after a reboot. Direct Boot and powered-off alarms depend on the device and OS. Do not assume Spotify can work before unlocking or without connectivity.
 - For Spotify connection failures, verify the Client ID, package, SHA-1, redirect URI and account, then retry the connection.
-- Report bugs and feature requests to [this fork's issues](https://github.com/bywilfried/Horloge-Android/issues).
 
 #### Alarm rings but the alarm screen does not appear (screen off)
 
@@ -284,7 +285,7 @@ Include the app version and build number (for DEV), phone model, Android version
 
 ### Contributing
 
-Contributions and reports for this fork belong in [this repository](https://github.com/bywilfried/Horloge-Android). See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
+See the [contribution guide](CONTRIBUTING.md). Spotify development takes place on [dev/next-version](https://github.com/bywilfried/Horloge-Android/tree/dev/next-version).
 
 ---
 
@@ -308,14 +309,13 @@ Captures de ce fork, suivies de deux aperçus des widgets d’origine de Clock, 
 
 ## License / Licence
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-
 Horloge is distributed under the [GNU General Public License v3.0](LICENSE). The original AOSP code is covered by the [Apache License 2.0](LICENSE-Apache-2.0). The Spotify SDK is subject to its own terms; see [Spotify for Developers](https://developer.spotify.com/documentation/android).
 
 Horloge est distribuée sous [licence GNU GPL v3.0](LICENSE). Le code AOSP d'origine est couvert par la [licence Apache 2.0](LICENSE-Apache-2.0). Le SDK Spotify est soumis à ses propres conditions.
 
 ## Credits / Remerciements
 
+- [by Wilfried](https://github.com/bywilfried) — fork maintainer / mainteneur du fork.
 - [BlackyHawky/Clock](https://github.com/BlackyHawky/Clock) and its [contributors](https://github.com/BlackyHawky/Clock/graphs/contributors) — upstream project / projet d'origine.
 - AOSP Clock, [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock) and [crDroid](https://github.com/crdroidandroid/android_packages_apps_DeskClock) — code and inspiration.
 - App icon adapted by BlackyHawky from LineageOS DeskClock.
