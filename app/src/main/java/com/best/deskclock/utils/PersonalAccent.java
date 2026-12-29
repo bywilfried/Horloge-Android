@@ -15,18 +15,15 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.best.deskclock.R;
 import com.best.deskclock.uidata.UiConfig;
+import com.best.deskclock.uicomponents.CompactChoiceDialog;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.Collator;
 import java.util.Arrays;
@@ -150,35 +147,31 @@ public final class PersonalAccent {
         return dot;
     }
 
+    /** Global default previews the application's unmodified theme, not the current override. */
+    public static Drawable preferenceSwatch(Context base, String value) {
+        int color = normalize(Integer.parseInt(value));
+        Context previewBase = color == 0 ? new ContextThemeWrapper(base, R.style.Theme_DeskClock) : base;
+        return swatch(previewBase, color);
+    }
+
     public static void choose(Context base, int current, IntConsumer onSelected) {
         String[] labels = base.getResources().getStringArray(R.array.array_accent_color);
+        String[] values = base.getResources().getStringArray(R.array.accent_color_setting_entries);
         Integer[] order = new Integer[labels.length];
         for (int i = 0; i < order.length; i++) order[i] = i;
-        Collator collator = Collator.getInstance(Utils.getLocaleFromContext(base));
+        Collator collator = Collator.getInstance();
+        collator.setStrength(Collator.PRIMARY);
         Arrays.sort(order, 1, order.length, (a, b) -> collator.compare(labels[a], labels[b]));
-        String[] sorted = new String[labels.length];
-        int selected = 0;
+        String[] sortedLabels = new String[labels.length];
+        String[] sortedValues = new String[labels.length];
         for (int i = 0; i < order.length; i++) {
-            sorted[i] = labels[order[i]];
-            if (order[i] == normalize(current)) selected = i;
+            sortedLabels[i] = labels[order[i]];
+            sortedValues[i] = values[order[i]];
         }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(context(base, current), android.R.layout.select_dialog_singlechoice, sorted) {
-            @NonNull
-            @Override
-            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-                TextView view = (TextView) super.getView(position, convertView, parent);
-                view.setCompoundDrawablesRelativeWithIntrinsicBounds(swatch(base, order[position]), null, null, null);
-                view.setCompoundDrawablePadding(Math.round(12 * base.getResources().getDisplayMetrics().density));
-                return view;
-            }
-        };
-        new MaterialAlertDialogBuilder(context(base, current))
-            .setTitle(R.string.title_accent_color)
-            .setSingleChoiceItems(adapter, selected, (dialog, which) -> {
-                onSelected.accept(order[which]);
-                dialog.dismiss();
-            })
-            .setNegativeButton(android.R.string.cancel, null)
-            .show();
+
+        CompactChoiceDialog.create(context(base, current), base.getString(R.string.title_accent_color),
+            sortedLabels, sortedValues, String.valueOf(normalize(current)),
+            i -> swatch(base, Integer.parseInt(sortedValues[i])),
+            value -> onSelected.accept(Integer.parseInt(value))).show();
     }
 }

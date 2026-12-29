@@ -2,19 +2,12 @@
 
 package com.best.deskclock.settings.custompreference;
 
-import static androidx.core.util.TypedValueCompat.dpToPx;
-import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_ACCENT_COLOR;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_NIGHT_ACCENT_COLOR;
 
-import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,12 +18,9 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
-import com.best.deskclock.R;
-import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.uicomponents.CustomDialog;
-import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.uicomponents.CompactChoiceDialog;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
-import com.google.android.material.radiobutton.MaterialRadioButton;
 
 import java.util.Objects;
 
@@ -103,70 +93,17 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         CharSequence[] entryValues = args.getCharSequenceArray(ARG_ENTRY_VALUES);
         String currentValue = args.getString(ARG_CURRENT_VALUE);
 
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
-        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
+        String key = args.getString(ARG_PREF_KEY);
+        boolean accentPicker = KEY_ACCENT_COLOR.equals(key) || KEY_NIGHT_ACCENT_COLOR.equals(key);
 
-        @SuppressLint("InflateParams")
-        View listView = getLayoutInflater().inflate(R.layout.dialog_list_preference_custom, null);
-
-        RadioGroup radioGroup = listView.findViewById(R.id.list_options);
-
-        int currentIndex = -1;
-        for (int i = 0; i < Objects.requireNonNull(entryValues).length; i++) {
-            if (entryValues[i].equals(currentValue)) {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
-            MaterialRadioButton radioButton = new MaterialRadioButton(context);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            radioButton.setLayoutParams(params);
-            radioButton.setText(entries[i]);
-            radioButton.setTag(i);
-            radioButton.setPadding((int) dpToPx(20, getResources().getDisplayMetrics()), 0, 0, 0);
-            radioButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            radioButton.setMinHeight((int) dpToPx(48, getResources().getDisplayMetrics()));
-            radioButton.setTypeface(typeface);
-
-            if (i == currentIndex) {
-                radioButton.setChecked(true);
-                // Prevent the RadioButton animation on the currently selected item when the Dialog opens.
-                radioButton.jumpDrawablesToCurrentState();
-            }
-
-            radioButton.setOnClickListener(v -> {
-                int index = (int) v.getTag();
-                String newValue = entryValues[index].toString();
-
-                if (preference.callChangeListener(newValue)) {
+        return CompactChoiceDialog.create(context, title, Objects.requireNonNull(entries),
+            Objects.requireNonNull(entryValues), currentValue,
+            accentPicker ? i -> PersonalAccent.preferenceSwatch(context, entryValues[i].toString()) : null,
+            newValue -> {
+                if (preference != null && preference.callChangeListener(newValue)) {
                     preference.setValue(newValue);
                 }
-
-                dismiss();
             });
-
-            radioGroup.addView(radioButton);
-        }
-
-        return CustomDialog.create(
-            context,
-            null,
-            null,
-            title,
-            null,
-            listView,
-            null,
-            null,
-            getString(android.R.string.cancel),
-            null,
-            null,
-            null,
-            null,
-            CustomDialog.SoftInputMode.NONE
-        );
     }
 
     @Override
