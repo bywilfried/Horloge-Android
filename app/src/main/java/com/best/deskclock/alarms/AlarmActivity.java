@@ -232,6 +232,15 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
+    protected int resolvePersonalAccentColor() {
+        long id = getIntentInstanceId();
+        if (id < 0) return 0;
+        AlarmInstance instance = AlarmInstance.getInstance(getContentResolver(), id);
+        Alarm alarm = instance == null ? null : Alarm.getAlarm(getContentResolver(), instance.mAlarmId);
+        return alarm == null ? 0 : alarm.accentColor;
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
@@ -257,7 +266,10 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
         final boolean isAmoledMode = isNight() && darkMode.equals(AMOLED_DARK_MODE);
         int alarmBackgroundColor = isAmoledMode
             ? SettingsDAO.getAlarmBackgroundAmoledColor(getPrefs())
-            : SettingsDAO.getAlarmBackgroundColor(getPrefs(), this);
+            : getPersonalAccentColor() != 0
+                && !getPrefs().contains(com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BACKGROUND_COLOR)
+                ? ThemeUtils.getNightBackgroundColor(this, getActiveAccentColor())
+                : SettingsDAO.getAlarmBackgroundColor(getPrefs(), this);
         mAlarmFontPath = SettingsDAO.getAlarmFont(getPrefs());
         mIsSwipeActionEnabled = SettingsDAO.isSwipeActionEnabled(getPrefs());
         mIsSnoozeSelectorDisplayed = SettingsDAO.isSnoozeSelectorDisplayed(getPrefs());

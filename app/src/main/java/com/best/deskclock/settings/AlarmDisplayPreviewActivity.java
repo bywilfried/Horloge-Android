@@ -177,6 +177,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
+    protected int resolvePersonalAccentColor() {
+        return getIntent().getIntExtra("preview_personal_accent", 0);
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mSimulateAudio = getIntent().getBooleanExtra("simulate_alarm_audio", false);
@@ -188,7 +193,10 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         final boolean isAmoledMode = isNight() && getDarkMode.equals(AMOLED_DARK_MODE);
         int alarmBackgroundColor = isAmoledMode
             ? SettingsDAO.getAlarmBackgroundAmoledColor(getPrefs())
-            : SettingsDAO.getAlarmBackgroundColor(getPrefs(), this);
+            : getPersonalAccentColor() != 0
+                && !getPrefs().contains(com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BACKGROUND_COLOR)
+                ? ThemeUtils.getNightBackgroundColor(this, getActiveAccentColor())
+                : SettingsDAO.getAlarmBackgroundColor(getPrefs(), this);
 
         mIsDeletedAfterUse = getIntent().getBooleanExtra(AlarmUtils.EXTRA_PREVIEW_DELETE_AFTER_USE, false);
 

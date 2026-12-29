@@ -34,6 +34,7 @@ import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.text.SimpleDateFormat;
@@ -158,6 +159,17 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
         int position = getBindingAdapterPosition();
         if (position == RecyclerView.NO_POSITION) {
+            return;
+        }
+
+        if (mItemHolder != null && PersonalAccent.normalize(mItemHolder.item.accentColor) != 0) {
+            UiConfig.CardStyle style = PersonalAccent.cardStyle(mContext, mAdapter.getCardStyle());
+            Drawable background = mAdapter.isUseExpressiveBackground()
+                ? ThemeUtils.expressiveCardBackground(mContext, style, position, mAdapter.getItemCount())
+                : ThemeUtils.cardBackground(mContext, style);
+            itemView.setBackground(ThemeUtils.rippleDrawable(background, style.rippleColorPrimary()));
+            mItemPosition = position;
+            mTotalCount = mAdapter.getItemCount();
             return;
         }
 

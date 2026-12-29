@@ -99,6 +99,7 @@ import com.best.deskclock.utils.PermissionUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
 import com.best.deskclock.widgets.DigitalAppWidgetProvider;
@@ -145,6 +146,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mHasVibrator;
     private boolean mHasBackFlash;
     private UiConfig.CardStyle mCardStyleConfig;
+    private UiConfig.CardStyle mBaseCardStyle;
     private String mLanguagecode;
     private Locale mLocale;
     private Typeface mGeneralTypeface;
@@ -322,10 +324,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
 
+        mBaseCardStyle = mCardStyleConfig;
         mNoBackGroundColor = MaterialColors.getColor(
             requireContext(), com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
 
-        initializeDayButtonColors();
+        initializeDayButtonColors(requireContext());
 
         mLanguagecode = SettingsDAO.getLanguageCode(mPrefs);
         mLocale = Utils.getLocaleFromContext(requireContext());
@@ -388,6 +391,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         // As long as this dialog exists, save its state.
         if (mAlarm != null) {
             outState.putParcelable(ARG_ALARM, mAlarm);
+            outState.putParcelable("original_alarm_before_edit", mOriginalAlarm);
         }
 
         outState.putBoolean(KEY_SHOW_PAUSE_ALARM_NOTE_DIALOG, mShowPauseAlarmNoteDialog);
@@ -425,10 +429,13 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         alarmFromArguments.clearPauseIfExpired();
 
-        mOriginalAlarm = new Alarm(alarmFromArguments);
+        Alarm original = savedInstanceState == null ? null
+            : BundleCompat.getParcelable(savedInstanceState, "original_alarm_before_edit", Alarm.class);
+        mOriginalAlarm = new Alarm(original != null ? original : alarmFromArguments);
         mAlarm = new Alarm(alarmFromArguments);
 
-        mBinding = AlarmEditBottomSheetBinding.inflate(getLayoutInflater());
+        mBinding = AlarmEditBottomSheetBinding.inflate(PersonalAccent.inflater(getLayoutInflater(), mAlarm.accentColor));
+        refreshPersonalAccent();
 
         dialog.setContentView(mBinding.getRoot());
 
@@ -570,6 +577,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         // Second group
         bindLabel();
+        bindAccentColor();
         bindCategory();
         bindRingtone();
 
@@ -913,6 +921,25 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mAlarm.label, mAlarm.syncByLabel);
             LabelDialogFragment.show(getChildFragmentManager(), fragment);
         });
+    }
+
+    private void refreshPersonalAccent() {
+        Context themed = PersonalAccent.context(requireContext(), mAlarm.accentColor);
+        mCardStyleConfig = PersonalAccent.normalize(mAlarm.accentColor) == 0 ? mBaseCardStyle
+            : PersonalAccent.cardStyle(themed, mBaseCardStyle);
+        mNoBackGroundColor = MaterialColors.getColor(themed,
+            com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
+        initializeDayButtonColors(themed);
+        PersonalAccent.bindChoice(mBinding.itemAccentColor, requireContext(), mAlarm.accentColor);
+    }
+
+    private void bindAccentColor() {
+        mBinding.itemAccentColor.setOnClickListener(v -> PersonalAccent.choose(requireContext(), mAlarm.accentColor, color -> {
+            mAlarm.accentColor = color;
+            refreshPersonalAccent();
+            bindDaysOfWeekButtons();
+            updateAllGroupBackgrounds();
+        }));
     }
 
     private void bindCategory() {
@@ -1794,23 +1821,23 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindDeleteAlarmAfterUse();
     }
 
-    private void initializeDayButtonColors() {
+    private void initializeDayButtonColors(Context themed) {
         int daySelectedBackgroundColor =
-            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorTertiary, Color.BLACK);
+            MaterialColors.getColor(themed, com.google.android.material.R.attr.colorTertiary, Color.BLACK);
 
         int unselectedBackgroundColor = Color.TRANSPARENT;
 
         mDaySelectedStrokeColor = ColorStateList.valueOf(daySelectedBackgroundColor);
 
         mDayUnselectedStrokeColor = ColorStateList.valueOf(
-            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK)
+            MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK)
         );
 
         mDaySelectedTextColor =
-            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
+            MaterialColors.getColor(themed, com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
 
         mDayUnselectedTextColor =
-            MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK);
+            MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK);
 
         mDaySelectedBackgroundTint = ColorStateList.valueOf(daySelectedBackgroundColor);
 
@@ -1916,6 +1943,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
             Intent previewIntent = new Intent(requireContext(), AlarmDisplayPreviewActivity.class);
             previewIntent.putExtra("simulate_alarm_audio", true);
+            previewIntent.putExtra("preview_personal_accent", mAlarm.accentColor);
             previewIntent.putExtra("simulate_alarm_volume", mAlarm.alarmVolume);
             previewIntent.putExtra("simulate_alarm_crescendo", mAlarm.crescendoDuration);
             previewIntent.putExtra(AlarmUtils.EXTRA_PREVIEW_HOUR, mAlarm.hour);
@@ -2015,6 +2043,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig,
             mNoBackGroundColor,
             mBinding.editLabel,
+            mBinding.itemAccentColor,
             mBinding.alarmCategoryLayout,
             mBinding.chooseRingtone
         );

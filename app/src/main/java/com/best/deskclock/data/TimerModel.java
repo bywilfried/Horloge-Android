@@ -277,11 +277,11 @@ public final class TimerModel {
     @NonNull
     Timer addTimer(long length, @Nullable String label, @NonNull String buttonAddTime, @NonNull String buttonRemoveTime,
                    @Nullable Uri ringtone, int autoSilence, int crescendoDuration, boolean isVibrate, @NonNull String vibrationPattern,
-                   boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse, @NonNull long[] categoryIds) {
+                   boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse, @NonNull long[] categoryIds, int accentColor) {
 
         // Create the timer instance.
         Timer timer = new Timer(-1, RESET, length, length, Timer.UNUSED, Timer.UNUSED, length, label, buttonAddTime, buttonRemoveTime,
-            ringtone, autoSilence, crescendoDuration, isVibrate, vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds);
+            ringtone, autoSilence, crescendoDuration, isVibrate, vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds, accentColor);
 
         // Add the timer to permanent storage.
         timer = TimerDAO.addTimer(mPrefs, timer);

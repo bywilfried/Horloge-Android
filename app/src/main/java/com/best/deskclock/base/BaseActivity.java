@@ -33,6 +33,7 @@ import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -87,6 +88,7 @@ public class BaseActivity extends AppCompatActivity {
     private boolean mIsLandscape;
     private boolean mIsRtl;
     private boolean mIsNight;
+    private int mPersonalAccentColor;
     private boolean mIsCardBackgroundDisplayed;
     private boolean mIsCardBorderDisplayed;
     private boolean mIsAmoled;
@@ -103,6 +105,7 @@ public class BaseActivity extends AppCompatActivity {
 
         ThemeUtils.setActivityFadeTransitions(this, mIsFadeTransitionEnabled);
 
+        mPersonalAccentColor = PersonalAccent.normalize(resolvePersonalAccentColor());
         applyThemeAndAccentColor();
 
         syncAppLanguage();
@@ -204,9 +207,8 @@ public class BaseActivity extends AppCompatActivity {
     private void applyAccentColor(boolean isAutoNightAccentColorEnabled, @NonNull String accentColor, @NonNull String nightAccentColor,
                                   @NonNull String darkMode) {
 
-        String color = isAutoNightAccentColorEnabled
-            ? accentColor
-            : (mIsNight ? nightAccentColor : accentColor);
+        String color = mPersonalAccentColor != 0 ? String.valueOf(mPersonalAccentColor)
+            : (isAutoNightAccentColorEnabled ? accentColor : (mIsNight ? nightAccentColor : accentColor));
 
         switch (color) {
             case BLACK_ACCENT_COLOR -> setTheme(R.style.BlackAccentColor);
@@ -445,7 +447,13 @@ public class BaseActivity extends AppCompatActivity {
         return mIsFadeTransitionEnabled;
     }
 
+    /** Optional per-screen override, evaluated before the activity theme is applied. */
+    protected int resolvePersonalAccentColor() { return 0; }
+
+    protected final int getPersonalAccentColor() { return mPersonalAccentColor; }
+
     protected String getActiveAccentColor() {
+        if (mPersonalAccentColor != 0) return String.valueOf(mPersonalAccentColor);
         return ThemeUtils.getActiveAccentColor(
             this,
             SettingsDAO.isAutoNightAccentColorEnabled(mPrefs),

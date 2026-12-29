@@ -96,7 +96,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         TASK_URL,
         DISABLE_DND,
         SPOTIFY_CONFIG,
-        STREAM_CONFIG
+        STREAM_CONFIG,
+        ACCENT_COLOR
     };
     private static final String[] QUERY_ALARMS_WITH_INSTANCES_COLUMNS = {
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + _ID,
@@ -151,7 +152,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.ALARM_VOLUME,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.TIMEZONE,
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + SPOTIFY_CONFIG,
-        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + STREAM_CONFIG
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + STREAM_CONFIG,
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + ACCENT_COLOR
     };
     /**
      * These save calls to cursor.getColumnIndexOrThrow()
@@ -210,8 +212,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     public static final int INSTANCE_ALARM_VOLUME_INDEX = 49;
     public static final int INSTANCE_TIMEZONE_INDEX = 50;
 
-    private static final int COLUMN_COUNT = DISABLE_DND_INDEX + 3;
-    private static final int ALARM_JOIN_INSTANCE_COLUMN_COUNT = INSTANCE_TIMEZONE_INDEX + 3;
+    private static final int COLUMN_COUNT = DISABLE_DND_INDEX + 4;
+    private static final int ALARM_JOIN_INSTANCE_COLUMN_COUNT = INSTANCE_TIMEZONE_INDEX + 4;
     // Public fields
     public long id;
     public boolean enabled;
@@ -260,6 +262,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     public String taskName;
     public String taskUrl;
     public boolean disableDND;
+    /** Zero inherits the application accent. */
+    public int accentColor;
 
     // Creates a default alarm at the current time.
     public Alarm() {
@@ -383,6 +387,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         this.disableDND = original.disableDND;
         this.spotifyConfig = original.getRememberedSpotifyConfig();
         this.streamConfig = original.getRememberedStreamConfig();
+        this.accentColor = original.accentColor;
     }
 
     public Alarm(@NonNull Cursor c) {
@@ -429,6 +434,9 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             Uri config = Uri.parse(c.getString(streamIndex));
             if (StreamSound.isStream(config)) streamConfig = config;
         }
+
+        int accentIndex = c.getColumnIndex(ACCENT_COLOR);
+        if (accentIndex >= 0) accentColor = c.getInt(accentIndex);
 
         if (c.getColumnCount() == ALARM_JOIN_INSTANCE_COLUMN_COUNT) {
             instanceState = c.getInt(INSTANCE_STATE_INDEX);
@@ -478,6 +486,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         disableDND = p.readInt() == 1;
         spotifyConfig = ParcelCompat.readParcelable(p, getClass().getClassLoader(), Uri.class);
         streamConfig = ParcelCompat.readParcelable(p, getClass().getClassLoader(), Uri.class);
+        accentColor = p.readInt();
     }
 
     @NonNull
@@ -521,6 +530,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         values.put(SPOTIFY_CONFIG, remembered == null ? null : remembered.toString());
         Uri rememberedStream = getRememberedStreamConfig();
         values.put(STREAM_CONFIG, rememberedStream == null ? null : rememberedStream.toString());
+        values.put(ACCENT_COLOR, accentColor);
 
         if (alert == null) {
             // We want to put null, so default alarm changes
@@ -567,6 +577,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         p.writeInt(disableDND ? 1 : 0);
         p.writeParcelable(getRememberedSpotifyConfig(), flags);
         p.writeParcelable(getRememberedStreamConfig(), flags);
+        p.writeInt(accentColor);
     }
 
     public int describeContents() {
@@ -879,6 +890,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             || !Objects.equals(alert, other.alert)
             || !Objects.equals(getRememberedSpotifyConfig(), other.getRememberedSpotifyConfig())
             || !Objects.equals(getRememberedStreamConfig(), other.getRememberedStreamConfig())
+            || accentColor != other.accentColor
             || deleteAfterUse != other.deleteAfterUse
             || autoSilenceDuration != other.autoSilenceDuration
             || snoozeDuration != other.snoozeDuration

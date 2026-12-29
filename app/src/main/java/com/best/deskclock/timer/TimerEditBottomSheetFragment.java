@@ -13,6 +13,7 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -62,6 +63,7 @@ import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -99,6 +101,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mHasVibrator;
     private boolean mHasBackFlash;
     private UiConfig.CardStyle mCardStyleConfig;
+    private UiConfig.CardStyle mBaseCardStyle;
+    private int mAccentColor;
     private Typeface mGeneralTypeface;
     private Typeface mTimerBoldTypeface;
     private DisplayMetrics mDisplayMetrics;
@@ -182,6 +186,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
         );
 
+        mBaseCardStyle = mCardStyleConfig;
         mNoBackGroundColor = MaterialColors.getColor(
             requireContext(), com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
 
@@ -203,6 +208,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             outState.putInt(ARG_TIMER_ID, mTimerId);
             outState.putLong(STATE_TIMER_TIME_TEXT, mTimerTimeText);
             outState.putString(STATE_TIMER_LABEL, mTimerLabel);
+            outState.putInt("timer_personal_accent", mAccentColor);
             outState.putInt(STATE_ADD_TIME_BUTTON_VALUE, mAddTimeButtonValue);
             outState.putInt(STATE_REMOVE_TIME_BUTTON_VALUE, mRemoveTimeButtonValue);
             outState.putParcelable(STATE_TIMER_RINGTONE_URI, mTimerRingtoneUri);
@@ -277,7 +283,10 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCategoryIds = timer.getCategoryIds();
         }
 
-        mBinding = TimerEditBottomSheetBinding.inflate(getLayoutInflater());
+        mAccentColor = savedInstanceState != null
+            ? savedInstanceState.getInt("timer_personal_accent", timer.accentColor()) : timer.accentColor();
+        mBinding = TimerEditBottomSheetBinding.inflate(PersonalAccent.inflater(getLayoutInflater(), mAccentColor));
+        refreshPersonalAccent();
 
         dialog.setContentView(mBinding.getRoot());
 
@@ -292,6 +301,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         // First group
         bindLabel();
+        bindAccentColor();
         bindCategory();
         bindAddTimeButtonValue();
         bindRemoveTimeButtonValue();
@@ -391,6 +401,23 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mTimerId, mTimerLabel);
             LabelDialogFragment.show(getChildFragmentManager(), fragment);
         });
+    }
+
+    private void refreshPersonalAccent() {
+        Context themed = PersonalAccent.context(requireContext(), mAccentColor);
+        mCardStyleConfig = PersonalAccent.normalize(mAccentColor) == 0 ? mBaseCardStyle
+            : PersonalAccent.cardStyle(themed, mBaseCardStyle);
+        mNoBackGroundColor = MaterialColors.getColor(themed,
+            com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
+        PersonalAccent.bindChoice(mBinding.itemAccentColor, requireContext(), mAccentColor);
+    }
+
+    private void bindAccentColor() {
+        mBinding.itemAccentColor.setOnClickListener(v -> PersonalAccent.choose(requireContext(), mAccentColor, color -> {
+            mAccentColor = color;
+            refreshPersonalAccent();
+            updateAllGroupBackgrounds();
+        }));
     }
 
     private void bindCategory() {
@@ -769,7 +796,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mFlashOn,
                 mTurnOffMedia,
                 mDeleteAfterUse,
-                mCategoryIds
+                mCategoryIds,
+                mAccentColor
             );
 
             dismiss();
@@ -936,7 +964,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mFlashOn,
                 mTurnOffMedia,
                 mDeleteAfterUse,
-                mCategoryIds
+                mCategoryIds,
+                mAccentColor
             );
         }
     }
@@ -947,6 +976,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig,
             mNoBackGroundColor,
             mBinding.timerLabel,
+            mBinding.itemAccentColor,
             mBinding.timerCategoryLayout,
             mBinding.addTimeButtonLayout,
             mBinding.removeTimeButtonLayout,

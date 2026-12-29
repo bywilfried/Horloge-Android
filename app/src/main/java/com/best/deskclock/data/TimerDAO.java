@@ -30,6 +30,8 @@ import java.util.Set;
  */
 final class TimerDAO {
 
+    private static final String ACCENT_COLOR = "timer_accent_color_";
+
     private TimerDAO() {
     }
 
@@ -87,7 +89,7 @@ final class TimerDAO {
 
                 timers.add(new Timer(id, state, length, totalLength, lastStartTime, lastWallClockTime, remainingTime, label, buttonAddTime,
                     buttonRemoveTime, ringtone, autoSilenceDuration, volumeCrescendoDuration, vibrate, vibrationPattern, flashOn,
-                    turnOffMedia, deleteAfterUse, categoryIds)
+                    turnOffMedia, deleteAfterUse, categoryIds, prefs.getInt(ACCENT_COLOR + id, 0))
                 );
             }
         }
@@ -133,6 +135,7 @@ final class TimerDAO {
         editor.putBoolean(TURN_OFF_MEDIA + id, timer.getTurnOffMedia());
         editor.putBoolean(DELETE_AFTER_USE + id, timer.getDeleteAfterUse());
         editor.putString(CATEGORY_IDS + id, CategoryUtils.formatCategoryIds(timer.getCategoryIds()));
+        editor.putInt(ACCENT_COLOR + id, timer.accentColor());
 
         editor.apply();
 
@@ -140,7 +143,7 @@ final class TimerDAO {
         return new Timer(id, timer.getState(), timer.getLength(), timer.getTotalLength(), timer.getLastStartTime(),
             timer.getLastWallClockTime(), timer.getRemainingTime(), timer.getLabel(), timer.getButtonAddTime(), timer.getButtonRemoveTime(),
             timer.getRingtoneUri(), timer.getAutoSilence(), timer.getVolumeCrescendoDuration(), timer.isVibrate(),
-            timer.getVibrationPattern(), timer.isFlashOn(), timer.getTurnOffMedia(), timer.getDeleteAfterUse(), timer.getCategoryIds()
+            timer.getVibrationPattern(), timer.isFlashOn(), timer.getTurnOffMedia(), timer.getDeleteAfterUse(), timer.getCategoryIds(), timer.accentColor()
         );
     }
 
@@ -173,6 +176,7 @@ final class TimerDAO {
         editor.putBoolean(TURN_OFF_MEDIA + id, timer.getTurnOffMedia());
         editor.putBoolean(DELETE_AFTER_USE + id, timer.getDeleteAfterUse());
         editor.putString(CATEGORY_IDS + id, CategoryUtils.formatCategoryIds(timer.getCategoryIds()));
+        editor.putInt(ACCENT_COLOR + id, timer.accentColor());
 
         editor.apply();
     }
@@ -214,6 +218,7 @@ final class TimerDAO {
         editor.remove(TURN_OFF_MEDIA + id);
         editor.remove(DELETE_AFTER_USE + id);
         editor.remove(CATEGORY_IDS + id);
+        editor.remove(ACCENT_COLOR + id);
 
         editor.apply();
     }

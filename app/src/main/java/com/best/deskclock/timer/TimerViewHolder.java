@@ -23,6 +23,8 @@ import com.best.deskclock.databinding.TimerItemCompactBinding;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AnimatorUtils;
 import com.best.deskclock.utils.Utils;
+import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Locale;
@@ -191,6 +193,22 @@ public class TimerViewHolder extends RecyclerView.ViewHolder {
 
         if (position != RecyclerView.NO_POSITION && mAdapter != null) {
             int totalCount = mAdapter.getItemCount();
+            Timer timer = getTimer();
+            if (timer != null && PersonalAccent.normalize(timer.accentColor()) != 0) {
+                android.content.Context context = itemView.getContext();
+                UiConfig.CardStyle style = PersonalAccent.cardStyle(context, mAdapter.getCardStyle());
+                Drawable background;
+                if (mViewType == TimerAdapter.MULTIPLE_TIMERS_GRID || mViewType == TimerAdapter.MULTIPLE_TIMERS_GRID_COMPACT
+                    || mAdapter.getScreen().isTablet() || totalCount <= 1) {
+                    background = ThemeUtils.cardBackground(context, style);
+                } else if (mAdapter.getScreen().isLandscape()) {
+                    background = ThemeUtils.expressiveCardBackgroundForLandscape(context, style, position, totalCount);
+                } else {
+                    background = ThemeUtils.expressiveCardBackground(context, style, position, totalCount);
+                }
+                itemView.setBackground(ThemeUtils.rippleDrawable(background, style.rippleColorPrimary()));
+                return;
+            }
             Drawable.ConstantState bgState;
 
             if (mViewType == TimerAdapter.MULTIPLE_TIMERS_GRID || mViewType == TimerAdapter.MULTIPLE_TIMERS_GRID_COMPACT

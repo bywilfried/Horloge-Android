@@ -396,12 +396,18 @@ public final class DataModel {
                           @Nullable Uri ringtone, int autoSilence, int crescendoDuration, boolean isVibrate,
                           @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse,
                           @NonNull long[] categoryIds) {
+        return addTimer(length, label, buttonAddTime, buttonRemoveTime, ringtone, autoSilence, crescendoDuration, isVibrate,
+            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds, 0);
+    }
 
+    @NonNull
+    public Timer addTimer(long length, @Nullable String label, @NonNull String buttonAddTime, @NonNull String buttonRemoveTime,
+                          @Nullable Uri ringtone, int autoSilence, int crescendoDuration, boolean isVibrate,
+                          @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse,
+                          @NonNull long[] categoryIds, int accentColor) {
         enforceMainLooper();
-
         return mTimerModel.addTimer(length, label, buttonAddTime, buttonRemoveTime, ringtone, autoSilence, crescendoDuration, isVibrate,
-            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds
-        );
+            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds, accentColor);
     }
 
     /**
@@ -578,6 +584,14 @@ public final class DataModel {
                                        @NonNull String buttonRemoveTime, @Nullable Uri ringtone, int autoSilence, int crescendoDuration,
                                        boolean isVibrate, @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia,
                                        boolean deleteAfterUse, @NonNull long[] categoryIds) {
+        updateAllTimerSettings(timer, label, buttonAddTime, buttonRemoveTime, ringtone, autoSilence, crescendoDuration,
+            isVibrate, vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds, timer.accentColor());
+    }
+
+    public void updateAllTimerSettings(@NonNull Timer timer, @Nullable String label, @NonNull String buttonAddTime,
+                                       @NonNull String buttonRemoveTime, @Nullable Uri ringtone, int autoSilence, int crescendoDuration,
+                                       boolean isVibrate, @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia,
+                                       boolean deleteAfterUse, @NonNull long[] categoryIds, int accentColor) {
 
         enforceMainLooper();
 
@@ -592,7 +606,8 @@ public final class DataModel {
             .setFlashOn(isFlashOn)
             .setTurnOffMedia(turnOffMedia)
             .setDeleteAfterUse(deleteAfterUse)
-            .setCategoryIds(categoryIds);
+            .setCategoryIds(categoryIds)
+            .setAccentColor(accentColor);
 
         if (updatedTimer == timer) {
             return;

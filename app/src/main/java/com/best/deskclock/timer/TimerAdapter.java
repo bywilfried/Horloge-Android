@@ -31,6 +31,7 @@ import com.best.deskclock.data.TimerListener;
 import com.best.deskclock.uicomponents.ItemTouchHelperContract;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
     private final TimerDurationQuery.UnitWords mUnitWords;
 
+    private final UiConfig.CardStyle mCardStyle;
     private final Drawable.ConstantState mBgStandard;
     private final Drawable.ConstantState mBgStart;  // Top (Portrait) or Left (Landscape)
     private final Drawable.ConstantState mBgMiddle; // Middle
@@ -89,6 +91,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                         @Nullable UiConfig.Haptics haptics, @NonNull Locale locale, @NonNull TimerSettings settings, long initialCategoryId,
                         @NonNull Consumer<String> timerOrderSaver) {
 
+        mCardStyle = cardStyle;
         mDataModel = dataModel;
         mTimerClickHandler = timerClickHandler;
         mFonts = fonts;
@@ -195,6 +198,13 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
     @Override
     public int getItemViewType(int position) {
+        // The palette is part of the recycling key, avoiding color leakage across items.
+        return getLayoutType() + 8 * PersonalAccent.normalize(getTimer(position).accentColor());
+    }
+
+    public UiConfig.CardStyle getCardStyle() { return mCardStyle; }
+
+    private int getLayoutType() {
         if (mAllCachedTimers.size() == 1) {
             return (mScreen.isTablet() || mScreen.isPortrait()) ? SINGLE_TIMER : MULTIPLE_TIMERS;
         } else {
@@ -212,7 +222,8 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         Context context = parent.getContext();
-        LayoutInflater inflater = LayoutInflater.from(context);
+        LayoutInflater inflater = PersonalAccent.inflater(LayoutInflater.from(context), viewType / 8);
+        viewType %= 8;
         View view;
         if (viewType == SINGLE_TIMER) {
             view = inflater.inflate(R.layout.timer_single_item, parent, false);
@@ -346,7 +357,7 @@ public class TimerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 notifyItemRangeChanged(startPosition, itemCount, PAYLOAD_UPDATE_BACKGROUND);
 
                 // Update the Play/Pause button icon.
-                notifyItemChanged(newPosition, PAYLOAD_UPDATE_STATE);
+                notifyItemChanged(newPosition, before.accentColor() != after.accentColor() ? null : PAYLOAD_UPDATE_STATE);
             } else {
                 notifyItemChanged(newPosition, null);
             }

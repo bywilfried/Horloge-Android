@@ -228,6 +228,7 @@ public class BackupAndRestoreManager {
             JSONObject alarmObject = new JSONObject();
 
             alarmObject.put("id", alarm.id);
+            alarmObject.put("accentColor", alarm.accentColor);
             alarmObject.put("enabled", alarm.enabled);
             alarmObject.put("hour", alarm.hour);
             alarmObject.put("minutes", alarm.minutes);
@@ -738,6 +739,7 @@ public class BackupAndRestoreManager {
         } else if (StreamSound.isStream(rememberedStream)) {
             report.missingSound(description, "Internet");
         }
+        restoredAlarm.accentColor = alarmObject.optInt("accentColor", 0);
         restoredAlarm.addAlarm(contentResolver);
         if (restoredAlarm.id < 0) throw new IllegalStateException("Failed to restore alarm");
 

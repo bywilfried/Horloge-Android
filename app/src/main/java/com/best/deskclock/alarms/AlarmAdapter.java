@@ -20,6 +20,7 @@ import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.text.SimpleDateFormat;
@@ -57,6 +58,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
     private final SimpleDateFormat mDateFormatWithYear;
     private final boolean mUseExpressiveBackground;
 
+    private final UiConfig.CardStyle mCardStyle;
     private final Drawable.ConstantState mBgSingle;
     private final Drawable.ConstantState mBgTop;
     private final Drawable.ConstantState mBgMiddle;
@@ -70,6 +72,7 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
 
         setHasStableIds(true);
 
+        mCardStyle = cardStyle;
         mFonts = fonts;
         mDateFormat = dateConfig;
         mScreen = screen;
@@ -129,10 +132,17 @@ public class AlarmAdapter extends RecyclerView.Adapter<AlarmItemViewHolder> {
         return sdf;
     }
 
+    public UiConfig.CardStyle getCardStyle() { return mCardStyle; }
+
+    @Override
+    public int getItemViewType(int position) {
+        return PersonalAccent.normalize(mItems.get(position).item.accentColor);
+    }
+
     @NonNull
     @Override
     public AlarmItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        AlarmItemBinding binding = AlarmItemBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        AlarmItemBinding binding = AlarmItemBinding.inflate(PersonalAccent.inflater(LayoutInflater.from(parent.getContext()), viewType), parent, false);
 
         return new AlarmItemViewHolder(binding, this);
     }

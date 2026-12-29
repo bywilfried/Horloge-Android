@@ -68,6 +68,22 @@
                     android:focusable="true"
                     android:text="@string/add_label" />
 
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/item_accent_color"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp"
+                    android:drawableStart="@drawable/ic_palette"
+                    android:drawablePadding="10dp"
+                    android:gravity="center_vertical"
+                    android:focusable="true"
+                    android:text="@string/title_accent_color" />
+
+
                 <LinearLayout
                     android:id="@+id/timer_category_layout"
                     android:layout_width="match_parent"

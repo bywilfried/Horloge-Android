@@ -68,6 +68,7 @@ import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.io.File;
@@ -525,7 +526,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
 
         if (useCompactLayout) {
             TimerItemCompactBinding compactBinding = TimerItemCompactBinding.inflate(
-                getLayoutInflater(), mBinding.expiredTimersList, false);
+                PersonalAccent.inflater(getLayoutInflater(), timer.accentColor()), mBinding.expiredTimersList, false);
 
             TimerItemCompact compactView = compactBinding.getRoot();
             compactView.setButtonPosition(mAreTimerButtonPositionsInverted, isRtl());
@@ -538,7 +539,7 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
             stopButton = compactBinding.stopButton;
         } else {
             TimerItemBinding normalBinding = TimerItemBinding.inflate(
-                getLayoutInflater(), mBinding.expiredTimersList, false);
+                PersonalAccent.inflater(getLayoutInflater(), timer.accentColor()), mBinding.expiredTimersList, false);
 
             TimerItem normalView = normalBinding.getRoot();
             normalView.setButtonPosition(mAreTimerButtonPositionsInverted, isTablet(), !isPortrait(), false, isRtl());
@@ -658,15 +659,19 @@ public class ExpiredTimersActivity extends BaseActivity implements SensorEventLi
 
         for (int i = 0; i < totalCount; i++) {
             View child = mBinding.expiredTimersList.getChildAt(i);
+            Timer timer = getDataModel().getTimer(child.getId());
+            boolean personal = timer != null && PersonalAccent.normalize(timer.accentColor()) != 0;
+            android.content.Context context = personal ? child.getContext() : this;
+            UiConfig.CardStyle style = personal ? PersonalAccent.cardStyle(context, mCardStyleConfig) : mCardStyleConfig;
             child.setBackground(isPhoneInLandscapeMode
                 ? ThemeUtils.expressiveCardBackgroundForLandscape(
-                    this,
-                    mCardStyleConfig,
+                    context,
+                    style,
                     i,
                     totalCount)
                 : ThemeUtils.expressiveCardBackground(
-                    this,
-                    mCardStyleConfig,
+                    context,
+                    style,
                     i,
                     totalCount)
             );
