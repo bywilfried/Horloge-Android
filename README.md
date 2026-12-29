@@ -425,8 +425,6 @@ apksigner verify --verbose --print-certs "app.apk"
 
 Verify that the command succeeds and that the SHA-256 certificate digest matches the expected value above. The signing certificate fingerprint remains the same while the same signing key is used; the SHA-256 checksum of the APK file itself generally changes with each build. This fingerprint is for the official release package, not the F-Droid repository signing certificate. Debug builds may have different signing keys.
 
-Reference: [Release build v1.3.0](https://github.com/bywilfried/Horloge-Android/actions/runs/52416353733).
-
 **Français :** vérifiez la signature de l'APK téléchargé avec la commande ci-dessus (en remplaçant le nom du fichier). Le résultat doit être valide et l'empreinte SHA-256 du certificat doit correspondre à la valeur indiquée. Elle reste identique tant que la même clé de signature est utilisée, contrairement à la somme SHA-256 du fichier APK, qui change généralement à chaque compilation. Il s'agit du certificat de la version RELEASE, et non de la signature du dépôt F-Droid.
 
 ## License / Licence
