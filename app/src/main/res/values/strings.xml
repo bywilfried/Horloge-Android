@@ -1718,7 +1718,7 @@
     <string name="timer_display_mode_title">Timer display</string>
     <string name="timer_display_normal">Normal</string>
     <string name="timer_display_compact">Compact</string>
-    <string name="timer_display_grid">Compact grid</string>
+    <string name="timer_display_grid">Grid</string>
     <string name="restore_completed_with_warnings">Restore completed with warnings</string>
     <string name="restore_warnings_summary">%1$d issue(s) found. The remaining data was imported successfully.</string>
     <string name="restore_file_missing">Missing file: %1$s. Not imported.</string>

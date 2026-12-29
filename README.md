@@ -44,7 +44,7 @@ Les deux variantes peuvent être installées côte à côte. Pour mettre à jour
 - Réveils : dates précises, répétition, sonneries personnalisées ou aléatoires, volume et méthodes de report ou d'arrêt (boutons, gestes, calculs).
 - Personnalisation : thèmes clair, sombre ou AMOLED, couleurs dynamiques, horloges analogiques et numériques, widgets et économiseur d'écran.
 - Horloge mondiale, minuteur et chronomètre.
-- Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille compacte à deux colonnes en mode portrait), avec cartes de hauteur stable en mode compact, modification directe de la durée au toucher et réorganisation par glisser-déposer en mode de tri manuel.
+- Minuteurs sur mobile : trois modes d’affichage (normal, compact et grille à deux colonnes en mode portrait), avec cartes de hauteur stable en mode compact, modification directe de la durée au toucher et réorganisation par glisser-déposer en mode de tri manuel.
 - Suppression des réveils et minuteurs par glisser-déposer vers la corbeille (confirmation requise) ; restauration des notifications des minuteurs et du chronomètre après une mise à jour.
 - Tuiles de paramètres rapides, sauvegarde et restauration des réglages, réveils, minuteurs et fichiers de sonneries personnalisées.
 - Gestion centralisée des autorisations nécessaires aux réveils.
@@ -180,7 +180,7 @@ Both variants can coexist. Updating requires the same application ID and signing
 - Advanced alarms, custom and random ringtones, alarm volume, flexible snooze and dismissal options.
 - Light, dark and AMOLED themes, dynamic colors, digital and analog clocks, widgets and screensaver.
 - World clock, timer, stopwatch, quick settings tiles and backup/restore of settings, alarms, timers and custom ringtone files.
-- Timers on phones: three display modes (normal, compact and a compact two-column grid in portrait orientation), with stable compact card heights, tap-to-edit duration and drag-and-drop reordering when manual sorting is enabled.
+- Timers on phones: three display modes (normal, compact and a two-column grid in portrait orientation), with stable compact card heights, tap-to-edit duration and drag-and-drop reordering when manual sorting is enabled.
 - Drag alarms and timers onto a trash target to delete them with confirmation; timer and stopwatch notifications are restored after app updates.
 - Centralized permission management.
 - Spotify playlists, albums or tracks per alarm, shuffle for playlists and albums, track repeat, local fallback ringtone and options for continued playback and volume after dismissal.
