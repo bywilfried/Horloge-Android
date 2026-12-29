@@ -289,6 +289,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         refreshPersonalAccent();
 
         dialog.setContentView(mBinding.getRoot());
+        PersonalAccent.tintSheet(dialog, requireContext(), mAccentColor);
 
         BottomSheetBehavior<?> behavior = dialog.getBehavior();
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -378,7 +379,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_new_timer_duration, R.string.label_deskclock);
 
             final TimerSetNewDurationDialogFragment fragment = TimerSetNewDurationDialogFragment.newInstance(mTimerId, mTimerTimeText);
-            TimerSetNewDurationDialogFragment.show(getChildFragmentManager(), fragment);
+            TimerSetNewDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         });
     }
 
@@ -399,7 +400,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_label, R.string.label_deskclock);
 
             final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mTimerId, mTimerLabel);
-            LabelDialogFragment.show(getChildFragmentManager(), fragment);
+            LabelDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         });
     }
 
@@ -416,6 +417,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.itemAccentColor.setOnClickListener(v -> PersonalAccent.choose(requireContext(), mAccentColor, color -> {
             mAccentColor = color;
             refreshPersonalAccent();
+            PersonalAccent.tintSheet(getDialog(), requireContext(), mAccentColor);
             updateAllGroupBackgrounds();
         }));
     }
@@ -436,7 +438,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
                 Events.sendTimerEvent(R.string.action_set_category, R.string.label_deskclock);
 
                 final CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.newInstance(mCategoryIds, true);
-                CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
+                CategorySelectionDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
             });
 
             mBinding.timerCategoryLayout.setVisibility(VISIBLE);
@@ -475,7 +477,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_add_time_button_value, R.string.label_deskclock);
 
             final TimerButtonDialogFragment fragment = TimerButtonDialogFragment.newInstance(mTimerId, mAddTimeButtonValue, false);
-            TimerButtonDialogFragment.show(getChildFragmentManager(), fragment);
+            TimerButtonDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         };
 
         mBinding.addTimeButtonLayout.setVisibility(VISIBLE);
@@ -510,7 +512,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_remove_time_button_value, R.string.label_deskclock);
 
             final TimerButtonDialogFragment fragment = TimerButtonDialogFragment.newInstance(mTimerId, mRemoveTimeButtonValue, true);
-            TimerButtonDialogFragment.show(getChildFragmentManager(), fragment);
+            TimerButtonDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         };
 
         mBinding.removeTimeButtonLayout.setVisibility(VISIBLE);
@@ -552,7 +554,8 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         mBinding.chooseRingtone.setOnClickListener(v -> {
             Events.sendTimerEvent(R.string.action_set_ringtone, R.string.label_deskclock);
-            final Intent intent = RingtonePickerActivity.createPerTimerRingtonePickerIntent(requireContext(), mTimerRingtoneUri);
+            final Intent intent = RingtonePickerActivity.createPerTimerRingtonePickerIntent(requireContext(), mTimerRingtoneUri)
+                .putExtra(PersonalAccent.EXTRA_COLOR, mAccentColor);
             mRingtonePickerLauncher.launch(intent, ThemeUtils.getFadeActivityOptions(requireContext(), mIsFadeTransition));
         });
     }
@@ -609,7 +612,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_vibration_pattern, R.string.label_deskclock);
 
             final VibrationPatternDialogFragment fragment = VibrationPatternDialogFragment.newInstance(mTimerId, mVibrationPattern);
-            VibrationPatternDialogFragment.show(getChildFragmentManager(), fragment);
+            VibrationPatternDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         };
 
         mBinding.vibrationPatternLayout.setOnClickListener(openVibrationPatternFragment);
@@ -706,7 +709,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendTimerEvent(R.string.action_set_auto_silence_duration, R.string.label_deskclock);
 
             final AutoSilenceDurationDialogFragment fragment = AutoSilenceDurationDialogFragment.newInstance(mTimerId, mTimerAutoSilence);
-            AutoSilenceDurationDialogFragment.show(getChildFragmentManager(), fragment);
+            AutoSilenceDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         });
     }
 
@@ -730,7 +733,7 @@ public class TimerEditBottomSheetFragment extends BottomSheetDialogFragment {
             final VolumeCrescendoDurationDialogFragment fragment =
                 VolumeCrescendoDurationDialogFragment.newInstance(mTimerId, mVolumeCrescendoDuration);
 
-            VolumeCrescendoDurationDialogFragment.show(getChildFragmentManager(), fragment);
+            VolumeCrescendoDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAccentColor));
         });
     }
 

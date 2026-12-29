@@ -35,6 +35,7 @@ import com.best.deskclock.databinding.AlarmSpinnerDelayPickerBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 /**
@@ -99,7 +100,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(AlarmDelayPickerDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -111,7 +112,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
             minuteValue = savedInstanceState.getInt(ARG_EDIT_MINUTES, minuteValue);
         }
 
-        mBinding = AlarmSpinnerDelayPickerBinding.inflate(getLayoutInflater());
+        mBinding = AlarmSpinnerDelayPickerBinding.inflate(PersonalAccent.dialogInflater(AlarmDelayPickerDialogFragment.this));
 
         mBinding.hourTitle.setTypeface(typeface);
         mBinding.minuteTitle.setTypeface(typeface);
@@ -124,7 +125,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
 
         mBinding.minutePicker.setMinValue(0);
         mBinding.minutePicker.setMaxValue(59);
-        mBinding.minutePicker.setFormatter(value -> String.format(Utils.getLocaleFromContext(requireContext()), "%02d", value));
+        mBinding.minutePicker.setFormatter(value -> String.format(Utils.getLocaleFromContext(PersonalAccent.dialogContext(AlarmDelayPickerDialogFragment.this)), "%02d", value));
         mBinding.minutePicker.setNextFocusForwardId(View.NO_ID);
 
         // Set default values at start
@@ -135,7 +136,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
         setupEditTextInput(mBinding.minutePicker);
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(AlarmDelayPickerDialogFragment.this),
             R.style.SpinnerDialogTheme,
             null,
             getString(R.string.delay_picker_dialog_title),
@@ -247,7 +248,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
         if (SdkUtils.isAtLeastAndroid10()) {
             mBinding.minutePicker.setTextColor(enabled
                 ? mBinding.hourPicker.getTextColor()
-                : ContextCompat.getColor(requireContext(), R.color.colorDisabled));
+                : ContextCompat.getColor(PersonalAccent.dialogContext(AlarmDelayPickerDialogFragment.this), R.color.colorDisabled));
         } else {
             mBinding.minutePicker.setAlpha(enabled ? 1f : 0.5f);
         }
@@ -297,7 +298,7 @@ public class AlarmDelayPickerDialogFragment extends DialogFragment {
                                 : EditorInfo.IME_ACTION_NEXT);
 
                             final InputMethodManager inputMethodManager =
-                                (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                                (InputMethodManager) PersonalAccent.dialogContext(AlarmDelayPickerDialogFragment.this).getSystemService(Context.INPUT_METHOD_SERVICE);
                             editText.setInputType(InputType.TYPE_CLASS_NUMBER);
                             inputMethodManager.restartInput(editText);
                         } else if (numberPicker == mBinding.minutePicker) {

@@ -37,6 +37,7 @@ import com.best.deskclock.databinding.DialogEditTextBinding;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.util.Objects;
@@ -154,7 +155,7 @@ public class LabelDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
+        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(PersonalAccent.dialogContext(LabelDialogFragment.this))));
         final Bundle args = requireArguments();
         mIsAlarm = args.getBoolean(ARG_IS_ALARM, false);
         String label = args.getString(ARG_LABEL);
@@ -164,7 +165,7 @@ public class LabelDialogFragment extends DialogFragment {
         if (isTimer()) {
             Timer timer = getTimer();
             if (timer != null) {
-                mDefaultTimerLabel = Utils.buildDefaultTimerLabel(requireContext(), timer.getLength());
+                mDefaultTimerLabel = Utils.buildDefaultTimerLabel(PersonalAccent.dialogContext(LabelDialogFragment.this), timer.getLength());
             }
         }
 
@@ -201,12 +202,12 @@ public class LabelDialogFragment extends DialogFragment {
 
         // Load the icon if applicable
         if (iconResId != 0) {
-            drawable = AppCompatResources.getDrawable(requireContext(), iconResId);
+            drawable = AppCompatResources.getDrawable(PersonalAccent.dialogContext(LabelDialogFragment.this), iconResId);
         } else {
             drawable = null;
         }
 
-        mBinding = DialogEditTextBinding.inflate(getLayoutInflater());
+        mBinding = DialogEditTextBinding.inflate(PersonalAccent.dialogInflater(LabelDialogFragment.this));
 
         mBinding.textInputLayout.setTypeface(generalTypeface);
         mBinding.edit.setTypeface(generalTypeface);
@@ -242,7 +243,7 @@ public class LabelDialogFragment extends DialogFragment {
         }
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(LabelDialogFragment.this),
             null,
             drawable,
             title,

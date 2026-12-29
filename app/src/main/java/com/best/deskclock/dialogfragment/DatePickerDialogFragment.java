@@ -26,6 +26,7 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.RepeatingDayDecorator;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;
@@ -99,7 +100,7 @@ public class DatePickerDialogFragment {
             selectionDate.get(Calendar.DAY_OF_MONTH)
         );
 
-        SpinnerDatePickerDialogFragment.show(fragmentManager, fragment);
+        SpinnerDatePickerDialogFragment.show(fragmentManager, PersonalAccent.withColor(fragment, alarm.accentColor));
     }
 
     private static void showMaterialDatePicker(@NonNull FragmentManager fragmentManager, @NonNull Alarm alarm,
@@ -113,6 +114,7 @@ public class DatePickerDialogFragment {
         Events.sendAlarmEvent(R.string.action_set_date, R.string.label_deskclock);
 
         MaterialDatePicker.Builder<Long> builder = MaterialDatePicker.Builder.datePicker();
+        if (PersonalAccent.normalize(alarm.accentColor) != 0) builder.setTheme(PersonalAccent.pickerStyle(alarm.accentColor, false));
 
         // Set date picker style
         builder.setInputMode(datePickerStyle.equals(DEFAULT_DATE_PICKER_STYLE)
@@ -217,7 +219,7 @@ public class DatePickerDialogFragment {
 
         MaterialDatePicker.Builder<Pair<Long, Long>> builder = MaterialDatePicker.Builder.dateRangePicker();
 
-        builder.setTheme(R.style.AppMaterialCalendarTheme);
+        builder.setTheme(PersonalAccent.normalize(alarm.accentColor) == 0 ? R.style.AppMaterialCalendarTheme : PersonalAccent.pickerStyle(alarm.accentColor, false));
 
         Calendar now = Calendar.getInstance(alarm.getTimeZone());
         boolean timePassed = alarm.isTimeBeforeOrEqual(now);

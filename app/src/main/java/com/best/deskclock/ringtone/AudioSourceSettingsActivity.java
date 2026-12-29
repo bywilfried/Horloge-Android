@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
 import com.best.deskclock.R;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.uicomponents.CollapsingToolbarBaseActivity;
 import com.best.deskclock.utils.InsetsUtils;
 import com.google.android.material.button.MaterialButton;
@@ -43,6 +44,11 @@ public final class AudioSourceSettingsActivity extends CollapsingToolbarBaseActi
     @Override protected String getActivityTitle() {
         return getString(getIntent().getBooleanExtra(EXTRA_SPOTIFY, false)
             ? R.string.alarm_audio_spotify : R.string.stream_source);
+    }
+
+    @Override
+    protected int resolvePersonalAccentColor() {
+        return getIntent().getIntExtra(PersonalAccent.EXTRA_COLOR, 0);
     }
 
     @Override protected void onCreate(@Nullable Bundle state) {

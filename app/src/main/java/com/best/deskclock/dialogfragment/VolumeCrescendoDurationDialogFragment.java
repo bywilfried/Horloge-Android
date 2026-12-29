@@ -37,6 +37,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.VolumeCrescendoDurationDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -194,7 +195,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this));
         mTypeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -209,9 +210,9 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             isOff = savedInstanceState.getBoolean(ARG_CRESCENDO_OFF, isOff);
         }
 
-        mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        mInput = (InputMethodManager) PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this).getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        mBinding = VolumeCrescendoDurationDialogBinding.inflate(getLayoutInflater());
+        mBinding = VolumeCrescendoDurationDialogBinding.inflate(PersonalAccent.dialogInflater(VolumeCrescendoDurationDialogFragment.this));
 
         mBinding.crescendoOffButton.setTypeface(mTypeFace);
         mBinding.crescendoOffButton.setChecked(isOff);
@@ -261,9 +262,9 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this),
             null,
-            mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_crescendo),
+            mPrefKey != null ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this), R.drawable.ic_crescendo),
             getString(R.string.crescendo_duration_title),
             null,
             mBinding.getRoot(),
@@ -478,7 +479,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                requireContext(), R.drawable.ic_error), null, null, null);
+                PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this), R.drawable.ic_error), null, null, null);
             if (mPrefKey != null) {
                 titleText.setCompoundDrawablePadding((int) dpToPx(18, getResources().getDisplayMetrics()));
             }
@@ -491,7 +492,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             || (!minutesText.isEmpty() && Integer.parseInt(minutesText) > 60);
         boolean secondsInvalid = (!secondsText.isEmpty() && Integer.parseInt(secondsText) < 0)
             || (!secondsText.isEmpty() && Integer.parseInt(secondsText) > 59);
-        int invalidColor = ContextCompat.getColor(requireContext(), R.color.md_theme_error);
+        int invalidColor = ContextCompat.getColor(PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this), R.color.md_theme_error);
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(invalidColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(invalidColor));
@@ -520,12 +521,12 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
                 titleText.setCompoundDrawables(null, null, null, null);
             } else {
                 titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                    requireContext(), R.drawable.ic_crescendo), null, null, null);
+                    PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this), R.drawable.ic_crescendo), null, null, null);
             }
             titleText.setText(getString(R.string.crescendo_duration_title));
         }
 
-        int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        int validColor = MaterialColors.getColor(PersonalAccent.dialogContext(VolumeCrescendoDurationDialogFragment.this), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));

@@ -33,6 +33,7 @@ import com.best.deskclock.databinding.TimeZoneDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 
@@ -120,7 +121,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(TimeZoneDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
         mDisplayMetrics = getResources().getDisplayMetrics();
 
@@ -133,10 +134,10 @@ public class TimeZoneDialogFragment extends DialogFragment  {
             selectedTimeZone = savedInstanceState.getString(ARG_SELECTED_TIMEZONE, selectedTimeZone);
         }
 
-        mBinding = TimeZoneDialogBinding.inflate(getLayoutInflater());
+        mBinding = TimeZoneDialogBinding.inflate(PersonalAccent.dialogInflater(TimeZoneDialogFragment.this));
 
         long currentTime = Utils.currentTimeMillis();
-        TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
+        TimeZones timeZones = SettingsDAO.getTimeZones(PersonalAccent.dialogContext(TimeZoneDialogFragment.this), currentTime, isFlagEnabled);
         int paddingStart = (int) dpToPx(20, getResources().getDisplayMetrics());
         int minHeight = (int) dpToPx(48, getResources().getDisplayMetrics());
 
@@ -149,9 +150,9 @@ public class TimeZoneDialogFragment extends DialogFragment  {
         boolean isPreference = (mPrefKey != null);
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(TimeZoneDialogFragment.this),
             null,
-            isPreference ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_globe_clock),
+            isPreference ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(TimeZoneDialogFragment.this), R.drawable.ic_globe_clock),
             getString(isPreference ? R.string.home_time_zone : R.string.timezone_title),
             null,
             mBinding.getRoot(),
@@ -195,7 +196,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
             String tag = timeZones.timeZoneIds()[i].toString();
             String name = timeZones.timeZoneNames()[i].toString();
 
-            MaterialRadioButton radioButton = new MaterialRadioButton(requireContext());
+            MaterialRadioButton radioButton = new MaterialRadioButton(PersonalAccent.dialogContext(TimeZoneDialogFragment.this));
             radioButton.setId(View.generateViewId());
             radioButton.setLayoutParams(params);
             radioButton.setText(name);
@@ -310,7 +311,7 @@ public class TimeZoneDialogFragment extends DialogFragment  {
             return;
         }
 
-        Locale locale = Utils.getLocaleFromContext(requireContext());
+        Locale locale = Utils.getLocaleFromContext(PersonalAccent.dialogContext(TimeZoneDialogFragment.this));
         String lowerCaseQuery = Utils.removeSpecialCharacters(query).toLowerCase(locale);
         int count = mBinding.listOptions.getChildCount();
 

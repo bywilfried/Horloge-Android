@@ -26,6 +26,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmBlurIntensityDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 public class BlurIntensityDialogFragment extends DialogFragment {
@@ -78,7 +79,7 @@ public class BlurIntensityDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(BlurIntensityDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -88,7 +89,7 @@ public class BlurIntensityDialogFragment extends DialogFragment {
             blurIntensityValue = savedInstanceState.getInt(ARG_ALARM_BLUR_INTENSITY_VALUE, blurIntensityValue);
         }
 
-        mBinding = AlarmBlurIntensityDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmBlurIntensityDialogBinding.inflate(PersonalAccent.dialogInflater(BlurIntensityDialogFragment.this));
 
         mBinding.alarmBlurIntensityValue.setTypeface(typeface);
 
@@ -130,9 +131,9 @@ public class BlurIntensityDialogFragment extends DialogFragment {
         mCurrentIconResId = initialIconResId;
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(BlurIntensityDialogFragment.this),
             null,
-            AppCompatResources.getDrawable(requireContext(), initialIconResId),
+            AppCompatResources.getDrawable(PersonalAccent.dialogContext(BlurIntensityDialogFragment.this), initialIconResId),
             getString(R.string.blur_intensity_title),
             null,
             mBinding.getRoot(),
@@ -203,8 +204,8 @@ public class BlurIntensityDialogFragment extends DialogFragment {
      * @param progress The current progress of the slider.
      */
     private void updateBlurIntensityButtonStates(int progress) {
-        ThemeUtils.updateSliderButtonEnabledState(requireContext(), mBinding.sliderMinusIcon, progress > DEFAULT_BLUR_INTENSITY);
-        ThemeUtils.updateSliderButtonEnabledState(requireContext(), mBinding.sliderPlusIcon, progress < 100);
+        ThemeUtils.updateSliderButtonEnabledState(PersonalAccent.dialogContext(BlurIntensityDialogFragment.this), mBinding.sliderMinusIcon, progress > DEFAULT_BLUR_INTENSITY);
+        ThemeUtils.updateSliderButtonEnabledState(PersonalAccent.dialogContext(BlurIntensityDialogFragment.this), mBinding.sliderPlusIcon, progress < 100);
     }
 
     /**
@@ -221,7 +222,7 @@ public class BlurIntensityDialogFragment extends DialogFragment {
             mCurrentIconResId = targetIconResId;
 
             mDialogTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                AppCompatResources.getDrawable(requireContext(), targetIconResId), null, null, null);
+                AppCompatResources.getDrawable(PersonalAccent.dialogContext(BlurIntensityDialogFragment.this), targetIconResId), null, null, null);
             mDialogTitle.setCompoundDrawablePadding((int) dpToPx(18, getResources().getDisplayMetrics()));
         }
     }

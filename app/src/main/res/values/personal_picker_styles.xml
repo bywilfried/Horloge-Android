@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="PersonalTimeBlueGray" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/blueGrayColorBackground</item>
+        <item name="android:textColorHighlight">@color/blueGrayPrimaryInverse</item>
+        <item name="colorAccent">@color/blueGrayColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/blueGrayOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/blueGrayOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/blueGrayColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/blueGrayPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/blueGrayPrimaryInverse</item>
+        <item name="colorSecondary">@color/blueGrayColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blueGraySecondaryContainer</item>
+        <item name="colorSurface">@color/blueGrayColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/blueGraySurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/blueGraySurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blueGrayColorInverseSurface</item>
+        <item name="colorTertiary">@color/blueGrayColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarBlueGray" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/blueGrayColorBackground</item>
+        <item name="android:textColorHighlight">@color/blueGrayPrimaryInverse</item>
+        <item name="colorAccent">@color/blueGrayColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/blueGrayOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/blueGrayOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/blueGrayColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/blueGrayPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/blueGrayPrimaryInverse</item>
+        <item name="colorSecondary">@color/blueGrayColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blueGraySecondaryContainer</item>
+        <item name="colorSurface">@color/blueGrayColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/blueGraySurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/blueGraySurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blueGrayColorInverseSurface</item>
+        <item name="colorTertiary">@color/blueGrayColorTertiary</item>
+    </style>
+    <style name="PersonalTimeIndigo" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/indigoColorBackground</item>
+        <item name="android:textColorHighlight">@color/indigoPrimaryInverse</item>
+        <item name="colorAccent">@color/indigoColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/indigoOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/indigoOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/indigoColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/indigoPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/indigoPrimaryInverse</item>
+        <item name="colorSecondary">@color/indigoColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/indigoSecondaryContainer</item>
+        <item name="colorSurface">@color/indigoColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/indigoSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/indigoSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/indigoColorInverseSurface</item>
+        <item name="colorTertiary">@color/indigoColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarIndigo" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/indigoColorBackground</item>
+        <item name="android:textColorHighlight">@color/indigoPrimaryInverse</item>
+        <item name="colorAccent">@color/indigoColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/indigoOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/indigoOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/indigoColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/indigoPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/indigoPrimaryInverse</item>
+        <item name="colorSecondary">@color/indigoColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/indigoSecondaryContainer</item>
+        <item name="colorSurface">@color/indigoColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/indigoSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/indigoSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/indigoColorInverseSurface</item>
+        <item name="colorTertiary">@color/indigoColorTertiary</item>
+    </style>
+    <style name="PersonalTimeYellow" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/yellowColorBackground</item>
+        <item name="android:textColorHighlight">@color/yellowPrimaryInverse</item>
+        <item name="colorAccent">@color/yellowColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/yellowOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/yellowOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/yellowColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/yellowPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/yellowPrimaryInverse</item>
+        <item name="colorSecondary">@color/yellowColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/yellowSecondaryContainer</item>
+        <item name="colorSurface">@color/yellowColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/yellowSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/yellowSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/yellowColorInverseSurface</item>
+        <item name="colorTertiary">@color/yellowColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarYellow" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/yellowColorBackground</item>
+        <item name="android:textColorHighlight">@color/yellowPrimaryInverse</item>
+        <item name="colorAccent">@color/yellowColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/yellowOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/yellowOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/yellowColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/yellowPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/yellowPrimaryInverse</item>
+        <item name="colorSecondary">@color/yellowColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/yellowSecondaryContainer</item>
+        <item name="colorSurface">@color/yellowColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/yellowSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/yellowSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/yellowColorInverseSurface</item>
+        <item name="colorTertiary">@color/yellowColorTertiary</item>
+    </style>
+    <style name="PersonalTimeBrown" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/brownColorBackground</item>
+        <item name="android:textColorHighlight">@color/brownPrimaryInverse</item>
+        <item name="colorAccent">@color/brownColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/brownOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/brownOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/brownColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/brownPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/brownPrimaryInverse</item>
+        <item name="colorSecondary">@color/brownColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/brownSecondaryContainer</item>
+        <item name="colorSurface">@color/brownColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/brownSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/brownSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/brownColorInverseSurface</item>
+        <item name="colorTertiary">@color/brownColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarBrown" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/brownColorBackground</item>
+        <item name="android:textColorHighlight">@color/brownPrimaryInverse</item>
+        <item name="colorAccent">@color/brownColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/brownOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/brownOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/brownColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/brownPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/brownPrimaryInverse</item>
+        <item name="colorSecondary">@color/brownColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/brownSecondaryContainer</item>
+        <item name="colorSurface">@color/brownColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/brownSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/brownSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/brownColorInverseSurface</item>
+        <item name="colorTertiary">@color/brownColorTertiary</item>
+    </style>
+    <style name="PersonalTimeBlack" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/blackColorBackground</item>
+        <item name="android:textColorHighlight">@color/blackColorGray1</item>
+        <item name="colorAccent">@color/blackColorAccent</item>
+        <item name="colorOnBackground">@color/blackColorAccent</item>
+        <item name="colorOnPrimary">@color/blackColorBackground</item>
+        <item name="colorOnPrimaryContainer">@color/blackColorPrimary</item>
+        <item name="colorOnSurface">@color/blackColorAccent</item>
+        <item name="colorOnSurfaceVariant">@color/blackColorAccent</item>
+        <item name="colorOutline">@color/blackColorAccent</item>
+        <item name="colorPrimary">@color/blackColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/blackColorGray3</item>
+        <item name="colorPrimaryInverse">@color/blackColorGray1</item>
+        <item name="colorSecondary">@color/blackColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blackColorGray1</item>
+        <item name="colorSurface">@color/blackColorGray2</item>
+        <item name="colorSurfaceContainerHighest">@color/blackColorGray1</item>
+        <item name="colorSurfaceContainerLowest">@color/blackSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blackColorInverseSurface</item>
+        <item name="colorTertiary">@color/blackColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarBlack" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/blackColorBackground</item>
+        <item name="android:textColorHighlight">@color/blackColorGray1</item>
+        <item name="colorAccent">@color/blackColorAccent</item>
+        <item name="colorOnBackground">@color/blackColorAccent</item>
+        <item name="colorOnPrimary">@color/blackColorBackground</item>
+        <item name="colorOnPrimaryContainer">@color/blackColorPrimary</item>
+        <item name="colorOnSurface">@color/blackColorAccent</item>
+        <item name="colorOnSurfaceVariant">@color/blackColorAccent</item>
+        <item name="colorOutline">@color/blackColorAccent</item>
+        <item name="colorPrimary">@color/blackColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/blackColorGray3</item>
+        <item name="colorPrimaryInverse">@color/blackColorGray1</item>
+        <item name="colorSecondary">@color/blackColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blackColorGray1</item>
+        <item name="colorSurface">@color/blackColorGray2</item>
+        <item name="colorSurfaceContainerHighest">@color/blackColorGray1</item>
+        <item name="colorSurfaceContainerLowest">@color/blackSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blackColorInverseSurface</item>
+        <item name="colorTertiary">@color/blackColorTertiary</item>
+    </style>
+    <style name="PersonalTimeOrange" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/orangeColorBackground</item>
+        <item name="android:textColorHighlight">@color/orangePrimaryInverse</item>
+        <item name="colorAccent">@color/orangeColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/orangeOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/orangeOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/orangeColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/orangePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/orangePrimaryInverse</item>
+        <item name="colorSecondary">@color/orangeColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/orangeSecondaryContainer</item>
+        <item name="colorSurface">@color/orangeColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/orangeSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/orangeSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/orangeColorInverseSurface</item>
+        <item name="colorTertiary">@color/orangeColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarOrange" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/orangeColorBackground</item>
+        <item name="android:textColorHighlight">@color/orangePrimaryInverse</item>
+        <item name="colorAccent">@color/orangeColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/orangeOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/orangeOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/orangeColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/orangePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/orangePrimaryInverse</item>
+        <item name="colorSecondary">@color/orangeColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/orangeSecondaryContainer</item>
+        <item name="colorSurface">@color/orangeColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/orangeSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/orangeSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/orangeColorInverseSurface</item>
+        <item name="colorTertiary">@color/orangeColorTertiary</item>
+    </style>
+    <style name="PersonalTimePink" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/pinkColorBackground</item>
+        <item name="android:textColorHighlight">@color/pinkPrimaryInverse</item>
+        <item name="colorAccent">@color/pinkColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/pinkOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/pinkOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/pinkColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/pinkPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/pinkPrimaryInverse</item>
+        <item name="colorSecondary">@color/pinkColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/pinkSecondaryContainer</item>
+        <item name="colorSurface">@color/pinkColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/pinkSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/pinkSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/pinkColorInverseSurface</item>
+        <item name="colorTertiary">@color/pinkColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarPink" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/pinkColorBackground</item>
+        <item name="android:textColorHighlight">@color/pinkPrimaryInverse</item>
+        <item name="colorAccent">@color/pinkColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/pinkOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/pinkOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/pinkColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/pinkPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/pinkPrimaryInverse</item>
+        <item name="colorSecondary">@color/pinkColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/pinkSecondaryContainer</item>
+        <item name="colorSurface">@color/pinkColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/pinkSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/pinkSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/pinkColorInverseSurface</item>
+        <item name="colorTertiary">@color/pinkColorTertiary</item>
+    </style>
+    <style name="PersonalTimeRed" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/redColorBackground</item>
+        <item name="android:textColorHighlight">@color/redPrimaryInverse</item>
+        <item name="colorAccent">@color/redColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/redOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/redOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/redColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/redPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/redPrimaryInverse</item>
+        <item name="colorSecondary">@color/redColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/redSecondaryContainer</item>
+        <item name="colorSurface">@color/redColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/redSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/redSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/redColorInverseSurface</item>
+        <item name="colorTertiary">@color/redColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarRed" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/redColorBackground</item>
+        <item name="android:textColorHighlight">@color/redPrimaryInverse</item>
+        <item name="colorAccent">@color/redColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/redOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/redOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/redColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/redPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/redPrimaryInverse</item>
+        <item name="colorSecondary">@color/redColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/redSecondaryContainer</item>
+        <item name="colorSurface">@color/redColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/redSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/redSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/redColorInverseSurface</item>
+        <item name="colorTertiary">@color/redColorTertiary</item>
+    </style>
+    <style name="PersonalTimeGreen" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/greenColorBackground</item>
+        <item name="android:textColorHighlight">@color/greenPrimaryInverse</item>
+        <item name="colorAccent">@color/greenColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/greenOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/greenOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/greenColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/greenPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/greenPrimaryInverse</item>
+        <item name="colorSecondary">@color/greenColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/greenSecondaryContainer</item>
+        <item name="colorSurface">@color/greenColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/greenSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/greenSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/greenColorInverseSurface</item>
+        <item name="colorTertiary">@color/greenColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarGreen" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/greenColorBackground</item>
+        <item name="android:textColorHighlight">@color/greenPrimaryInverse</item>
+        <item name="colorAccent">@color/greenColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/greenOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/greenOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/greenColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/greenPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/greenPrimaryInverse</item>
+        <item name="colorSecondary">@color/greenColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/greenSecondaryContainer</item>
+        <item name="colorSurface">@color/greenColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/greenSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/greenSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/greenColorInverseSurface</item>
+        <item name="colorTertiary">@color/greenColorTertiary</item>
+    </style>
+    <style name="PersonalTimePurple" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/purpleColorBackground</item>
+        <item name="android:textColorHighlight">@color/purplePrimaryInverse</item>
+        <item name="colorAccent">@color/purpleColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/purpleOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/purpleOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/purpleColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/purplePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/purplePrimaryInverse</item>
+        <item name="colorSecondary">@color/purpleColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/purpleSecondaryContainer</item>
+        <item name="colorSurface">@color/purpleColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/purpleSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/purpleSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/purpleColorInverseSurface</item>
+        <item name="colorTertiary">@color/purpleColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarPurple" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/purpleColorBackground</item>
+        <item name="android:textColorHighlight">@color/purplePrimaryInverse</item>
+        <item name="colorAccent">@color/purpleColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/purpleOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/purpleOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/purpleColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/purplePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/purplePrimaryInverse</item>
+        <item name="colorSecondary">@color/purpleColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/purpleSecondaryContainer</item>
+        <item name="colorSurface">@color/purpleColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/purpleSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/purpleSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/purpleColorInverseSurface</item>
+        <item name="colorTertiary">@color/purpleColorTertiary</item>
+    </style>
+    <style name="PersonalTimeBlue" parent="AppMaterialTimePickerTheme">
+        <item name="android:colorBackground">@color/blueColorBackground</item>
+        <item name="android:textColorHighlight">@color/bluePrimaryInverse</item>
+        <item name="colorAccent">@color/blueColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/blueOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/blueOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/blueColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/bluePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/bluePrimaryInverse</item>
+        <item name="colorSecondary">@color/blueColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blueSecondaryContainer</item>
+        <item name="colorSurface">@color/blueColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/blueSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/blueSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blueColorInverseSurface</item>
+        <item name="colorTertiary">@color/blueColorTertiary</item>
+    </style>
+    <style name="PersonalCalendarBlue" parent="AppMaterialCalendarTheme">
+        <item name="android:colorBackground">@color/blueColorBackground</item>
+        <item name="android:textColorHighlight">@color/bluePrimaryInverse</item>
+        <item name="colorAccent">@color/blueColorAccent</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnPrimary">@color/blueOnPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/blueOnPrimaryContainer</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorPrimary">@color/blueColorPrimary</item>
+        <item name="colorPrimaryContainer">@color/bluePrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/bluePrimaryInverse</item>
+        <item name="colorSecondary">@color/blueColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/blueSecondaryContainer</item>
+        <item name="colorSurface">@color/blueColorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/blueSurfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/blueSurfaceContainerLowest</item>
+        <item name="colorSurfaceInverse">@color/blueColorInverseSurface</item>
+        <item name="colorTertiary">@color/blueColorTertiary</item>
+    </style>
+</resources>

@@ -27,6 +27,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.VibrationPatternDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 /**
@@ -122,21 +123,21 @@ public class VibrationPatternDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(VibrationPatternDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
 
         mPrefKey = args.getString(ARG_PREF_KEY, null);
 
-        mVibrator = requireContext().getApplicationContext().getSystemService(Vibrator.class);
+        mVibrator = PersonalAccent.dialogContext(VibrationPatternDialogFragment.this).getApplicationContext().getSystemService(Vibrator.class);
 
         mSelectedPatternKey = args.getString(VIBRATION_PATTERN, DEFAULT_VIBRATION_PATTERN);
         if (savedInstanceState != null) {
             mSelectedPatternKey = savedInstanceState.getString(VIBRATION_PATTERN, mSelectedPatternKey);
         }
 
-        VibrationPatternDialogBinding binding = VibrationPatternDialogBinding.inflate(getLayoutInflater());
+        VibrationPatternDialogBinding binding = VibrationPatternDialogBinding.inflate(PersonalAccent.dialogInflater(VibrationPatternDialogFragment.this));
 
         RadioButton[] buttons = {
             binding.vibrationPatternDefaultButton, binding.vibrationPatternSoftButton, binding.vibrationPatternStrongButton,
@@ -164,9 +165,9 @@ public class VibrationPatternDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(VibrationPatternDialogFragment.this),
             null,
-            mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_earthquake),
+            mPrefKey != null ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(VibrationPatternDialogFragment.this), R.drawable.ic_earthquake),
             getString(R.string.vibration_pattern_title),
             null,
             binding.getRoot(),

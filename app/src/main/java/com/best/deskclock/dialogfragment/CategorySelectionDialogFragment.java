@@ -36,6 +36,7 @@ import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
@@ -100,7 +101,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(CategorySelectionDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -118,14 +119,14 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
         }
 
-        mBinding = DialogMultiListPreferenceCustomBinding.inflate(getLayoutInflater());
+        mBinding = DialogMultiListPreferenceCustomBinding.inflate(PersonalAccent.dialogInflater(CategorySelectionDialogFragment.this));
 
         loadCategoriesAndPopulate(typeface);
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(CategorySelectionDialogFragment.this),
             null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_folder),
+            AppCompatResources.getDrawable(PersonalAccent.dialogContext(CategorySelectionDialogFragment.this), R.drawable.ic_folder),
             getString(R.string.label_category),
             null,
             mBinding.getRoot(),
@@ -170,7 +171,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             List<String> names = new ArrayList<>();
 
             ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
-            names.add(requireContext().getString(R.string.label_default));
+            names.add(PersonalAccent.dialogContext(CategorySelectionDialogFragment.this).getString(R.string.label_default));
 
             for (TimerCategory category : DataModel.getDataModel().getTimerCategories()) {
                 ids.add(category.id());
@@ -181,7 +182,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return;
         }
 
-        Context appContext = requireContext().getApplicationContext();
+        Context appContext = PersonalAccent.dialogContext(CategorySelectionDialogFragment.this).getApplicationContext();
         ContentResolver cr = appContext.getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
@@ -230,7 +231,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             long categoryId = ids.get(i);
             String categoryName = names.get(i);
 
-            MaterialCheckBox checkBox = new MaterialCheckBox(requireContext());
+            MaterialCheckBox checkBox = new MaterialCheckBox(PersonalAccent.dialogContext(CategorySelectionDialogFragment.this));
             checkBox.setId(View.generateViewId());
             checkBox.setLayoutParams(params);
             checkBox.setText(categoryName);

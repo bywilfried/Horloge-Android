@@ -24,6 +24,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmMathHardnessLevelDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
@@ -96,7 +97,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Context context = requireContext();
+        Context context = PersonalAccent.dialogContext(AlarmMathHardnessLevelDialogFragment.this);
         SharedPreferences prefs = getDefaultSharedPreferences(context);
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
@@ -109,7 +110,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
             mSelectedMathHardnessLevelKey = savedInstanceState.getString(MATH_HARDNESS_LEVEL, mSelectedMathHardnessLevelKey);
         }
 
-        mBinding = AlarmMathHardnessLevelDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmMathHardnessLevelDialogBinding.inflate(PersonalAccent.dialogInflater(AlarmMathHardnessLevelDialogFragment.this));
 
         RadioButton[] buttons = {
             mBinding.mathHardnessLevelOff, mBinding.mathHardnessLevelEasy, mBinding.mathHardnessLevelNormal, mBinding.mathHardnessLevelHard
@@ -138,7 +139,7 @@ public class AlarmMathHardnessLevelDialogFragment extends DialogFragment {
         return CustomDialog.create(
             context,
             null,
-            mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_calculate),
+            mPrefKey != null ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(AlarmMathHardnessLevelDialogFragment.this), R.drawable.ic_calculate),
             getString(R.string.math_hardness_level_title),
             null,
             mBinding.getRoot(),

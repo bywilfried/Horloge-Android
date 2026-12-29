@@ -31,6 +31,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmTaskDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -95,7 +96,7 @@ public class AlarmTaskDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(requireContext())));
+        final Typeface generalTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(getDefaultSharedPreferences(PersonalAccent.dialogContext(AlarmTaskDialogFragment.this))));
         final Bundle args = requireArguments();
         String taskName = args.getString(ARG_TASK_NAME);
         String taskUrl = args.getString(ARG_TASK_URL);
@@ -105,7 +106,7 @@ public class AlarmTaskDialogFragment extends DialogFragment {
             taskUrl = savedInstanceState.getString(ARG_TASK_URL, taskUrl);
         }
 
-        mBinding = AlarmTaskDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmTaskDialogBinding.inflate(PersonalAccent.dialogInflater(AlarmTaskDialogFragment.this));
 
         mBinding.textInputLayoutName.setTypeface(generalTypeface);
         mBinding.editName.setTypeface(generalTypeface);
@@ -159,9 +160,9 @@ public class AlarmTaskDialogFragment extends DialogFragment {
             AlarmAppPickerDialogFragment.show(getChildFragmentManager(), AlarmAppPickerDialogFragment.newInstance()));
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(AlarmTaskDialogFragment.this),
             null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_task),
+            AppCompatResources.getDrawable(PersonalAccent.dialogContext(AlarmTaskDialogFragment.this), R.drawable.ic_task),
             getString(R.string.task_title),
             null,
             mBinding.getRoot(),
@@ -260,12 +261,12 @@ public class AlarmTaskDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                requireContext(), R.drawable.ic_error), null, null, null);
+                PersonalAccent.dialogContext(AlarmTaskDialogFragment.this), R.drawable.ic_error), null, null, null);
 
             titleText.setText(getString(R.string.warning));
         }
 
-        int invalidColor = ContextCompat.getColor(requireContext(), R.color.md_theme_error);
+        int invalidColor = ContextCompat.getColor(PersonalAccent.dialogContext(AlarmTaskDialogFragment.this), R.color.md_theme_error);
 
         mBinding.textInputLayoutUrl.setBoxStrokeColor(invalidColor);
         mBinding.textInputLayoutUrl.setHintTextColor(ColorStateList.valueOf(invalidColor));
@@ -285,12 +286,12 @@ public class AlarmTaskDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                    requireContext(), R.drawable.ic_task), null, null, null);
+                    PersonalAccent.dialogContext(AlarmTaskDialogFragment.this), R.drawable.ic_task), null, null, null);
 
             titleText.setText(getString(R.string.task_title));
         }
 
-        int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        int validColor = MaterialColors.getColor(PersonalAccent.dialogContext(AlarmTaskDialogFragment.this), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
 
         mBinding.textInputLayoutUrl.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutUrl.setHintTextColor(ColorStateList.valueOf(validColor));

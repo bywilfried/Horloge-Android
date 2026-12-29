@@ -21,6 +21,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.Observer;
 
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -47,6 +48,12 @@ public class MaterialTimePickerDialogFragment {
                             int initialMinute, @NonNull String timePickerStyle, @Nullable Typeface alarmFont,
                             @NonNull Typeface generalFont) {
 
+        show(context, fragmentManager, tag, initialHour, initialMinute, timePickerStyle, alarmFont, generalFont, 0);
+    }
+
+    public static void show(@NonNull Context context, @NonNull FragmentManager fragmentManager, @NonNull String tag, int initialHour,
+                            int initialMinute, @NonNull String timePickerStyle, @Nullable Typeface alarmFont,
+                            @NonNull Typeface generalFont, int accentColor) {
         @TimeFormat int clockFormat;
         boolean isSystem24Hour = DateFormat.is24HourFormat(context);
         clockFormat = isSystem24Hour ? TimeFormat.CLOCK_24H : TimeFormat.CLOCK_12H;
@@ -55,12 +62,13 @@ public class MaterialTimePickerDialogFragment {
             ? MaterialTimePicker.INPUT_MODE_CLOCK
             : MaterialTimePicker.INPUT_MODE_KEYBOARD;
 
-        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+        MaterialTimePicker.Builder builder = new MaterialTimePicker.Builder()
             .setTimeFormat(clockFormat)
             .setInputMode(inputMode)
             .setHour(initialHour)
-            .setMinute(initialMinute)
-            .build();
+            .setMinute(initialMinute);
+        if (PersonalAccent.normalize(accentColor) != 0) builder.setTheme(PersonalAccent.pickerStyle(accentColor, true));
+        MaterialTimePicker picker = builder.build();
 
         picker.addOnPositiveButtonClickListener(dialog -> {
             Bundle result = new Bundle();

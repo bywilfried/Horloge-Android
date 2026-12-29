@@ -17,6 +17,7 @@ import androidx.fragment.app.FragmentManager;
 import com.best.deskclock.R;
 import com.best.deskclock.databinding.SpinnerDatePickerBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 /**
@@ -96,7 +97,7 @@ public class SpinnerDatePickerDialogFragment extends DialogFragment {
             day = savedInstanceState.getInt(ARG_DAY, day);
         }
 
-        mBinding = SpinnerDatePickerBinding.inflate(getLayoutInflater());
+        mBinding = SpinnerDatePickerBinding.inflate(PersonalAccent.dialogInflater(SpinnerDatePickerDialogFragment.this));
 
         mBinding.spinnerDatePicker.setMinDate(minDate);
         mBinding.spinnerDatePicker.init(year, month, day, null);
@@ -104,7 +105,7 @@ public class SpinnerDatePickerDialogFragment extends DialogFragment {
         disableNumberPickerWrap(mBinding.spinnerDatePicker);
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(SpinnerDatePickerDialogFragment.this),
             R.style.SpinnerDialogTheme,
             null,
             getString(R.string.date_picker_dialog_title),

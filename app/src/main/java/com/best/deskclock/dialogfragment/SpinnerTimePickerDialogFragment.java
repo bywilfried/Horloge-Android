@@ -23,6 +23,7 @@ import com.best.deskclock.data.DataModel;
 import com.best.deskclock.databinding.AlarmSpinnerTimePickerBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.text.DateFormatSymbols;
@@ -113,9 +114,9 @@ public class SpinnerTimePickerDialogFragment extends DialogFragment {
             }
         }
 
-        mLocale = Utils.getLocaleFromContext(requireContext());
+        mLocale = Utils.getLocaleFromContext(PersonalAccent.dialogContext(SpinnerTimePickerDialogFragment.this));
 
-        mBinding = AlarmSpinnerTimePickerBinding.inflate(getLayoutInflater());
+        mBinding = AlarmSpinnerTimePickerBinding.inflate(PersonalAccent.dialogInflater(SpinnerTimePickerDialogFragment.this));
 
         setupNumberPickers(hourValue, minuteValue, amPmValue);
 
@@ -125,7 +126,7 @@ public class SpinnerTimePickerDialogFragment extends DialogFragment {
         setupEditTextInput(mBinding.amPmPicker, InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_DONE);
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(SpinnerTimePickerDialogFragment.this),
             R.style.SpinnerDialogTheme,
             null,
             getString(R.string.time_picker_dialog_title),

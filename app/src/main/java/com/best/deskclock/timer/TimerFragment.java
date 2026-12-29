@@ -89,6 +89,7 @@ import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.tabs.TabLayout;
 
@@ -1091,7 +1092,7 @@ public final class TimerFragment extends DeskClockFragment implements RunnableFr
         if (label == null || label.isEmpty()) {
             label = Utils.buildDefaultTimerLabel(requireContext(), timer.getLength());
         }
-        CustomDialog.create(requireContext(), null,
+        CustomDialog.create(PersonalAccent.context(requireContext(), timer.accentColor()), null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_delete),
             getString(R.string.drag_delete_timer_title), label, null,
             getString(R.string.delete), (dialog, which) -> {

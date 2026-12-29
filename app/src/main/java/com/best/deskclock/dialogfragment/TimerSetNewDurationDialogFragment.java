@@ -29,6 +29,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.TimerDialogEditNewTimeBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.util.Objects;
@@ -100,7 +101,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        final Context context = requireContext();
+        final Context context = PersonalAccent.dialogContext(TimerSetNewDurationDialogFragment.this);
         SharedPreferences prefs = getDefaultSharedPreferences(context);
         Typeface typeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
@@ -115,7 +116,7 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
             editSeconds = savedInstanceState.getString(ARG_EDIT_SECONDS, editSeconds);
         }
 
-        mBinding = TimerDialogEditNewTimeBinding.inflate(getLayoutInflater());
+        mBinding = TimerDialogEditNewTimeBinding.inflate(PersonalAccent.dialogInflater(TimerSetNewDurationDialogFragment.this));
 
         mBinding.textInputLayoutHours.setTypeface(typeFace);
         mBinding.textInputLayoutMinutes.setTypeface(typeFace);
@@ -245,8 +246,8 @@ public class TimerSetNewDurationDialogFragment extends DialogFragment {
             Timer timer = model.getTimer(requireArguments().getInt(ARG_TIMER_ID));
             if (timer != null) {
                 String label = timer.getLabel();
-                if (Objects.equals(label, Utils.buildDefaultTimerLabel(requireContext(), timer.getLength()))) {
-                    label = Utils.buildDefaultTimerLabel(requireContext(), newLengthMillis);
+                if (Objects.equals(label, Utils.buildDefaultTimerLabel(PersonalAccent.dialogContext(TimerSetNewDurationDialogFragment.this), timer.getLength()))) {
+                    label = Utils.buildDefaultTimerLabel(PersonalAccent.dialogContext(TimerSetNewDurationDialogFragment.this), newLengthMillis);
                 }
                 model.setNewTimerDurationAndLabel(timer, newLengthMillis, label);
             }

@@ -40,6 +40,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.TimerDialogEditTimerButtonBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -143,7 +144,7 @@ public class TimerButtonDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(TimerButtonDialogFragment.this));
         Typeface typeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = getArguments() == null ? Bundle.EMPTY : getArguments();
@@ -159,9 +160,9 @@ public class TimerButtonDialogFragment extends DialogFragment {
             editSeconds = savedInstanceState.getInt(ARG_EDIT_SECONDS, editSeconds);
         }
 
-        mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        mInput = (InputMethodManager) PersonalAccent.dialogContext(TimerButtonDialogFragment.this).getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        mBinding = TimerDialogEditTimerButtonBinding.inflate(getLayoutInflater());
+        mBinding = TimerDialogEditTimerButtonBinding.inflate(PersonalAccent.dialogInflater(TimerButtonDialogFragment.this));
 
         mBinding.dialogInputLayoutMinutes.setTypeface(typeFace);
         mBinding.dialogInputLayoutMinutes.setHelperText(getString(R.string.timer_button_time_minutes_warning_box_text));
@@ -212,7 +213,7 @@ public class TimerButtonDialogFragment extends DialogFragment {
         String inputMinutesText = Objects.requireNonNull(mBinding.editMinutes.getText()).toString();
         String inputSecondsText = Objects.requireNonNull(mBinding.editSeconds.getText()).toString();
 
-        Drawable icon = AppCompatResources.getDrawable(requireContext(), mIsRemoveType ? R.drawable.ic_less_time : R.drawable.ic_more_time);
+        Drawable icon = AppCompatResources.getDrawable(PersonalAccent.dialogContext(TimerButtonDialogFragment.this), mIsRemoveType ? R.drawable.ic_less_time : R.drawable.ic_more_time);
 
         int titleResId;
         if (mPrefKey != null) {
@@ -226,7 +227,7 @@ public class TimerButtonDialogFragment extends DialogFragment {
         }
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(TimerButtonDialogFragment.this),
             null,
             icon,
             getString(titleResId),
@@ -363,7 +364,7 @@ public class TimerButtonDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                requireContext(), R.drawable.ic_error), null, null, null);
+                PersonalAccent.dialogContext(TimerButtonDialogFragment.this), R.drawable.ic_error), null, null, null);
             if (mPrefKey != null) {
                 titleText.setCompoundDrawablePadding((int) dpToPx(18, getResources().getDisplayMetrics()));
             }
@@ -376,7 +377,7 @@ public class TimerButtonDialogFragment extends DialogFragment {
             || (!minutesText.isEmpty() && Integer.parseInt(minutesText) > 60);
         boolean secondsInvalid = (!secondsText.isEmpty() && Integer.parseInt(secondsText) < 0)
             || (!secondsText.isEmpty() && Integer.parseInt(secondsText) > 59);
-        int invalidColor = ContextCompat.getColor(requireContext(), R.color.md_theme_error);
+        int invalidColor = ContextCompat.getColor(PersonalAccent.dialogContext(TimerButtonDialogFragment.this), R.color.md_theme_error);
 
         mBinding.dialogInputLayoutMinutes.setBoxStrokeColor(invalidColor);
         mBinding.dialogInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(invalidColor));
@@ -409,13 +410,13 @@ public class TimerButtonDialogFragment extends DialogFragment {
                 );
             } else {
                 titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                    requireContext(), mIsRemoveType ? R.drawable.ic_less_time : R.drawable.ic_more_time), null, null, null);
+                    PersonalAccent.dialogContext(TimerButtonDialogFragment.this), mIsRemoveType ? R.drawable.ic_less_time : R.drawable.ic_more_time), null, null, null);
                 titleText.setText(getString(mIsRemoveType ? R.string.remove_time_button_title : R.string.add_time_button_title));
             }
 
         }
 
-        int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        int validColor = MaterialColors.getColor(PersonalAccent.dialogContext(TimerButtonDialogFragment.this), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
 
         mBinding.dialogInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.dialogInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));

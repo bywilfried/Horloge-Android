@@ -70,6 +70,7 @@ import com.best.deskclock.utils.InsetsUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -268,6 +269,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     @NonNull
     public static Intent createAlarmRingtonePickerIntent(@NonNull Context context, @NonNull Alarm alarm) {
         return new Intent(context, RingtonePickerActivity.class)
+            .putExtra(PersonalAccent.EXTRA_COLOR, alarm.accentColor)
             .putExtra(EXTRA_TITLE, R.string.alarm_sound)
             .putExtra(EXTRA_RINGTONE_URI, alarm.alert)
             .putExtra(EXTRA_REMEMBERED_SPOTIFY_URI, alarm.getRememberedSpotifyConfig())
@@ -319,6 +321,11 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     @Override
     protected String getActivityTitle() {
         return getString(R.string.alarm_sound);
+    }
+
+    @Override
+    protected int resolvePersonalAccentColor() {
+        return getIntent().getIntExtra(PersonalAccent.EXTRA_COLOR, 0);
     }
 
     @Override
@@ -568,6 +575,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     private void openAudioSettings(boolean spotify) {
         stopPlayingRingtone(getSelectedRingtoneHolder(), false);
         editAudioSource.launch(new Intent(this, AudioSourceSettingsActivity.class)
+            .putExtra(PersonalAccent.EXTRA_COLOR, getPersonalAccentColor())
             .putExtra(AudioSourceSettingsActivity.EXTRA_SPOTIFY, spotify)
             .putExtra(AudioSourceSettingsActivity.EXTRA_TARGET, spotify ? mSpotifyTarget : mStreamUrl)
             .putExtra(AudioSourceSettingsActivity.EXTRA_SHUFFLE, mSpotifyShuffle)

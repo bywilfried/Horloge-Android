@@ -31,6 +31,7 @@ import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.LogUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 import java.util.Calendar;
@@ -204,14 +205,14 @@ public final class AlarmTimeClickHandler {
         Events.sendAlarmEvent(R.string.action_set_delay, R.string.label_deskclock);
 
         final AlarmDelayPickerDialogFragment fragment = AlarmDelayPickerDialogFragment.newInstance(0, 0);
-        AlarmDelayPickerDialogFragment.show(mAlarmFragment.getParentFragmentManager(), fragment);
+        AlarmDelayPickerDialogFragment.show(mAlarmFragment.getParentFragmentManager(), PersonalAccent.withColor(fragment, mSelectedAlarm == null ? 0 : mSelectedAlarm.accentColor));
     }
 
     public void showSpinnerTimePickerDialog(int hours, int minutes) {
         Events.sendAlarmEvent(R.string.action_set_time, R.string.label_deskclock);
 
         final SpinnerTimePickerDialogFragment fragment = SpinnerTimePickerDialogFragment.newInstance(hours, minutes);
-        SpinnerTimePickerDialogFragment.show(mAlarmFragment.getParentFragmentManager(), fragment);
+        SpinnerTimePickerDialogFragment.show(mAlarmFragment.getParentFragmentManager(), PersonalAccent.withColor(fragment, mSelectedAlarm == null ? 0 : mSelectedAlarm.accentColor));
     }
 
     public void showMaterialTimePicker(int hours, int minutes) {
@@ -232,7 +233,8 @@ public final class AlarmTimeClickHandler {
             minutes,
             mConfig.timePickerStyle(),
             mConfig.fonts().alarmClockFont(),
-            mConfig.fonts().general()
+            mConfig.fonts().general(),
+            mSelectedAlarm == null ? 0 : mSelectedAlarm.accentColor
         );
     }
 

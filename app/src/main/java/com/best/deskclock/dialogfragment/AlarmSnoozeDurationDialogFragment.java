@@ -37,6 +37,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmSnoozeDurationDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -170,7 +171,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this));
         mTypeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -188,9 +189,9 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
             isNone = savedInstanceState.getBoolean(ARG_SNOOZE_DURATION_NONE, isNone);
         }
 
-        mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        mInput = (InputMethodManager) PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this).getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        mBinding = AlarmSnoozeDurationDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmSnoozeDurationDialogBinding.inflate(PersonalAccent.dialogInflater(AlarmSnoozeDurationDialogFragment.this));
 
         mBinding.snoozeDurationNoneCheckbox.setTypeface(mTypeFace);
         mBinding.snoozeDurationNoneCheckbox.setChecked(isNone);
@@ -252,9 +253,9 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this),
             null,
-            mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_snooze),
+            mPrefKey != null ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this), R.drawable.ic_snooze),
             getString(R.string.snooze_duration_title),
             null,
             mBinding.getRoot(),
@@ -492,7 +493,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                requireContext(), R.drawable.ic_error), null, null, null);
+                PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this), R.drawable.ic_error), null, null, null);
             if (mPrefKey != null) {
                 titleText.setCompoundDrawablePadding((int) dpToPx(18, getResources().getDisplayMetrics()));
             }
@@ -507,7 +508,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         boolean hoursInvalid = !hoursText.isEmpty() && (Integer.parseInt(hoursText) < 0 || Integer.parseInt(hoursText) > 23);
         boolean minutesInvalid = !minutesText.isEmpty() && (Integer.parseInt(minutesText) < 0 || Integer.parseInt(minutesText) > 59);
 
-        int invalidColor = ContextCompat.getColor(requireContext(), R.color.md_theme_error);
+        int invalidColor = ContextCompat.getColor(PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this), R.color.md_theme_error);
 
         mBinding.textInputLayoutDays.setBoxStrokeColor(invalidColor);
         mBinding.textInputLayoutDays.setHintTextColor(ColorStateList.valueOf(invalidColor));
@@ -540,13 +541,13 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
                 titleText.setCompoundDrawables(null, null, null, null);
             } else {
                 titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                    requireContext(), R.drawable.ic_snooze), null, null, null);
+                    PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this), R.drawable.ic_snooze), null, null, null);
             }
 
             titleText.setText(getString(R.string.snooze_duration_title));
         }
 
-        int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        int validColor = MaterialColors.getColor(PersonalAccent.dialogContext(AlarmSnoozeDurationDialogFragment.this), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
 
         mBinding.textInputLayoutDays.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutDays.setHintTextColor(ColorStateList.valueOf(validColor));

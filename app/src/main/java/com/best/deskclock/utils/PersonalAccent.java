@@ -4,6 +4,8 @@
 package com.best.deskclock.utils;
 
 import android.content.Context;
+import android.os.Bundle;
+import androidx.fragment.app.Fragment;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -32,6 +34,43 @@ import java.util.function.IntConsumer;
 public final class PersonalAccent {
     private PersonalAccent() {}
 
+    public static final String EXTRA_COLOR = "personal_accent_color";
+
+    public static <F extends Fragment> F withColor(F fragment, int color) {
+        Bundle args = fragment.getArguments() == null ? new Bundle() : new Bundle(fragment.getArguments());
+        args.putInt(EXTRA_COLOR, normalize(color));
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public static Context dialogContext(Fragment fragment) {
+        Bundle args = fragment.getArguments();
+        return context(fragment.requireContext(), args == null ? 0 : args.getInt(EXTRA_COLOR));
+    }
+
+    public static LayoutInflater dialogInflater(Fragment fragment) {
+        Bundle args = fragment.getArguments();
+        return args == null || normalize(args.getInt(EXTRA_COLOR)) == 0 ? fragment.getLayoutInflater()
+            : fragment.getLayoutInflater().cloneInContext(dialogContext(fragment));
+    }
+
+    public static int pickerStyle(int color, boolean time) {
+        return switch (normalize(color)) {
+            case 1 -> time ? R.style.PersonalTimeBlueGray : R.style.PersonalCalendarBlueGray;
+            case 2 -> time ? R.style.PersonalTimeBrown : R.style.PersonalCalendarBrown;
+            case 3 -> time ? R.style.PersonalTimeGreen : R.style.PersonalCalendarGreen;
+            case 4 -> time ? R.style.PersonalTimeIndigo : R.style.PersonalCalendarIndigo;
+            case 5 -> time ? R.style.PersonalTimeOrange : R.style.PersonalCalendarOrange;
+            case 6 -> time ? R.style.PersonalTimePink : R.style.PersonalCalendarPink;
+            case 7 -> time ? R.style.PersonalTimeRed : R.style.PersonalCalendarRed;
+            case 8 -> time ? R.style.PersonalTimeBlack : R.style.PersonalCalendarBlack;
+            case 9 -> time ? R.style.PersonalTimePurple : R.style.PersonalCalendarPurple;
+            case 10 -> time ? R.style.PersonalTimeYellow : R.style.PersonalCalendarYellow;
+            case 11 -> time ? R.style.PersonalTimeBlue : R.style.PersonalCalendarBlue;
+            default -> time ? R.style.AppMaterialTimePickerTheme : R.style.AppMaterialCalendarTheme;
+        };
+    }
+
     public static int normalize(int color) {
         return color >= 1 && color <= 11 ? color : 0;
     }
@@ -51,6 +90,16 @@ public final class PersonalAccent {
 
     public static LayoutInflater inflater(LayoutInflater base, int color) {
         return normalize(color) == 0 ? base : base.cloneInContext(context(base.getContext(), color));
+    }
+
+    public static void tintSheet(android.app.Dialog dialog, Context context, int color) {
+        if (dialog == null) return;
+        View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet != null) {
+            int background = MaterialColors.getColor(context(context, color),
+                com.google.android.material.R.attr.colorSurfaceContainerLowest, Color.BLACK);
+            androidx.core.view.ViewCompat.setBackgroundTintList(sheet, ColorStateList.valueOf(background));
+        }
     }
 
     public static int primary(Context context) {
@@ -105,7 +154,7 @@ public final class PersonalAccent {
             sorted[i] = labels[order[i]];
             if (order[i] == normalize(current)) selected = i;
         }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(base, android.R.layout.select_dialog_singlechoice, sorted) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context(base, current), android.R.layout.select_dialog_singlechoice, sorted) {
             @NonNull
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -115,7 +164,7 @@ public final class PersonalAccent {
                 return view;
             }
         };
-        new MaterialAlertDialogBuilder(base)
+        new MaterialAlertDialogBuilder(context(base, current))
             .setTitle(R.string.title_accent_color)
             .setSingleChoiceItems(adapter, selected, (dialog, which) -> {
                 onSelected.accept(order[which]);

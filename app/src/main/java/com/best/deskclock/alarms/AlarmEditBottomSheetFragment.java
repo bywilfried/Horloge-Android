@@ -438,6 +438,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         refreshPersonalAccent();
 
         dialog.setContentView(mBinding.getRoot());
+        PersonalAccent.tintSheet(dialog, requireContext(), mAlarm.accentColor);
 
         BottomSheetBehavior<?> behavior = dialog.getBehavior();
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -644,7 +645,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
             if (mMaterialTimePickerStyle.equals(SPINNER_TIME_PICKER_STYLE)) {
                 final SpinnerTimePickerDialogFragment fragment = SpinnerTimePickerDialogFragment.newInstance(mAlarm.hour, mAlarm.minutes);
-                SpinnerTimePickerDialogFragment.show(getChildFragmentManager(), fragment);
+                SpinnerTimePickerDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
             } else {
                 MaterialTimePickerDialogFragment.show(
                     requireContext(),
@@ -654,7 +655,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.minutes,
                     mMaterialTimePickerStyle,
                     mAlarmFont,
-                    mGeneralTypeface
+                    mGeneralTypeface,
+                    mAlarm.accentColor
                 );
             }
         });
@@ -663,7 +665,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_delay, R.string.label_deskclock);
 
             final AlarmDelayPickerDialogFragment fragment = AlarmDelayPickerDialogFragment.newInstance(0, 0);
-            AlarmDelayPickerDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmDelayPickerDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
 
             return true;
         });
@@ -892,7 +894,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_timezone, R.string.label_deskclock);
 
             final TimeZoneDialogFragment fragment = TimeZoneDialogFragment.newInstance(mAlarm.timeZone);
-            TimeZoneDialogFragment.show(getChildFragmentManager(), fragment);
+            TimeZoneDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.timezoneLayout.setVisibility(VISIBLE);
@@ -919,7 +921,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_label, R.string.label_deskclock);
 
             final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mAlarm.label, mAlarm.syncByLabel);
-            LabelDialogFragment.show(getChildFragmentManager(), fragment);
+            LabelDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
     }
 
@@ -937,6 +939,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.itemAccentColor.setOnClickListener(v -> PersonalAccent.choose(requireContext(), mAlarm.accentColor, color -> {
             mAlarm.accentColor = color;
             refreshPersonalAccent();
+            PersonalAccent.tintSheet(getDialog(), requireContext(), mAlarm.accentColor);
             bindDaysOfWeekButtons();
             updateAllGroupBackgrounds();
         }));
@@ -974,7 +977,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
                     final CategorySelectionDialogFragment fragment =
                         CategorySelectionDialogFragment.newInstance(mAlarm.categoryIds, false);
-                    CategorySelectionDialogFragment.show(getChildFragmentManager(), fragment);
+                    CategorySelectionDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
                 });
 
                 mBinding.alarmCategoryLayout.setVisibility(VISIBLE);
@@ -1053,7 +1056,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_vibration_pattern, R.string.label_deskclock);
 
             final VibrationPatternDialogFragment fragment = VibrationPatternDialogFragment.newInstance(mAlarm.vibrationPattern);
-            VibrationPatternDialogFragment.show(getChildFragmentManager(), fragment);
+            VibrationPatternDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.vibrationPatternLayout.setVisibility(VISIBLE);
@@ -1195,7 +1198,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 final AutoSilenceDurationDialogFragment fragment =
                     AutoSilenceDurationDialogFragment.newInstance(mAlarm.autoSilenceDuration);
 
-                AutoSilenceDurationDialogFragment.show(getChildFragmentManager(), fragment);
+                AutoSilenceDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
             });
         }
 
@@ -1219,7 +1222,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_snooze_duration, R.string.label_deskclock);
 
             final AlarmSnoozeDurationDialogFragment fragment = AlarmSnoozeDurationDialogFragment.newInstance(mAlarm.snoozeDuration);
-            AlarmSnoozeDurationDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmSnoozeDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.snoozeDurationLayout.setVisibility(VISIBLE);
@@ -1271,7 +1274,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             final AlarmMissedRepeatLimitDialogFragment fragment =
                 AlarmMissedRepeatLimitDialogFragment.newInstance(mAlarm.missedAlarmRepeatLimit);
 
-            AlarmMissedRepeatLimitDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmMissedRepeatLimitDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.missedAlarmRepeatLimitLayout.setVisibility(VISIBLE);
@@ -1297,7 +1300,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
             final AlarmMathHardnessLevelDialogFragment fragment =
                 AlarmMathHardnessLevelDialogFragment.newInstance(mAlarm.mathHardnessLevel);
-            AlarmMathHardnessLevelDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmMathHardnessLevelDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.mathHardnessLevelLayout.setVisibility(VISIBLE);
@@ -1320,7 +1323,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             final VolumeCrescendoDurationDialogFragment fragment =
                 VolumeCrescendoDurationDialogFragment.newInstance(mAlarm.crescendoDuration);
 
-            VolumeCrescendoDurationDialogFragment.show(getChildFragmentManager(), fragment);
+            VolumeCrescendoDurationDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.crescendoDurationLayout.setVisibility(VISIBLE);
@@ -1353,7 +1356,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_alarm_volume, R.string.label_deskclock);
 
             final AlarmVolumeDialogFragment fragment = AlarmVolumeDialogFragment.newInstance(mAlarm.alarmVolume, mAlarm.alert);
-            AlarmVolumeDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmVolumeDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.alarmVolumeLayout.setVisibility(VISIBLE);
@@ -1378,7 +1381,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_alarm_task, R.string.label_deskclock);
 
             final AlarmTaskDialogFragment fragment = AlarmTaskDialogFragment.newInstance(mAlarm.taskName, mAlarm.taskUrl);
-            AlarmTaskDialogFragment.show(getChildFragmentManager(), fragment);
+            AlarmTaskDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.taskLayout.setVisibility(VISIBLE);
@@ -1468,7 +1471,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Events.sendAlarmEvent(R.string.action_set_blur_intensity, R.string.label_deskclock);
 
             final BlurIntensityDialogFragment fragment = BlurIntensityDialogFragment.newInstance(mAlarm.blurIntensity);
-            BlurIntensityDialogFragment.show(getChildFragmentManager(), fragment);
+            BlurIntensityDialogFragment.show(getChildFragmentManager(), PersonalAccent.withColor(fragment, mAlarm.accentColor));
         });
 
         mBinding.alarmBlurIntensityLayout.setVisibility(VISIBLE);
@@ -2108,7 +2111,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mShowPauseAlarmNoteDialog = true;
 
         mActiveDialog = CustomDialog.create(
-            requireContext(),
+            PersonalAccent.context(requireContext(), mAlarm.accentColor),
             null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
             getString(R.string.info),
@@ -2134,7 +2137,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mShowDeleteAlarmAfterUseNoteDialog = true;
 
         mActiveDialog = CustomDialog.create(
-            requireContext(),
+            PersonalAccent.context(requireContext(), mAlarm.accentColor),
             null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
             getString(R.string.info),
@@ -2161,7 +2164,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mAutoSilenceDuration = silenceAfterDuration;
 
         mActiveDialog = CustomDialog.create(
-            requireContext(),
+            PersonalAccent.context(requireContext(), mAlarm.accentColor),
             null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
             getString(R.string.info),
@@ -2190,7 +2193,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mShowSnoozeNoteDialog = true;
 
         mActiveDialog = CustomDialog.create(
-            requireContext(),
+            PersonalAccent.context(requireContext(), mAlarm.accentColor),
             null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error_outlined),
             getString(R.string.info),

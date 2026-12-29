@@ -41,6 +41,7 @@ import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.AlarmAutoSilenceDurationDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.color.MaterialColors;
 
@@ -206,7 +207,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this));
         mTypeFace = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         final Bundle args = requireArguments();
@@ -225,9 +226,9 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             isNever = savedInstanceState.getBoolean(ARG_NEVER, isNever);
         }
 
-        mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        mInput = (InputMethodManager) PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this).getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        mBinding = AlarmAutoSilenceDurationDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmAutoSilenceDurationDialogBinding.inflate(PersonalAccent.dialogInflater(AutoSilenceDurationDialogFragment.this));
 
         mBinding.endOfRingtoneCheckbox.setTypeface(mTypeFace);
         mBinding.autoSilenceNeverCheckbox.setTypeface(mTypeFace);
@@ -300,9 +301,9 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this),
             null,
-            mPrefKey != null ? null : AppCompatResources.getDrawable(requireContext(), R.drawable.ic_ringtone_off),
+            mPrefKey != null ? null : AppCompatResources.getDrawable(PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this), R.drawable.ic_ringtone_off),
             getString(R.string.auto_silence_title),
             null,
             mBinding.getRoot(),
@@ -523,7 +524,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
         TextView titleText = alertDialog.findViewById(R.id.dialog_title);
         if (titleText != null) {
             titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                requireContext(), R.drawable.ic_error), null, null, null);
+                PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this), R.drawable.ic_error), null, null, null);
             if (mPrefKey != null) {
                 titleText.setCompoundDrawablePadding((int) dpToPx(18, getResources().getDisplayMetrics()));
             }
@@ -536,7 +537,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             || (!minutesText.isEmpty() && Integer.parseInt(minutesText) > 60);
         boolean secondsInvalid = (!secondsText.isEmpty() && Integer.parseInt(secondsText) < 0)
             || (!secondsText.isEmpty() && Integer.parseInt(secondsText) > 59);
-        int invalidColor = ContextCompat.getColor(requireContext(), R.color.md_theme_error);
+        int invalidColor = ContextCompat.getColor(PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this), R.color.md_theme_error);
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(invalidColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(invalidColor));
@@ -565,13 +566,13 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
                 titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
             } else {
                 titleText.setCompoundDrawablesRelativeWithIntrinsicBounds(AppCompatResources.getDrawable(
-                    requireContext(), R.drawable.ic_ringtone_off), null, null, null);
+                    PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this), R.drawable.ic_ringtone_off), null, null, null);
             }
 
             titleText.setText(getString(R.string.auto_silence_title));
         }
 
-        int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        int validColor = MaterialColors.getColor(PersonalAccent.dialogContext(AutoSilenceDurationDialogFragment.this), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));

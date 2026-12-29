@@ -23,6 +23,7 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.AlarmMissedRepeatLimitDialogBinding;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 
 /**
@@ -78,7 +79,7 @@ public class AlarmMissedRepeatLimitDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        SharedPreferences prefs = getDefaultSharedPreferences(PersonalAccent.dialogContext(AlarmMissedRepeatLimitDialogFragment.this));
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         int selectedCount = requireArguments().getInt(ARG_SELECTED_COUNT, 0);
@@ -86,7 +87,7 @@ public class AlarmMissedRepeatLimitDialogFragment extends DialogFragment {
             selectedCount = savedInstanceState.getInt(ARG_SELECTED_COUNT, selectedCount);
         }
 
-        mBinding = AlarmMissedRepeatLimitDialogBinding.inflate(getLayoutInflater());
+        mBinding = AlarmMissedRepeatLimitDialogBinding.inflate(PersonalAccent.dialogInflater(AlarmMissedRepeatLimitDialogFragment.this));
 
         for (int i = 0; i < mBinding.repeatLimitRadioGroup.getChildCount(); i++) {
             View child = mBinding.repeatLimitRadioGroup.getChildAt(i);
@@ -103,9 +104,9 @@ public class AlarmMissedRepeatLimitDialogFragment extends DialogFragment {
         });
 
         return CustomDialog.create(
-            requireContext(),
+            PersonalAccent.dialogContext(AlarmMissedRepeatLimitDialogFragment.this),
             null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_repeat),
+            AppCompatResources.getDrawable(PersonalAccent.dialogContext(AlarmMissedRepeatLimitDialogFragment.this), R.drawable.ic_repeat),
             getString(R.string.missed_alarm_repeat_limit_title),
             null,
             mBinding.getRoot(),

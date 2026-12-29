@@ -109,6 +109,7 @@ import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
@@ -1000,7 +1001,7 @@ public final class AlarmFragment extends DeskClockFragment
         time.set(Calendar.MINUTE, holder.item.minutes);
         String description = DateFormat.getTimeFormat(requireContext()).format(time.getTime())
             + " – " + holder.item.getLabelOrDefault(requireContext());
-        CustomDialog.create(requireContext(), null,
+        CustomDialog.create(PersonalAccent.context(requireContext(), holder.item.accentColor), null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_delete),
             getString(R.string.drag_delete_alarm_title), description, null,
             getString(R.string.delete), (dialog, which) -> {

@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
 
 import com.best.deskclock.R;
+import com.best.deskclock.utils.PersonalAccent;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.TimerStringFormatter;
@@ -105,7 +106,7 @@ public record TimerClickHandler(@NonNull TimerFragment mTimerFragment, @NonNull 
     public void displayDurationDialog(@NonNull Timer timer) {
         Events.sendTimerEvent(R.string.action_set_new_timer_duration, R.string.label_deskclock);
         TimerSetNewDurationDialogFragment.show(mTimerFragment.getParentFragmentManager(),
-            TimerSetNewDurationDialogFragment.newInstanceForCard(timer.getId(), timer.getLength()));
+            PersonalAccent.withColor(TimerSetNewDurationDialogFragment.newInstanceForCard(timer.getId(), timer.getLength()), timer.accentColor()));
     }
 
     public void displayBottomSheetDialog(@NonNull Timer timer) {
