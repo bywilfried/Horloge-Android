@@ -20,6 +20,7 @@ import android.graphics.Color;
 import android.os.PowerManager;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.DataModel;
@@ -35,7 +36,8 @@ import java.util.Set;
 /**
  * BroadcastReceiver triggered when the application package is replaced
  * (typically after an update). This receiver is responsible for restoring
- * scheduled alarms and timer deadlines, and rebuilding timer/stopwatch notifications.
+ * scheduled alarms and timer deadlines, rebuilding timer/stopwatch notifications,
+ * and restarting the optional foreground service.
  * <p>
  * Since updating the app invalidates existing PendingIntents, this ensures
  * that all alarms continue to function normally after the update.
@@ -56,6 +58,20 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
 
         final Context appContext = context.getApplicationContext();
         final SharedPreferences prefs = getDefaultSharedPreferences(appContext);
+
+        // Package replacement stops the old process and its foreground notification.
+        // Restart immediately while this system broadcast permits background FGS starts.
+        // Do not enable the service for users who chose to keep it disabled.
+        if (SettingsDAO.isForegroundServiceEnabled(prefs)) {
+            try {
+                ContextCompat.startForegroundService(appContext, new Intent(appContext, KeepAliveService.class));
+            } catch (RuntimeException e) {
+                // A platform/OEM restriction must not prevent alarms and timers from being restored.
+                // DeskClock also retries when the user next opens the app.
+                LogUtils.e("Failed to restart KeepAliveService after package replacement", e);
+            }
+        }
+
         final PendingResult result = goAsync();
         final PowerManager.WakeLock wl = AlarmAlertWakeLock.createPartialWakeLock(appContext);
         wl.acquire(60_000L);
