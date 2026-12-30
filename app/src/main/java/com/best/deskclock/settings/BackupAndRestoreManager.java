@@ -762,6 +762,10 @@ public class BackupAndRestoreManager {
     private static Uri restoreSound(Context context, Uri original, Map<String, Uri> restoredRingtones,
                                     Uri fallback, boolean allowSilent, RestoreReport report, String description) {
         if (original == null) { report.missingSound(description, ""); return fallback; }
+        Uri defaultTimerSound = RingtoneUtils.getResourceUri(context, R.raw.timer_expire);
+        if (defaultTimerSound.equals(fallback)) {
+            original = RingtoneUtils.normalizeTimerRingtoneUri(original, defaultTimerSound);
+        }
         if (StreamSound.isStream(original)) {
             String target = StreamSound.target(original);
             if (target == null) { report.missingSound(description, "Internet"); return fallback; }

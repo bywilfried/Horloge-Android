@@ -384,6 +384,10 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         mDefaultRingtoneUri = IntentCompat.getParcelableExtra(intent, EXTRA_DEFAULT_RINGTONE_URI, Uri.class);
         final int defaultRingtoneTitleId = intent.getIntExtra(EXTRA_DEFAULT_RINGTONE_NAME, 0);
         mDefaultRingtoneTitle = getString(defaultRingtoneTitleId);
+        if (defaultRingtoneTitleId == R.string.default_timer_ringtone_title) {
+            mDefaultRingtoneTitle = getString(R.string.label_default) + " : " + mDefaultRingtoneTitle;
+            mSelectedRingtoneUri = RingtoneUtils.normalizeTimerRingtoneUri(mSelectedRingtoneUri, mDefaultRingtoneUri);
+        }
 
         mTitleResourceId = intent.getIntExtra(EXTRA_TITLE, 0);
         setTitle(getString(mTitleResourceId));

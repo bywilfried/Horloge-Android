@@ -32,6 +32,7 @@ import com.best.deskclock.data.DataModel.HeadphonesButtonBehavior;
 import com.best.deskclock.data.DataModel.PowerButtonBehavior;
 import com.best.deskclock.data.DataModel.VolumeButtonBehavior;
 import com.best.deskclock.utils.CategoryUtils;
+import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 
@@ -779,7 +780,13 @@ public final class SettingsDAO {
      */
     public static Uri getTimerRingtoneUri(@NonNull SharedPreferences prefs, Uri defaultUri) {
         final String uriString = prefs.getString(KEY_TIMER_RINGTONE, null);
-        return uriString == null ? defaultUri : Uri.parse(uriString);
+        if (uriString == null) return defaultUri;
+        Uri stored = Uri.parse(uriString);
+        Uri normalized = RingtoneUtils.normalizeTimerRingtoneUri(stored, defaultUri);
+        if (!stored.equals(normalized)) {
+            prefs.edit().putString(KEY_TIMER_RINGTONE, normalized.toString()).apply();
+        }
+        return normalized;
     }
 
     /**

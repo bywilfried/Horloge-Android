@@ -127,8 +127,35 @@ public class RingtoneUtils {
         return new Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(context.getPackageName())
-            .path(String.valueOf(resourceId))
+            .appendPath(context.getResources().getResourceTypeName(resourceId))
+            .appendPath(context.getResources().getResourceEntryName(resourceId))
             .build();
+    }
+
+    /**
+     * The only bundled sound selectable for timers is timer_expire. Old versions stored its
+     * generated integer resource ID, which is not guaranteed to survive an APK update.
+     * Normalize only our own legacy resource URIs (including DEV/release backups).
+     */
+    @Nullable
+    public static Uri normalizeTimerRingtoneUri(@Nullable Uri uri, @Nullable Uri defaultUri) {
+        if (uri == null || defaultUri == null || !ContentResolver.SCHEME_ANDROID_RESOURCE.equals(uri.getScheme())) {
+            return uri;
+        }
+        String authority = uri.getAuthority();
+        if (!Objects.equals(authority, defaultUri.getAuthority())
+            && !"com.bywilfried.clock".equals(authority)
+            && !"com.bywilfried.clock.dev".equals(authority)
+            && !"com.bywilfried.clock.nightly".equals(authority)
+            && !"com.best.deskclock".equals(authority)) {
+            return uri;
+        }
+        List<String> path = uri.getPathSegments();
+        if ((path.size() == 1 && path.get(0).matches("[0-9]+"))
+            || (path.size() == 2 && "raw".equals(path.get(0)) && "timer_expire".equals(path.get(1)))) {
+            return defaultUri;
+        }
+        return uri;
     }
 
     /**

@@ -290,6 +290,11 @@ public final class RingtoneModel {
         final String languageCode = SettingsDAO.getLanguageCode(mPrefs);
         final Context localizedContext = Utils.getLocalizedContext(mContext, languageCode);
 
+        // Bundled timer sound has a localized title, never a resource filename or number.
+        if (RingtoneUtils.getResourceUri(mContext, R.raw.timer_expire).equals(uri)) {
+            return localizedContext.getString(R.string.default_timer_ringtone_title);
+        }
+
         // Special case: no ringtone has a title of "random" or "random_custom.
         if (RANDOM_RINGTONE.equals(uri) || RANDOM_CUSTOM_RINGTONE.equals(uri)) {
             return localizedContext.getString(R.string.random_ringtone_title);

@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 
 import com.best.deskclock.data.Timer.State;
 import com.best.deskclock.utils.CategoryUtils;
+import com.best.deskclock.utils.RingtoneUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,7 +77,11 @@ final class TimerDAO {
                     uriString = ringtoneFallback.toString();
                 }
 
-                final Uri ringtone = Uri.parse(uriString);
+                final Uri storedRingtone = Uri.parse(uriString);
+                final Uri ringtone = RingtoneUtils.normalizeTimerRingtoneUri(storedRingtone, defaultUri);
+                if (!storedRingtone.equals(ringtone)) {
+                    prefs.edit().putString(TIMER_RINGTONE + id, ringtone.toString()).apply();
+                }
 
                 final int autoSilenceDuration = prefs.getInt(AUTO_SILENCE + id, autoSilenceDurationFallback);
                 final int volumeCrescendoDuration = prefs.getInt(VOLUME_CRESCENDO + id, volumeCrescendoDurationFallback);
