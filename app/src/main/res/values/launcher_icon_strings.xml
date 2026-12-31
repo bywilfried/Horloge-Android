@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">%1$s icon</string>
     <string name="launcher_section_disabled">Disabled</string>
     <string name="launcher_section_follow_main">Match app icon</string>
+    <string name="launcher_dynamic_icon_title">Dynamic clock icon</string>
+    <string name="launcher_dynamic_icon_summary">Show the current time on the app icon in compatible launchers.</string>
 </resources>

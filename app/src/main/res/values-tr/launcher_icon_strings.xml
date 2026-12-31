@@ -6,4 +6,6 @@
     <string name="launcher_icon_gray">Gri</string>
     <string name="launcher_icon_white">Beyaz</string>
     <string name="launcher_icon_change_error">Uygulama simgesi değiştirilemedi.</string>
+    <string name="launcher_dynamic_icon_title">Dinamik saat simgesi</string>
+    <string name="launcher_dynamic_icon_summary">Uyumlu başlatıcılarda uygulama simgesinde geçerli saati göster.</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Icône : %1$s</string>
     <string name="launcher_section_disabled">Désactivée</string>
     <string name="launcher_section_follow_main">Couleur de l’icône principale</string>
+    <string name="launcher_dynamic_icon_title">Icône d’horloge dynamique</string>
+    <string name="launcher_dynamic_icon_summary">Afficher l’heure réelle sur l’icône de l’application avec les lanceurs compatibles.</string>
 </resources>

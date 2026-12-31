@@ -3,6 +3,7 @@
 package com.best.deskclock.settings;
 
 import static com.best.deskclock.settings.PreferencesKeys.KEY_LAUNCHER_ICON;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_DYNAMIC_LAUNCHER_ICON;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -15,6 +16,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
 import com.best.deskclock.R;
+import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.utils.LogUtils;
 
 import java.util.ArrayList;
@@ -50,9 +52,9 @@ public final class LauncherIconManager {
             this.label = label;
         }
 
-        ComponentName component(Context context) {
+        ComponentName component(Context context, boolean dynamic) {
             // Alias classes use the manifest namespace, not the build's applicationId suffix.
-            return new ComponentName(context.getPackageName(), componentClass);
+            return new ComponentName(context.getPackageName(), dynamic ? componentClass : componentClass + "Static");
         }
     }
 
@@ -67,48 +69,65 @@ public final class LauncherIconManager {
         return Choice.DEFAULT;
     }
 
-    private static boolean isEnabled(Context context, Choice choice) {
-        int state = context.getPackageManager().getComponentEnabledSetting(choice.component(context));
+    public static boolean isDynamicEnabled(@NonNull SharedPreferences prefs) {
+        return !Boolean.FALSE.equals(prefs.getAll().get(KEY_DYNAMIC_LAUNCHER_ICON));
+    }
+
+    private static boolean isEnabled(Context context, Choice choice, boolean dynamic) {
+        int state = context.getPackageManager().getComponentEnabledSetting(choice.component(context, dynamic));
         return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            || (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && choice == Choice.DEFAULT);
+            || (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && choice == Choice.DEFAULT && dynamic);
     }
 
     @NonNull
     public static ComponentName getActiveComponent(@NonNull Context context) {
         for (Choice choice : Choice.values()) {
-            if (isEnabled(context, choice)) return choice.component(context);
+            if (isEnabled(context, choice, true)) return choice.component(context, true);
+            if (isEnabled(context, choice, false)) return choice.component(context, false);
         }
-        return Choice.DEFAULT.component(context);
+        return Choice.DEFAULT.component(context, true);
+    }
+
+    public static boolean apply(@NonNull Context context, @NonNull Choice selected) {
+        return apply(context, selected, isDynamicEnabled(DeskClockApplication.getDefaultSharedPreferences(context)));
     }
 
     /**
-     * Make exactly one launcher alias visible. On older Android versions enable the new alias
-     * before disabling any old one, so there is always a launchable icon.
+     * Keep exactly one main launcher alias visible. Existing alias identities are retained
+     * for the default (dynamic) mode; alternate aliases omit clock metadata.
      */
-    public static boolean apply(@NonNull Context context, @NonNull Choice selected) {
+    public static boolean apply(@NonNull Context context, @NonNull Choice selected, boolean dynamic) {
         PackageManager manager = context.getPackageManager();
         try {
+            ComponentName target = selected.component(context, dynamic);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 List<PackageManager.ComponentEnabledSetting> changes = new ArrayList<>();
                 for (Choice choice : Choice.values()) {
-                    boolean enabled = choice == selected;
-                    if (isEnabled(context, choice) != enabled) {
-                        changes.add(new PackageManager.ComponentEnabledSetting(choice.component(context),
-                            enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                            PackageManager.DONT_KILL_APP));
+                    for (boolean mode : new boolean[]{true, false}) {
+                        ComponentName component = choice.component(context, mode);
+                        boolean enabled = component.equals(target);
+                        if (isEnabled(context, choice, mode) != enabled) {
+                            changes.add(new PackageManager.ComponentEnabledSetting(component,
+                                enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                    : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                PackageManager.DONT_KILL_APP));
+                        }
                     }
                 }
                 if (!changes.isEmpty()) manager.setComponentEnabledSettings(changes);
             } else {
-                if (!isEnabled(context, selected)) {
-                    manager.setComponentEnabledSetting(selected.component(context),
+                // Enable the replacement before disabling the old alias.
+                if (!isEnabled(context, selected, dynamic)) {
+                    manager.setComponentEnabledSetting(target,
                         PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
                 }
                 for (Choice choice : Choice.values()) {
-                    if (choice != selected && isEnabled(context, choice)) {
-                        manager.setComponentEnabledSetting(choice.component(context),
-                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                    for (boolean mode : new boolean[]{true, false}) {
+                        ComponentName component = choice.component(context, mode);
+                        if (!component.equals(target) && isEnabled(context, choice, mode)) {
+                            manager.setComponentEnabledSetting(component,
+                                PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                        }
                     }
                 }
             }

@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Symbol: %1$s</string>
     <string name="launcher_section_disabled">Deaktiviert</string>
     <string name="launcher_section_follow_main">Farbe des App-Symbols übernehmen</string>
+    <string name="launcher_dynamic_icon_title">Dynamisches Uhrsymbol</string>
+    <string name="launcher_dynamic_icon_summary">Aktuelle Uhrzeit im App-Symbol anzeigen, wenn der Launcher dies unterstützt.</string>
 </resources>

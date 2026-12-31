@@ -107,6 +107,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconDefaultStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -116,6 +137,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconBlue"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_blue"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_blue_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconBlueStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"
@@ -135,6 +177,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_navy"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_navy_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconNavyStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_navy"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -144,6 +207,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconTeal"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_teal"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_teal_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconTealStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"
@@ -163,6 +247,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_green"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_green_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconGreenStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_green"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -172,6 +277,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconPurple"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_purple"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_purple_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconPurpleStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"
@@ -191,6 +317,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_pink"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_pink_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconPinkStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_pink"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -200,6 +347,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconRed"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_red"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_red_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconRedStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"
@@ -219,6 +387,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_orange"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_orange_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconOrangeStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_orange"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -228,6 +417,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconYellow"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_yellow"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_yellow_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconYellowStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"
@@ -247,6 +457,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_gray"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_gray_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconGrayStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_gray"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -261,6 +492,27 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_color_black"
             android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_black_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconBlackStatic"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_black"
+            android:label="${appName}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -270,6 +522,27 @@
 
         <activity-alias
             android:name="com.best.deskclock.LauncherIconWhite"
+            android:targetActivity="com.best.deskclock.DeskClock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_color_white"
+            android:label="${appName}">
+            <meta-data android:name="com.android.launcher3.LEVEL_PER_TICK_ICON_ROUND" android:resource="@mipmap/ic_launcher_color_white_dynamic" />
+            <meta-data android:name="com.android.launcher3.HOUR_LAYER_INDEX" android:value="0" />
+            <meta-data android:name="com.android.launcher3.MINUTE_LAYER_INDEX" android:value="1" />
+            <meta-data android:name="com.android.launcher3.SECOND_LAYER_INDEX" android:value="2" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_HOUR" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_MINUTE" android:value="0" />
+            <meta-data android:name="com.android.launcher3.DEFAULT_SECOND" android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.best.deskclock.LauncherIconWhiteStatic"
             android:targetActivity="com.best.deskclock.DeskClock"
             android:enabled="false"
             android:exported="true"

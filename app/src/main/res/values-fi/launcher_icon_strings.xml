@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Kuvake: %1$s</string>
     <string name="launcher_section_disabled">Ei käytössä</string>
     <string name="launcher_section_follow_main">Sama väri kuin sovelluskuvakkeessa</string>
+    <string name="launcher_dynamic_icon_title">Dynaaminen kellokuvake</string>
+    <string name="launcher_dynamic_icon_summary">Näytä nykyinen aika sovelluksen kuvakkeessa yhteensopivissa käynnistyssovelluksissa.</string>
 </resources>

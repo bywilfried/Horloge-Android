@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Icona: %1$s</string>
     <string name="launcher_section_disabled">Disattivata</string>
     <string name="launcher_section_follow_main">Stesso colore dell’icona dell’app</string>
+    <string name="launcher_dynamic_icon_title">Icona orologio dinamica</string>
+    <string name="launcher_dynamic_icon_summary">Mostra l’ora attuale sull’icona dell’app nei launcher compatibili.</string>
 </resources>

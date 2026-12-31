@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Ikon: %1$s</string>
     <string name="launcher_section_disabled">Inaktiverad</string>
     <string name="launcher_section_follow_main">Samma färg som appikonen</string>
+    <string name="launcher_dynamic_icon_title">Dynamisk klockikon</string>
+    <string name="launcher_dynamic_icon_summary">Visa aktuell tid på appikonen i kompatibla startappar.</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Pictogram: %1$s</string>
     <string name="launcher_section_disabled">Uitgeschakeld</string>
     <string name="launcher_section_follow_main">Zelfde kleur als het app-pictogram</string>
+    <string name="launcher_dynamic_icon_title">Dynamisch klokpictogram</string>
+    <string name="launcher_dynamic_icon_summary">Toon de huidige tijd op het app-pictogram in compatibele launchers.</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Icono: %1$s</string>
     <string name="launcher_section_disabled">Desactivado</string>
     <string name="launcher_section_follow_main">Mismo color que el icono de la aplicación</string>
+    <string name="launcher_dynamic_icon_title">Icono de reloj dinámico</string>
+    <string name="launcher_dynamic_icon_summary">Mostrar la hora actual en el icono de la aplicación con lanzadores compatibles.</string>
 </resources>

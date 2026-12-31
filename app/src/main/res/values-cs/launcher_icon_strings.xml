@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Ikona: %1$s</string>
     <string name="launcher_section_disabled">Vypnuto</string>
     <string name="launcher_section_follow_main">Stejná barva jako ikona aplikace</string>
+    <string name="launcher_dynamic_icon_title">Dynamická ikona hodin</string>
+    <string name="launcher_dynamic_icon_summary">Zobrazovat aktuální čas na ikoně aplikace v kompatibilních spouštěčích.</string>
 </resources>

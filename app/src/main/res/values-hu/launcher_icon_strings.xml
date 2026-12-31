@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Ikon: %1$s</string>
     <string name="launcher_section_disabled">Kikapcsolva</string>
     <string name="launcher_section_follow_main">Az alkalmazásikon színe</string>
+    <string name="launcher_dynamic_icon_title">Dinamikus óraikon</string>
+    <string name="launcher_dynamic_icon_summary">Az aktuális idő megjelenítése az alkalmazás ikonján a kompatibilis indítókban.</string>
 </resources>

@@ -20,6 +20,15 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <SwitchPreferenceCompat
+            android:key="key_dynamic_launcher_icon"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/launcher_dynamic_icon_title"
+            android:summary="@string/launcher_dynamic_icon_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <com.best.deskclock.settings.custompreference.LauncherIconPreference
             android:key="key_launcher_section_alarm"
             android:layout="@layout/settings_preference_layout"

@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Ikona: %1$s</string>
     <string name="launcher_section_disabled">Wyłączona</string>
     <string name="launcher_section_follow_main">Kolor ikony aplikacji</string>
+    <string name="launcher_dynamic_icon_title">Dynamiczna ikona zegara</string>
+    <string name="launcher_dynamic_icon_summary">Wyświetlaj aktualny czas na ikonie aplikacji w zgodnych launcherach.</string>
 </resources>

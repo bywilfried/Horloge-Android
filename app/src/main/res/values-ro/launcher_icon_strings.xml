@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Pictogramă: %1$s</string>
     <string name="launcher_section_disabled">Dezactivată</string>
     <string name="launcher_section_follow_main">Aceeași culoare ca pictograma aplicației</string>
+    <string name="launcher_dynamic_icon_title">Pictogramă dinamică de ceas</string>
+    <string name="launcher_dynamic_icon_summary">Afișează ora curentă pe pictograma aplicației în lansatoarele compatibile.</string>
 </resources>

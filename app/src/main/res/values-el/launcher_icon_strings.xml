@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Εικονίδιο: %1$s</string>
     <string name="launcher_section_disabled">Απενεργοποιημένο</string>
     <string name="launcher_section_follow_main">Ίδιο χρώμα με το εικονίδιο της εφαρμογής</string>
+    <string name="launcher_dynamic_icon_title">Δυναμικό εικονίδιο ρολογιού</string>
+    <string name="launcher_dynamic_icon_summary">Εμφάνιση της τρέχουσας ώρας στο εικονίδιο της εφαρμογής σε συμβατούς εκκινητές.</string>
 </resources>

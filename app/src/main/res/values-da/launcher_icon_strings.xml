@@ -9,4 +9,6 @@
     <string name="launcher_section_icon_title">Ikon: %1$s</string>
     <string name="launcher_section_disabled">Deaktiveret</string>
     <string name="launcher_section_follow_main">Samme farve som appikonet</string>
+    <string name="launcher_dynamic_icon_title">Dynamisk urikon</string>
+    <string name="launcher_dynamic_icon_summary">Vis det aktuelle klokkeslæt på appikonet i kompatible launchere.</string>
 </resources>

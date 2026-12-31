@@ -16,6 +16,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.service.quicksettings.TileService;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -217,6 +218,16 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     @Override
     public boolean onPreferenceChange(@NonNull Preference pref, @NonNull Object newValue) {
         switch (pref.getKey()) {
+            case KEY_DYNAMIC_LAUNCHER_ICON -> {
+                LauncherIconManager.Choice choice = LauncherIconManager.getChoice(getPrefs());
+                if (!LauncherIconManager.apply(requireContext(), choice, (Boolean) newValue)) {
+                    LauncherIconManager.apply(requireContext(), choice);
+                    Toast.makeText(requireContext(), R.string.launcher_icon_change_error, Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            }
+
             case KEY_THEME, KEY_ACCENT_COLOR, KEY_DARK_MODE, KEY_NIGHT_ACCENT_COLOR, KEY_TAB_TITLE_VISIBILITY, KEY_TAB_TO_DISPLAY,
                  KEY_TAB_ANIMATION -> {
                 final ListPreference listPreference = (ListPreference) pref;
@@ -381,6 +392,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
 
         mLauncherIconPref.setOnPreferenceClickListener(this);
+        findPreference(KEY_DYNAMIC_LAUNCHER_ICON).setOnPreferenceChangeListener(this);
         for (SectionLauncherIconManager.Section section : SectionLauncherIconManager.Section.values()) {
             Preference pref = findPreference(section.preferenceKey);
             if (pref != null) pref.setOnPreferenceClickListener(this);
