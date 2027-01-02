@@ -23,7 +23,7 @@
         android:pathData="M54 79V54"
         android:fillColor="#00000000"
         android:strokeWidth="2"
-        android:strokeColor="#1565C0"
+        android:strokeColor="@color/launcher_icon_default_second_hand"
         android:strokeLineCap="round"/>
     <!-- Center -->
     <path
